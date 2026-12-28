@@ -33,7 +33,7 @@ The tests include a tiny model that learns a deterministic sequence on the CPU. 
 
 ## Repeating GPU runs
 
-These are short performance measurements on rented H100s, using TorchTitan 0.3.0, torch 2.14.0, torchao 0.18.0, CUDA 13.0 and NCCL 2.30.7. See the [GPU environment](data/environment/s1-base.txt). Timed steps and profiler steps come from separate processes. For the main sweeps a 25-step warm-up process preceded an 80-step run. We dropped 20 steps and recorded the median and p10/p90 of 60. Short probes, smoke tests and loss checks have different lengths.
+These are short performance measurements on rented H100s, using TorchTitan 0.3.0, torch 2.14.0, torchao 0.18.0, CUDA 13.0 and NCCL 2.30.7. See the [GPU environment](data/environment/s1-base.txt). Timed steps and profiler steps come from separate processes. For the main sweeps a 25-step warm-up process preceded an 80-step run. I dropped 20 steps and recorded the median and p10/p90 of 60. Short probes, smoke tests and loss checks have different lengths.
 
 1. Prepare your own training data. The input was a packed stream from two FineWeb-Edu sample files, using the Llama 3.1 tokenizer. You need access to the tokenizer or a compatible local tokenizer JSON. Follow the access terms of the [tokenizer](https://huggingface.co/meta-llama/Llama-3.1-8B) and [dataset](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu). The [manifest](data_prep/manifest_2files.json) records the reference files. No weights, token shards or source documents ship here.
 2. On a compatible Linux CUDA machine with the environment above, run the commands below. The first command downloads and tokenizes several GB unless you supply local inputs. The second verifies the reference data. The final two run a baseline block on your GPU and record fresh rows in a separate CSV.
@@ -60,5 +60,7 @@ The t1 block includes warm-ups and repeats. See [the run list](runs/s1.sh) befor
 ## Scope
 
 The 1B and 8B are randomly initialized TorchTitan configurations. This study measures performance over short stretches of training. The 1% loss check was meaningful for runs sharing initial weights. Across the 8B layouts even the same seed produced different starting weights, and a same-layout seed control moved loss by up to 3.11%. The measurements do not establish equivalent convergence.
+
+No license has been chosen for this repository.
 
 The related [decode profiling study](https://github.com/ayushgarg70/llm-decode-profiling) follows inference on H100 and B200.

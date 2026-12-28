@@ -178,7 +178,7 @@ def training(out):
          [BLUE]*3+[RED],"{:.1f}%", [value(r[8]) for r in lines], left=.16)
     row = rows("CONTENTION","1. The benchmark")[0]
     bars(out/"01-contention.png","What slowed down the matrix multiplications?",
-         "1B   /   4 × 1,024 tokens   /   time relative to running alone   /   no profiler",
+         "1B   /   4 × 1,024 tokens   /   1× = all eight GPUs doing only matrix multiplies",
          ["Other GPUs idle","Other GPUs communicating","All-gathers on this GPU","Reduce-scatters on this GPU","Local copies on this GPU"],
          [value(row[j]) for j in (2,3,4,6,7)], [BLUE,BLUE,RED,RED,TEAL],"{:.2f}×",left=.405)
 
