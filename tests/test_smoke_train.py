@@ -12,12 +12,6 @@ from harness.data import PackedTokens, load_shards, sequence_index
 STEPS = 30
 
 
-@pytest.fixture
-def single_process_env(monkeypatch):
-    for key, value in {"RANK": "0", "LOCAL_RANK": "0", "WORLD_SIZE": "1", "LOCAL_WORLD_SIZE": "1", "MASTER_ADDR": "127.0.0.1", "MASTER_PORT": "29517"}.items():
-        monkeypatch.setenv(key, value)
-
-
 def test_tiny_model_learns_and_is_timed(tmp_path, single_process_env):
     # A stream with an exact rule (next = current + 7 mod 97), so the loss has to fall fast.
     shards = tmp_path / "shards"

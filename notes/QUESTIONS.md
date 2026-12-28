@@ -1,6 +1,6 @@
 # Open questions, answered from the traces and timings on disk (generated)
 
-`python -m analysis.open_questions > notes/QUESTIONS.md`. No new run was made for any of this.
+`python -m analysis.open_questions > questions-local.md`. No new run was made for any of this.
 
 ## 1. Where the extra collective time among 32 GPUs went
 

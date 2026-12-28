@@ -1,6 +1,6 @@
 """Review Stage 1 launch alignment and kernel names using local raw traces.
 
-    python -m analysis.review_traces > notes/TRACES.md
+    python -m analysis.review_traces > traces-local.md
 
 Keep the original remote breakdowns for reproducibility. Store the corrected
 serial GPU windows separately. Refuse to overwrite conflicting analyses.

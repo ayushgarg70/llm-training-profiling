@@ -16,12 +16,6 @@ from configs import recipes
 DEBUG = Model(name="debug", dim=256, n_layers=6, n_heads=16, n_kv_heads=16, ffn_dim=768, vocab=2048, tied=False)
 
 
-@pytest.fixture
-def single_process_env(monkeypatch):
-    for key, value in {"RANK": "0", "LOCAL_RANK": "0", "WORLD_SIZE": "1", "LOCAL_WORLD_SIZE": "1", "MASTER_ADDR": "127.0.0.1", "MASTER_PORT": "29518"}.items():
-        monkeypatch.setenv(key, value)
-
-
 def measured_saved_bytes(config, batch: int, seq_len: int) -> int:
     config.training.seq_len, config.training.local_batch_size = seq_len, batch
     trainer = config.build()

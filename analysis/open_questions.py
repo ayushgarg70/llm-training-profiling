@@ -1,6 +1,6 @@
 """Generate notes/QUESTIONS.md: the questions the sessions left open, answered from files already on disk.
 
-    python -m analysis.open_questions > notes/QUESTIONS.md
+    python -m analysis.open_questions > questions-local.md
 
 No new run. Inputs: data/breakdowns (profiles), data/breakdowns/comm (every collective of every profiled step,
 written by analysis.node_comm.extract), outputs/timing (per-step times of the timed runs), traces/ (only for
@@ -352,7 +352,7 @@ def attention(traces: Path):
 
 def render(data: Path = Path("data"), timing: Path = Path("outputs/timing"), traces: Path = Path("traces")):
     yield "# Open questions, answered from the traces and timings on disk (generated)\n"
-    yield "`python -m analysis.open_questions > notes/QUESTIONS.md`. No new run was made for any of this.\n"
+    yield "`python -m analysis.open_questions > questions-local.md`. No new run was made for any of this.\n"
     yield from shards(data)
     yield from clusters(data)
     yield from levels(data, timing)
