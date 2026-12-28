@@ -1,0 +1,50 @@
+# Reading the measurements
+
+## Run table
+
+[Each row](data/runs.csv) is a recorded run or one independent process in a solo control. The 284 rows include warm-up checks, calibration probes, repeats and loss runs. Profiles live separately. The [recorder](bench/record.py) defines the schema.
+
+| Fields | Interpretation |
+|---|---|
+| `run_id`, `date`, `experiment` | Join key, date and experiment family. Reruns usually end in `-r1` or `-r2`. Remove that suffix to find the matching profile when one was captured. Solo processes also have a GPU suffix. |
+| `model`, `nodes`, `gpus` | TorchTitan configuration and world size. The independent eight-job control has eight rows with one GPU each. |
+| `dp_shard`, `dp_replicate`, `tp`, `pp`, `cp` | Shard, replica, tensor, pipeline and context parallel degrees. A shard degree of −1 lets the framework infer it. |
+| `reshard_after_forward`, `precision`, `attention`, `compile`, `cuda_graphs`, `optimizer_impl`, `act_ckpt` | Recipe settings. **Identify rowwise FP8 by `-fp8-` in the run ID.** The surrounding mixed-precision setting remains `bfloat16`. |
+| `data`, `micro_batch`, `seq_len`, `grad_accum` | Input source, local batch, tokens per sequence and gradient accumulation count. Synthetic rows are for testing only. |
+| `global_batch_tokens`, `tokens_per_gpu_per_microstep` | Distinct text tokens in the global step and normalized per-GPU work. Tensor and pipeline parallel ranks can share a batch. Read `seq_len` alongside token counts. |
+| `steps_timed`, `step_ms_median`, `step_ms_p10`, `step_ms_p90` | Retained step count and latency statistics within each run, in milliseconds. Different reports combine repeats differently. |
+| `tokens_per_s_per_gpu`, `flops_per_token`, `mfu_bf16` | Per-GPU throughput, estimated training arithmetic per token and utilization as a fraction of dense BF16 peak. The FLOP convention counts full-square attention. |
+| `peak_mem_alloc_gb`, `peak_mem_reserved_gb` | PyTorch peak allocated and reserved memory, in **GiB** despite the suffix. |
+| `data_wait_ms_median`, `log_freq`, `clock` | Median batch wait in ms, logging interval and timing source. |
+| `final_loss`, `parity_baseline`, `parity_ok` | Separate loss comparisons. A blank field means no recorded value. See the initialization control in [LAYOUTS](notes/LAYOUTS.md). |
+| `provider`, `preemptible`, `gpu`, `driver`, `cuda`, `nccl`, `torch`, `torchtitan`, `torchao` | Machine class, scheduling and software context. The sessions used Nebius and Together. Comparisons use same-machine controls. |
+| `git_sha`, `bus_bw_gbps`, `notes` | The revision field is empty on the original runs. Read the network sweeps for bandwidth in GB/s. The notes field includes card counts and control flags. |
+
+Two step counts in the original notes need clarification. The 8B loss runs used 400 steps. The recorder retained 380 for timing after dropping 20, then averaged the final 20 loss values. The historical prediction log calls this 380 steps. For the four-node performance runs, 60 of 80 steps determined each median. The public LAYOUTS and WIDE reports use these counts. The prediction log and CSV are unchanged.
+
+## What you can regenerate
+
+Run `python -m analysis.MODULE` from the root inside the pinned environment. The report commands below print Markdown. Keep comparisons in scratch files so the original tables stay available.
+
+| Module | Inputs and output |
+|---|---|
+| `predict`, `memory`, `node_forecast --calibrate data/nvlink` | Arithmetic and calibration. The original forecasts are in [PREDICTIONS](notes/PREDICTIONS.md). A new forecast may see later controls. |
+| `pilot_report`, `fp8_cost` | RESULTS and FP8 from the CSV, calibration, memory diagnostics and aligned one-GPU summaries. |
+| `node_report`, `node_comm` | NODE and NODE_COMM from timings, NVLink measurements and the per-rank and per-collective summaries. |
+| `cluster_report`, `wide_report`, `layout_report` | CLUSTER, WIDE and LAYOUTS from measured rates, timings, profiles and forecasts. |
+| `contend_report` | CONTENTION. Without full traces, the release reads numeric per-call samples under `data/calls`. |
+| `figures` | Article figures. The forecast ranges in the ladder are the Dec 20 increments applied to each measured previous rung. The triangle marks the upper prediction for CUDA graphs. |
+
+`data/breakdowns` holds per-rank kernel category times. Use `aligned` for the single-GPU comparisons. In `comm` each collective records the operation, start, end and overlapping computation in microseconds. Each step uses its own window. Compare the share of time without compute on the most exposed rank for the 5% test. Taking the minimum exposed time for each collective across ranks is a separate diagnostic to reduce waiting for peers.
+
+`data/calls` records step index, matrix position, integer kernel identity, duration in microseconds and fraction overlapping NCCL. The integer identity is assigned to identical kernel names within this extraction. [Extractor](analysis/call_samples.py) · [comparisons](analysis/contend_report.py). Use the benchmark files containing `pause200` when checking the isolated slowdown. Those repetitions began after an idle interval. The benchmark uses separate query, key and value multiplies while training combines them.
+
+Full profiler traces and per-step host logs are omitted. [TRACES](notes/TRACES.md) and [QUESTIONS](notes/QUESTIONS.md) preserve the original results. Regenerating the launch correlations, small-step timing distributions and every individual kernel analysis requires those original inputs. You can still check the main conclusions against the included breakdowns, numeric samples and tests. The later QUESTIONS analysis supersedes the early interpretation of the four-node forecast.
+
+## Cluster runs
+
+[Run lists](runs/) are experiment records for dedicated machines. The original one-node and two-node sweeps live in `s2.sh` and `s3.sh`. The 8B study is in the `s5-` blocks of `s3.sh`. See `s4.sh` for four nodes and `s6.sh` for the independent controls.
+
+Use identical environments and paths on each worker. The distributed launcher assumes an isolated set of nodes with verified SSH access, rsync, one GPU per process and a reachable network interface. The [setup check](scripts/setup_cluster.sh) expects eight active InfiniBand cards per node, Open MPI with headers, NVLink, and the v2.22.0 nccl-tests source archive at `outputs/nccl-tests-2.22.0.tar.gz`. The [build script](scripts/setup_nccl.sh) checks its digest. The check expects the verified first 128 MiB of the reference shard as `data/shards/node.bin` on each node, or 256 MiB for four nodes. Keep it separate from the full corpus. The original pinned runs used 16 adjacent CPU cores per GPU. Adapt placement to the host.
+
+Set `CSV` to a new file, `RECORD_ARGS` to the provider flags matching your run and `STOP_AT` to an absolute Unix cutoff time for the blocks that require it. A start-time check cannot terminate a rental. Manage worker cleanup and resource lifetime yourself. Run the benchmarks in a scratch copy so that existing IDs, traces and calibration files cannot be reused inadvertently.

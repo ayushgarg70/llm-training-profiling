@@ -1,0 +1,258 @@
+{
+  "batch": 4,
+  "seq_len": 4096,
+  "records": [
+    {
+      "step": 21,
+      "phase": "before_zero_grad",
+      "allocated": 20874363392,
+      "peak": 65543766016,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 21,
+      "phase": "before_forward",
+      "allocated": 14880564224,
+      "peak": 20874363392,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 0
+    },
+    {
+      "step": 21,
+      "phase": "before_loss",
+      "allocated": 44530301952,
+      "peak": 44530301952,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 0
+    },
+    {
+      "step": 21,
+      "phase": "after_loss",
+      "allocated": 52935688192,
+      "peak": 61341073408,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 0
+    },
+    {
+      "step": 21,
+      "phase": "before_backward",
+      "allocated": 48732996096,
+      "peak": 52935688192,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 0
+    },
+    {
+      "step": 21,
+      "phase": "after_backward",
+      "allocated": 20874495488,
+      "peak": 65543766016,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 21,
+      "phase": "after_optimizer",
+      "allocated": 20874363392,
+      "peak": 25817753600,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 22,
+      "phase": "before_zero_grad",
+      "allocated": 20874363392,
+      "peak": 20874363392,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 22,
+      "phase": "before_forward",
+      "allocated": 14880564224,
+      "peak": 20874363392,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 0
+    },
+    {
+      "step": 22,
+      "phase": "before_loss",
+      "allocated": 44530301952,
+      "peak": 44530301952,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 0
+    },
+    {
+      "step": 22,
+      "phase": "after_loss",
+      "allocated": 52935688192,
+      "peak": 61341073408,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 0
+    },
+    {
+      "step": 22,
+      "phase": "before_backward",
+      "allocated": 48732996096,
+      "peak": 52935688192,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 0
+    },
+    {
+      "step": 22,
+      "phase": "after_backward",
+      "allocated": 20874495488,
+      "peak": 65543766016,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 22,
+      "phase": "after_optimizer",
+      "allocated": 20874363392,
+      "peak": 25817753600,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 23,
+      "phase": "before_zero_grad",
+      "allocated": 20874363392,
+      "peak": 20874363392,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 23,
+      "phase": "before_forward",
+      "allocated": 14880564224,
+      "peak": 20874363392,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 0
+    },
+    {
+      "step": 23,
+      "phase": "before_loss",
+      "allocated": 44530301952,
+      "peak": 44530301952,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 0
+    },
+    {
+      "step": 23,
+      "phase": "after_loss",
+      "allocated": 52935688192,
+      "peak": 61341073408,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 0
+    },
+    {
+      "step": 23,
+      "phase": "before_backward",
+      "allocated": 48732996096,
+      "peak": 52935688192,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 0
+    },
+    {
+      "step": 23,
+      "phase": "after_backward",
+      "allocated": 20874495488,
+      "peak": 65543766016,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 23,
+      "phase": "after_optimizer",
+      "allocated": 20874363392,
+      "peak": 25817753600,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 24,
+      "phase": "before_zero_grad",
+      "allocated": 20874363392,
+      "peak": 20874363392,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 24,
+      "phase": "before_forward",
+      "allocated": 14880564224,
+      "peak": 20874363392,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 0
+    },
+    {
+      "step": 24,
+      "phase": "before_loss",
+      "allocated": 44530301952,
+      "peak": 44530301952,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 0
+    },
+    {
+      "step": 24,
+      "phase": "after_loss",
+      "allocated": 52935688192,
+      "peak": 61341073408,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 0
+    },
+    {
+      "step": 24,
+      "phase": "before_backward",
+      "allocated": 48732996096,
+      "peak": 52935688192,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 0
+    },
+    {
+      "step": 24,
+      "phase": "after_backward",
+      "allocated": 20874495488,
+      "peak": 65543766016,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 24,
+      "phase": "after_optimizer",
+      "allocated": 20874363392,
+      "peak": 25817753600,
+      "alloc_retries": 0,
+      "reserved": 78100037632,
+      "grad_elements": 1235814400
+    }
+  ]
+}

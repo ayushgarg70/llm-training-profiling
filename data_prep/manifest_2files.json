@@ -1,0 +1,78 @@
+{
+ "dataset": "HuggingFaceFW/fineweb-edu",
+ "subset": "sample/10BT/",
+ "source_files": [
+  "000_00000.parquet",
+  "001_00000.parquet"
+ ],
+ "tokenizer": "meta-llama/Llama-3.1-8B",
+ "tokenizer_json_sha256": "76e48799b099d43365bd24ccd8ecc5aedac831718da780552f03b0a6eb4412aa",
+ "vocab_size": 128256,
+ "documents": 1455000,
+ "tokens": 1463878932,
+ "bos_id": 128000,
+ "eos_id": 128001,
+ "dtype": "uint32",
+ "shards": [
+  {
+   "file": "00000.bin",
+   "tokens": 100000000
+  },
+  {
+   "file": "00001.bin",
+   "tokens": 100000000
+  },
+  {
+   "file": "00002.bin",
+   "tokens": 100000000
+  },
+  {
+   "file": "00003.bin",
+   "tokens": 100000000
+  },
+  {
+   "file": "00004.bin",
+   "tokens": 100000000
+  },
+  {
+   "file": "00005.bin",
+   "tokens": 100000000
+  },
+  {
+   "file": "00006.bin",
+   "tokens": 100000000
+  },
+  {
+   "file": "00007.bin",
+   "tokens": 100000000
+  },
+  {
+   "file": "00008.bin",
+   "tokens": 100000000
+  },
+  {
+   "file": "00009.bin",
+   "tokens": 100000000
+  },
+  {
+   "file": "00010.bin",
+   "tokens": 100000000
+  },
+  {
+   "file": "00011.bin",
+   "tokens": 100000000
+  },
+  {
+   "file": "00012.bin",
+   "tokens": 100000000
+  },
+  {
+   "file": "00013.bin",
+   "tokens": 100000000
+  },
+  {
+   "file": "00014.bin",
+   "tokens": 63878932
+  }
+ ]
+}

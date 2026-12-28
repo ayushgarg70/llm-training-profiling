@@ -1,0 +1,258 @@
+{
+  "batch": 5,
+  "seq_len": 4096,
+  "records": [
+    {
+      "step": 21,
+      "phase": "before_zero_grad",
+      "allocated": 20874445312,
+      "peak": 77947013120,
+      "alloc_retries": 38,
+      "reserved": 27976007680,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 21,
+      "phase": "before_forward",
+      "allocated": 14880678912,
+      "peak": 20874445312,
+      "alloc_retries": 38,
+      "reserved": 27976007680,
+      "grad_elements": 0
+    },
+    {
+      "step": 21,
+      "phase": "before_loss",
+      "allocated": 51680183296,
+      "peak": 51680183296,
+      "alloc_retries": 38,
+      "reserved": 60064530432,
+      "grad_elements": 0
+    },
+    {
+      "step": 21,
+      "phase": "after_loss",
+      "allocated": 62186915840,
+      "peak": 72693647360,
+      "alloc_retries": 38,
+      "reserved": 81077993472,
+      "grad_elements": 0
+    },
+    {
+      "step": 21,
+      "phase": "before_backward",
+      "allocated": 56933550592,
+      "peak": 62186915840,
+      "alloc_retries": 38,
+      "reserved": 81077993472,
+      "grad_elements": 0
+    },
+    {
+      "step": 21,
+      "phase": "after_backward",
+      "allocated": 20874610176,
+      "peak": 77947013120,
+      "alloc_retries": 40,
+      "reserved": 25123880960,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 21,
+      "phase": "after_optimizer",
+      "allocated": 20874445312,
+      "peak": 25817868288,
+      "alloc_retries": 40,
+      "reserved": 27976007680,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 22,
+      "phase": "before_zero_grad",
+      "allocated": 20874445312,
+      "peak": 20874445312,
+      "alloc_retries": 40,
+      "reserved": 27976007680,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 22,
+      "phase": "before_forward",
+      "allocated": 14880678912,
+      "peak": 20874445312,
+      "alloc_retries": 40,
+      "reserved": 27976007680,
+      "grad_elements": 0
+    },
+    {
+      "step": 22,
+      "phase": "before_loss",
+      "allocated": 51680183296,
+      "peak": 51680183296,
+      "alloc_retries": 40,
+      "reserved": 60064530432,
+      "grad_elements": 0
+    },
+    {
+      "step": 22,
+      "phase": "after_loss",
+      "allocated": 62186915840,
+      "peak": 72693647360,
+      "alloc_retries": 40,
+      "reserved": 81077993472,
+      "grad_elements": 0
+    },
+    {
+      "step": 22,
+      "phase": "before_backward",
+      "allocated": 56933550592,
+      "peak": 62186915840,
+      "alloc_retries": 40,
+      "reserved": 81077993472,
+      "grad_elements": 0
+    },
+    {
+      "step": 22,
+      "phase": "after_backward",
+      "allocated": 20874610176,
+      "peak": 77947013120,
+      "alloc_retries": 42,
+      "reserved": 25123880960,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 22,
+      "phase": "after_optimizer",
+      "allocated": 20874445312,
+      "peak": 25817868288,
+      "alloc_retries": 42,
+      "reserved": 27976007680,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 23,
+      "phase": "before_zero_grad",
+      "allocated": 20874445312,
+      "peak": 20874445312,
+      "alloc_retries": 42,
+      "reserved": 27976007680,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 23,
+      "phase": "before_forward",
+      "allocated": 14880678912,
+      "peak": 20874445312,
+      "alloc_retries": 42,
+      "reserved": 27976007680,
+      "grad_elements": 0
+    },
+    {
+      "step": 23,
+      "phase": "before_loss",
+      "allocated": 51680183296,
+      "peak": 51680183296,
+      "alloc_retries": 42,
+      "reserved": 60064530432,
+      "grad_elements": 0
+    },
+    {
+      "step": 23,
+      "phase": "after_loss",
+      "allocated": 62186915840,
+      "peak": 72693647360,
+      "alloc_retries": 42,
+      "reserved": 81077993472,
+      "grad_elements": 0
+    },
+    {
+      "step": 23,
+      "phase": "before_backward",
+      "allocated": 56933550592,
+      "peak": 62186915840,
+      "alloc_retries": 42,
+      "reserved": 81077993472,
+      "grad_elements": 0
+    },
+    {
+      "step": 23,
+      "phase": "after_backward",
+      "allocated": 20874610176,
+      "peak": 77947013120,
+      "alloc_retries": 44,
+      "reserved": 25123880960,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 23,
+      "phase": "after_optimizer",
+      "allocated": 20874445312,
+      "peak": 25817868288,
+      "alloc_retries": 44,
+      "reserved": 27976007680,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 24,
+      "phase": "before_zero_grad",
+      "allocated": 20874445312,
+      "peak": 20874445312,
+      "alloc_retries": 44,
+      "reserved": 27976007680,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 24,
+      "phase": "before_forward",
+      "allocated": 14880678912,
+      "peak": 20874445312,
+      "alloc_retries": 44,
+      "reserved": 27976007680,
+      "grad_elements": 0
+    },
+    {
+      "step": 24,
+      "phase": "before_loss",
+      "allocated": 51680183296,
+      "peak": 51680183296,
+      "alloc_retries": 44,
+      "reserved": 60064530432,
+      "grad_elements": 0
+    },
+    {
+      "step": 24,
+      "phase": "after_loss",
+      "allocated": 62186915840,
+      "peak": 72693647360,
+      "alloc_retries": 44,
+      "reserved": 81077993472,
+      "grad_elements": 0
+    },
+    {
+      "step": 24,
+      "phase": "before_backward",
+      "allocated": 56933550592,
+      "peak": 62186915840,
+      "alloc_retries": 44,
+      "reserved": 81077993472,
+      "grad_elements": 0
+    },
+    {
+      "step": 24,
+      "phase": "after_backward",
+      "allocated": 20874610176,
+      "peak": 77947013120,
+      "alloc_retries": 46,
+      "reserved": 25123880960,
+      "grad_elements": 1235814400
+    },
+    {
+      "step": 24,
+      "phase": "after_optimizer",
+      "allocated": 20874445312,
+      "peak": 25817868288,
+      "alloc_retries": 46,
+      "reserved": 27976007680,
+      "grad_elements": 1235814400
+    }
+  ]
+}

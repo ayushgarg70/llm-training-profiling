@@ -1,0 +1,29 @@
+[project]
+name = "training-profiling"
+version = "0.1.0"
+description = "Where does training time go? Profiling Llama pretraining from 1 to 32 H100s."
+requires-python = ">=3.11,<3.13"
+# The three pins below match the H100 experiments.
+dependencies = [
+    "torch==2.14.0",
+    "torchao==0.18.0",
+    "torchtitan==0.3.0",
+    "numpy",
+    "pandas",
+    "matplotlib",
+    "pyarrow",
+    # TorchTitan 0.3.0 asks for tokenizers>=0.15 but calls the 0.x API (Tokenizer.encode / token_to_id),
+    # which 1.0 moved to a separate CompiledTokenizer.
+    "tokenizers>=0.15,<1",
+    "huggingface-hub",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,2157 @@
+{
+ "run_id": "s2-always-g8-compile-s1024-t4096",
+ "ranks": [
+  {
+   "rank": 0,
+   "gpu_events_per_step": [
+    1373,
+    1373,
+    1373
+   ],
+   "outside_events": 1120,
+   "start_delay_ms": [
+    81.40492578125,
+    82.78763671875,
+    80.80014453125
+   ],
+   "trace": "rank0_trace.json.gz",
+   "steps": 3,
+   "mean": {
+    "matmul_ms": 46.334216609957735,
+    "attention_ms": 6.225378180419618,
+    "optimizer_ms": 1.4454126415181527,
+    "memcpy_ms": 0.5148619945285497,
+    "other_ms": 23.762244505867613,
+    "step_ms": 91.41245084635416,
+    "exposed_comm_ms": 9.529898763020833,
+    "overlapped_comm_ms": 31.984610026041665,
+    "idle_ms": 3.6004381510416663,
+    "compute_overlap_folded_ms": 2.2734593098958333
+   },
+   "per_step": [
+    {
+     "matmul_ms": 47.24097903067685,
+     "attention_ms": 6.2997397397101755,
+     "optimizer_ms": 1.4482616191074937,
+     "memcpy_ms": 0.5129010634732188,
+     "other_ms": 23.632593156407268,
+     "step_ms": 93.18805859375,
+     "exposed_comm_ms": 10.337548828125,
+     "overlapped_comm_ms": 36.4253896484375,
+     "idle_ms": 3.71603515625,
+     "compute_overlap_folded_ms": 2.1189453125
+    },
+    {
+     "matmul_ms": 45.780451338651936,
+     "attention_ms": 6.162373996439224,
+     "optimizer_ms": 1.4414805487611422,
+     "memcpy_ms": 0.5150156490135505,
+     "other_ms": 23.88710717807165,
+     "step_ms": 90.481142578125,
+     "exposed_comm_ms": 9.0786337890625,
+     "overlapped_comm_ms": 29.2202646484375,
+     "idle_ms": 3.616080078125,
+     "compute_overlap_folded_ms": 2.4292734375
+    },
+    {
+     "matmul_ms": 45.981219460544416,
+     "attention_ms": 6.214020805109456,
+     "optimizer_ms": 1.446495756685822,
+     "memcpy_ms": 0.5166692710988798,
+     "other_ms": 23.767033183123925,
+     "step_ms": 90.5681513671875,
+     "exposed_comm_ms": 9.173513671875,
+     "overlapped_comm_ms": 30.30817578125,
+     "idle_ms": 3.46919921875,
+     "compute_overlap_folded_ms": 2.2721591796875
+    }
+   ],
+   "comm_overlap_fraction": 0.7704441401091178,
+   "other_kernels": [
+    {
+     "name": "void at::native::detail::chunk_cat_cuda_kernel<float, c10::BFloat16>(c10::BFloat16**, float*, long*, long*, long*, long*, long*, long*, long, long, long)",
+     "ms": 14.6942578125,
+     "share_of_other": 0.1899799110358499
+    },
+    {
+     "name": "at::native::detail::split_with_sizes_copy_out_contiguous_no_cast_kernel(char**, char**, long*, long*, long*, long, long)",
+     "ms": 13.535673828125,
+     "share_of_other": 0.1750007480806523
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_mul_silu_silu_backward_view_0",
+     "ms": 6.11540234375,
+     "share_of_other": 0.07906514286320326
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+     "ms": 5.7810966796875,
+     "share_of_other": 0.07474295380624067
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<c10::BFloat16, 2, 1, 1>, at::native::Copy<c10::BFloat16, c10::BFloat16> >(at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<c10::BFloat16, 2, 1, 1>, at::native::Copy<c10::BFloat16, c10::BFloat16>)",
+     "ms": 4.7221474609375,
+     "share_of_other": 0.06105195416973843
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::CopyFunctor<c10::BFloat16, float, 2, 1, 1>, at::native::Copy<c10::BFloat16, float> >(at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::CopyFunctor<c10::BFloat16, float, 2, 1, 1>, at::native::Copy<c10::BFloat16, float>)",
+     "ms": 4.147427734375,
+     "share_of_other": 0.05362148684596445
+    },
+    {
+     "name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > const&)::{lambda(int)#1})",
+     "ms": 3.4210546875,
+     "share_of_other": 0.044230315914775116
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_mul_silu_8",
+     "ms": 3.1256083984375,
+     "share_of_other": 0.04041053403615458
+    },
+    {
+     "name": "triton_red_fused__log_softmax__log_softmax_backward_data__to_copy_arange_eq_expand_nll_loss_backward_scalar_tensor_view_0",
+     "ms": 2.300771484375,
+     "share_of_other": 0.02974633816098923
+    },
+    {
+     "name": "triton_per_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_7",
+     "ms": 2.0402529296875,
+     "share_of_other": 0.026378131853854965
+    },
+    {
+     "name": "triton_red_fused__log_softmax__to_copy_prepare_softmax_online_view_0",
+     "ms": 1.8687060546875,
+     "share_of_other": 0.0241602273862163
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_1",
+     "ms": 1.7196845703125,
+     "share_of_other": 0.022233550400876535
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarTensorFunctor<float, 1, 1, 0>, std::multiplies<float>, float*, float>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarTensorFunctor<float, 1, 1, 0>, std::multiplies<float>, float*, float)",
+     "ms": 1.29148828125,
+     "share_of_other": 0.016697463179596552
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm_0",
+     "ms": 1.27916796875,
+     "share_of_other": 0.016538175660447896
+    },
+    {
+     "name": "triton_poi_fused__to_copy_cat_transpose_view_6",
+     "ms": 1.092611328125,
+     "share_of_other": 0.014126212127391128
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm__unsafe_view_add_7",
+     "ms": 1.0576015625,
+     "share_of_other": 0.013673575985866137
+    },
+    {
+     "name": "triton_poi_fused__to_copy_view_3",
+     "ms": 1.0271337890625,
+     "share_of_other": 0.013279662597318349
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_add_9",
+     "ms": 0.9299794921875,
+     "share_of_other": 0.012023568896460462
+    },
+    {
+     "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_1",
+     "ms": 0.8618232421875,
+     "share_of_other": 0.011142386704289967
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+     "ms": 0.837119140625,
+     "share_of_other": 0.01082299098679603
+    },
+    {
+     "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_5",
+     "ms": 0.81414453125,
+     "share_of_other": 0.010525955620951762
+    },
+    {
+     "name": "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4> >(at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4>)",
+     "ms": 0.694169921875,
+     "share_of_other": 0.008974821435989105
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>)",
+     "ms": 0.652255859375,
+     "share_of_other": 0.008432920649538544
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::LpNormFunctor<float, (at::native::NormType)2, float, 1, 1, 0>, float*, int>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::LpNormFunctor<float, (at::native::NormType)2, float, 1, 1, 0>, float*, int)",
+     "ms": 0.6389130859375,
+     "share_of_other": 0.008260413882407277
+    },
+    {
+     "name": "triton_poi_fused__to_copy_view_4",
+     "ms": 0.3739794921875,
+     "share_of_other": 0.004835126180689065
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_clone_split_with_sizes_view_5",
+     "ms": 0.305603515625,
+     "share_of_other": 0.003951103175914858
+    },
+    {
+     "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_2",
+     "ms": 0.299455078125,
+     "share_of_other": 0.003871610926346062
+    },
+    {
+     "name": "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+     "ms": 0.2768671875,
+     "share_of_other": 0.0035795753906843314
+    },
+    {
+     "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_4",
+     "ms": 0.19871484375,
+     "share_of_other": 0.002569155163795573
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::compute_grad_weight<c10::BFloat16, long>(long const*, c10::BFloat16 const*, long const*, long, long, long const*, long const*, at::AccumulateType<c10::BFloat16, true>::type*, long)",
+     "ms": 0.1847998046875,
+     "share_of_other": 0.002389249658060856
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::sum_and_scatter<c10::BFloat16, long>(long const*, c10::BFloat16*, long, long const*, long const*, at::AccumulateType<c10::BFloat16, true>::type const*, long const*, long const*, long, long)",
+     "ms": 0.1639345703125,
+     "share_of_other": 0.002119486093212238
+    },
+    {
+     "name": "triton_poi_fused__fused_rms_norm_backward_8",
+     "ms": 0.12649609375,
+     "share_of_other": 0.001635449503040869
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<2, at::native::conj_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::complex<float>)#1}, std::array<char*, 2ul>, false>(int, at::native::conj_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::complex<float>)#1}, std::array<char*, 2ul>)",
+     "ms": 0.1037421875,
+     "share_of_other": 0.0013412675756341104
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::GammaBetaBackwardCUDAKernelTemplate<c10::BFloat16, float, 32u, 32u, 256u, false, true, true>(long, long, c10::BFloat16 const*, c10::BFloat16 const*, float const*, float const*, c10::BFloat16*, c10::BFloat16*)",
+     "ms": 0.077408203125,
+     "share_of_other": 0.001000799341537516
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<c10::BFloat16, float, true>(int, float, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16 const*, float*, float*, c10::BFloat16*)",
+     "ms": 0.0703046875,
+     "share_of_other": 0.0009089590265179124
+    },
+    {
+     "name": "void at_cuda_detail::cub::detail::radix_sort::DeviceRadixSortOnesweepKernel<at_cuda_detail::cub::detail::radix::policy_hub<long, at::cuda::cub::detail::OpaqueType<8>, unsigned long long>::Policy1000, (at_cuda_detail::cub::SortOrder)0, long, at::cuda::cub::detail::OpaqueType<8>, unsigned long long, int, int, at_cuda_detail::cub::detail::identity_decomposer_t>(int*, int*, unsigned long long*, unsigned long long const*, long*, long const*, at::cuda::cub::detail::OpaqueType<8>*, at::cuda::cub::detail::OpaqueType<8> const*, int, int, int, at_cuda_detail::cub::detail::identity_decomposer_t)",
+     "ms": 0.0679677734375,
+     "share_of_other": 0.0008787454062481969
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::layer_norm_grad_input_kernel_vectorized<c10::BFloat16, float, true>(c10::BFloat16 const*, c10::BFloat16 const*, float const*, float const*, c10::BFloat16 const*, c10::BFloat16*, int)",
+     "ms": 0.0603212890625,
+     "share_of_other": 0.0007798851276389729
+    },
+    {
+     "name": "void at::native::warpMergeSortKVInPlace<-1, -1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>(at::cuda::detail::TensorInfo<int, unsigned int>, unsigned int, unsigned int, unsigned int, at::cuda::detail::TensorInfo<long, unsigned int>, unsigned int, at::native::GTOp<int, true>, int)",
+     "ms": 0.0246083984375,
+     "share_of_other": 0.00031815838578209905
+    },
+    {
+     "name": "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+     "ms": 0.024224609375,
+     "share_of_other": 0.00031319643310094645
+    },
+    {
+     "name": "void at::native::warpMergeSortKVInPlace<2, -1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>(at::cuda::detail::TensorInfo<int, unsigned int>, unsigned int, unsigned int, unsigned int, at::cuda::detail::TensorInfo<long, unsigned int>, unsigned int, at::native::GTOp<int, true>, int)",
+     "ms": 0.023009765625,
+     "share_of_other": 0.0002974898958608603
+    }
+   ]
+  },
+  {
+   "rank": 1,
+   "gpu_events_per_step": [
+    1373,
+    1373,
+    1373
+   ],
+   "outside_events": 1110,
+   "start_delay_ms": [
+    81.3672138671875,
+    81.0325673828125,
+    80.4804384765625
+   ],
+   "trace": "rank1_trace.json.gz",
+   "steps": 3,
+   "mean": {
+    "matmul_ms": 46.40410608391787,
+    "attention_ms": 6.169695219224354,
+    "optimizer_ms": 1.445842790051899,
+    "memcpy_ms": 0.5169654811102231,
+    "other_ms": 23.649630660070653,
+    "step_ms": 91.41423177083334,
+    "exposed_comm_ms": 9.593645182291667,
+    "overlapped_comm_ms": 31.668125,
+    "idle_ms": 3.6343463541666665,
+    "compute_overlap_folded_ms": 2.3101116536458335
+   },
+   "per_step": [
+    {
+     "matmul_ms": 47.66094192027293,
+     "attention_ms": 6.102482682043466,
+     "optimizer_ms": 1.446216259995969,
+     "memcpy_ms": 0.5300974314179955,
+     "other_ms": 23.585944323457134,
+     "step_ms": 93.184943359375,
+     "exposed_comm_ms": 9.8869541015625,
+     "overlapped_comm_ms": 33.6065439453125,
+     "idle_ms": 3.972306640625,
+     "compute_overlap_folded_ms": 2.0040009765625
+    },
+    {
+     "matmul_ms": 45.85480095025145,
+     "attention_ms": 6.207314299328149,
+     "optimizer_ms": 1.4488587163143618,
+     "memcpy_ms": 0.5050461642383844,
+     "other_ms": 23.510794322992652,
+     "step_ms": 90.4903486328125,
+     "exposed_comm_ms": 9.42752734375,
+     "overlapped_comm_ms": 30.671291015625,
+     "idle_ms": 3.5360068359375,
+     "compute_overlap_folded_ms": 2.2520068359375
+    },
+    {
+     "matmul_ms": 45.69657538122922,
+     "attention_ms": 6.199288676301447,
+     "optimizer_ms": 1.4424533938453663,
+     "memcpy_ms": 0.5157528476742894,
+     "other_ms": 23.85215333376217,
+     "step_ms": 90.5674033203125,
+     "exposed_comm_ms": 9.4664541015625,
+     "overlapped_comm_ms": 30.7265400390625,
+     "idle_ms": 3.3947255859375,
+     "compute_overlap_folded_ms": 2.6743271484375
+    }
+   ],
+   "comm_overlap_fraction": 0.7674931264483418,
+   "other_kernels": [
+    {
+     "name": "void at::native::detail::chunk_cat_cuda_kernel<float, c10::BFloat16>(c10::BFloat16**, float*, long*, long*, long*, long*, long*, long*, long, long, long)",
+     "ms": 14.5406845703125,
+     "share_of_other": 0.19039610951920513
+    },
+    {
+     "name": "at::native::detail::split_with_sizes_copy_out_contiguous_no_cast_kernel(char**, char**, long*, long*, long*, long, long)",
+     "ms": 13.385583984375,
+     "share_of_other": 0.17527119180282227
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_mul_silu_silu_backward_view_0",
+     "ms": 6.259404296875,
+     "share_of_other": 0.08196080592147684
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+     "ms": 5.20180078125,
+     "share_of_other": 0.06811251743030394
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<c10::BFloat16, 2, 1, 1>, at::native::Copy<c10::BFloat16, c10::BFloat16> >(at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<c10::BFloat16, 2, 1, 1>, at::native::Copy<c10::BFloat16, c10::BFloat16>)",
+     "ms": 4.7846689453125,
+     "share_of_other": 0.06265058210428397
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::CopyFunctor<c10::BFloat16, float, 2, 1, 1>, at::native::Copy<c10::BFloat16, float> >(at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::CopyFunctor<c10::BFloat16, float, 2, 1, 1>, at::native::Copy<c10::BFloat16, float>)",
+     "ms": 4.034630859375,
+     "share_of_other": 0.05282956350896331
+    },
+    {
+     "name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > const&)::{lambda(int)#1})",
+     "ms": 3.4482919921875,
+     "share_of_other": 0.04515202682679604
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_mul_silu_8",
+     "ms": 3.1063681640625,
+     "share_of_other": 0.04067486715029573
+    },
+    {
+     "name": "triton_red_fused__log_softmax__log_softmax_backward_data__to_copy_arange_eq_expand_nll_loss_backward_scalar_tensor_view_0",
+     "ms": 2.2956162109375,
+     "share_of_other": 0.030058859567319914
+    },
+    {
+     "name": "triton_per_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_7",
+     "ms": 2.0249990234375,
+     "share_of_other": 0.026515390934885235
+    },
+    {
+     "name": "triton_red_fused__log_softmax__to_copy_prepare_softmax_online_view_0",
+     "ms": 1.8448994140625,
+     "share_of_other": 0.024157161871795695
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_1",
+     "ms": 1.7133466796875,
+     "share_of_other": 0.022434606877875275
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarTensorFunctor<float, 1, 1, 0>, std::multiplies<float>, float*, float>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarTensorFunctor<float, 1, 1, 0>, std::multiplies<float>, float*, float)",
+     "ms": 1.2842236328125,
+     "share_of_other": 0.016815658317720136
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm_0",
+     "ms": 1.2801953125,
+     "share_of_other": 0.016762911384679367
+    },
+    {
+     "name": "triton_poi_fused__to_copy_cat_transpose_view_6",
+     "ms": 1.0916787109375,
+     "share_of_other": 0.01429447000258901
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm__unsafe_view_add_7",
+     "ms": 1.038271484375,
+     "share_of_other": 0.013595154361118342
+    },
+    {
+     "name": "triton_poi_fused__to_copy_view_3",
+     "ms": 1.0123251953125,
+     "share_of_other": 0.013255412963794672
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_add_9",
+     "ms": 0.93148828125,
+     "share_of_other": 0.012196932266506047
+    },
+    {
+     "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_1",
+     "ms": 0.858974609375,
+     "share_of_other": 0.011247436323231108
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+     "ms": 0.83465625,
+     "share_of_other": 0.010929011080423549
+    },
+    {
+     "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_5",
+     "ms": 0.8057001953125,
+     "share_of_other": 0.010549859732158873
+    },
+    {
+     "name": "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4> >(at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4>)",
+     "ms": 0.686373046875,
+     "share_of_other": 0.00898738688484145
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::LpNormFunctor<float, (at::native::NormType)2, float, 1, 1, 0>, float*, int>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::LpNormFunctor<float, (at::native::NormType)2, float, 1, 1, 0>, float*, int)",
+     "ms": 0.64211328125,
+     "share_of_other": 0.008407848339562991
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>)",
+     "ms": 0.608384765625,
+     "share_of_other": 0.0079662062611722
+    },
+    {
+     "name": "triton_poi_fused__to_copy_view_4",
+     "ms": 0.3595556640625,
+     "share_of_other": 0.004708031404027838
+    },
+    {
+     "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_2",
+     "ms": 0.3036474609375,
+     "share_of_other": 0.003975967909098404
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_clone_split_with_sizes_view_5",
+     "ms": 0.2943662109375,
+     "share_of_other": 0.0038544389753724763
+    },
+    {
+     "name": "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+     "ms": 0.2913984375,
+     "share_of_other": 0.0038155788712486236
+    },
+    {
+     "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_4",
+     "ms": 0.19378515625,
+     "share_of_other": 0.002537427976940038
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::compute_grad_weight<c10::BFloat16, long>(long const*, c10::BFloat16 const*, long const*, long, long, long const*, long const*, at::AccumulateType<c10::BFloat16, true>::type*, long)",
+     "ms": 0.1853759765625,
+     "share_of_other": 0.0024273179550214816
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::sum_and_scatter<c10::BFloat16, long>(long const*, c10::BFloat16*, long, long const*, long const*, at::AccumulateType<c10::BFloat16, true>::type const*, long const*, long const*, long, long)",
+     "ms": 0.1532802734375,
+     "share_of_other": 0.002007055966823215
+    },
+    {
+     "name": "triton_poi_fused__fused_rms_norm_backward_8",
+     "ms": 0.1237802734375,
+     "share_of_other": 0.001620782184206126
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<2, at::native::conj_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::complex<float>)#1}, std::array<char*, 2ul>, false>(int, at::native::conj_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::complex<float>)#1}, std::array<char*, 2ul>)",
+     "ms": 0.10176171875,
+     "share_of_other": 0.0013324706449891136
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<c10::BFloat16, float, true>(int, float, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16 const*, float*, float*, c10::BFloat16*)",
+     "ms": 0.0770546875,
+     "share_of_other": 0.0010089561223390754
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::GammaBetaBackwardCUDAKernelTemplate<c10::BFloat16, float, 32u, 32u, 256u, false, true, true>(long, long, c10::BFloat16 const*, c10::BFloat16 const*, float const*, float const*, c10::BFloat16*, c10::BFloat16*)",
+     "ms": 0.0763525390625,
+     "share_of_other": 0.0009997621720708788
+    },
+    {
+     "name": "void at_cuda_detail::cub::detail::radix_sort::DeviceRadixSortOnesweepKernel<at_cuda_detail::cub::detail::radix::policy_hub<long, at::cuda::cub::detail::OpaqueType<8>, unsigned long long>::Policy1000, (at_cuda_detail::cub::SortOrder)0, long, at::cuda::cub::detail::OpaqueType<8>, unsigned long long, int, int, at_cuda_detail::cub::detail::identity_decomposer_t>(int*, int*, unsigned long long*, unsigned long long const*, long*, long const*, at::cuda::cub::detail::OpaqueType<8>*, at::cuda::cub::detail::OpaqueType<8> const*, int, int, int, at_cuda_detail::cub::detail::identity_decomposer_t)",
+     "ms": 0.068353515625,
+     "share_of_other": 0.0008950227469710186
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::layer_norm_grad_input_kernel_vectorized<c10::BFloat16, float, true>(c10::BFloat16 const*, c10::BFloat16 const*, float const*, float const*, c10::BFloat16 const*, c10::BFloat16*, int)",
+     "ms": 0.056064453125,
+     "share_of_other": 0.0007341094365746518
+    },
+    {
+     "name": "void at::native::warpMergeSortKVInPlace<-1, -1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>(at::cuda::detail::TensorInfo<int, unsigned int>, unsigned int, unsigned int, unsigned int, at::cuda::detail::TensorInfo<long, unsigned int>, unsigned int, at::native::GTOp<int, true>, int)",
+     "ms": 0.0241923828125,
+     "share_of_other": 0.0003167757023561026
+    },
+    {
+     "name": "void at::native::warpMergeSortKVInPlace<2, -1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>(at::cuda::detail::TensorInfo<int, unsigned int>, unsigned int, unsigned int, unsigned int, at::cuda::detail::TensorInfo<long, unsigned int>, unsigned int, at::native::GTOp<int, true>, int)",
+     "ms": 0.0226884765625,
+     "share_of_other": 0.00029708351402088284
+    },
+    {
+     "name": "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+     "ms": 0.021953125,
+     "share_of_other": 0.00028745480115307734
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "gpu_events_per_step": [
+    1373,
+    1373,
+    1373
+   ],
+   "outside_events": 1109,
+   "start_delay_ms": [
+    81.2354384765625,
+    82.4983828125,
+    80.430576171875
+   ],
+   "trace": "rank2_trace.json.gz",
+   "steps": 3,
+   "mean": {
+    "matmul_ms": 46.49798276683796,
+    "attention_ms": 5.994250176781002,
+    "optimizer_ms": 1.449288562780635,
+    "memcpy_ms": 0.5305588339443307,
+    "other_ms": 23.437713279447745,
+    "step_ms": 91.41668684895832,
+    "exposed_comm_ms": 10.011773111979167,
+    "overlapped_comm_ms": 35.59805338541667,
+    "idle_ms": 3.4951201171875,
+    "compute_overlap_folded_ms": 2.2490185546875
+   },
+   "per_step": [
+    {
+     "matmul_ms": 47.569922706800924,
+     "attention_ms": 5.861847131138978,
+     "optimizer_ms": 1.4447833777553394,
+     "memcpy_ms": 0.5221283048188192,
+     "other_ms": 23.48949719042345,
+     "step_ms": 93.1995205078125,
+     "exposed_comm_ms": 10.755728515625,
+     "overlapped_comm_ms": 38.563859375,
+     "idle_ms": 3.55561328125,
+     "compute_overlap_folded_ms": 2.366916015625
+    },
+    {
+     "matmul_ms": 45.801933282640434,
+     "attention_ms": 6.06357450949068,
+     "optimizer_ms": 1.4534894286310618,
+     "memcpy_ms": 0.5348174932926913,
+     "other_ms": 23.438846418757635,
+     "step_ms": 90.4832861328125,
+     "exposed_comm_ms": 9.615490234375,
+     "overlapped_comm_ms": 33.4473076171875,
+     "idle_ms": 3.575134765625,
+     "compute_overlap_folded_ms": 2.11290625
+    },
+    {
+     "matmul_ms": 46.12209231107252,
+     "attention_ms": 6.057328889713349,
+     "optimizer_ms": 1.4495928819555035,
+     "memcpy_ms": 0.5347307037214817,
+     "other_ms": 23.384796229162152,
+     "step_ms": 90.56725390625,
+     "exposed_comm_ms": 9.6641005859375,
+     "overlapped_comm_ms": 34.7829931640625,
+     "idle_ms": 3.3546123046875,
+     "compute_overlap_folded_ms": 2.2672333984375
+    }
+   ],
+   "comm_overlap_fraction": 0.7804908748655116,
+   "other_kernels": [
+    {
+     "name": "void at::native::detail::chunk_cat_cuda_kernel<float, c10::BFloat16>(c10::BFloat16**, float*, long*, long*, long*, long*, long*, long*, long, long, long)",
+     "ms": 14.3425576171875,
+     "share_of_other": 0.1919383277857003
+    },
+    {
+     "name": "at::native::detail::split_with_sizes_copy_out_contiguous_no_cast_kernel(char**, char**, long*, long*, long*, long, long)",
+     "ms": 13.40028125,
+     "share_of_other": 0.17932837668372809
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_mul_silu_silu_backward_view_0",
+     "ms": 6.3810859375,
+     "share_of_other": 0.08539446010890557
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<c10::BFloat16, 2, 1, 1>, at::native::Copy<c10::BFloat16, c10::BFloat16> >(at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<c10::BFloat16, 2, 1, 1>, at::native::Copy<c10::BFloat16, c10::BFloat16>)",
+     "ms": 4.551154296875,
+     "share_of_other": 0.06090552107596754
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+     "ms": 4.2428515625,
+     "share_of_other": 0.056779680143888345
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::CopyFunctor<c10::BFloat16, float, 2, 1, 1>, at::native::Copy<c10::BFloat16, float> >(at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::CopyFunctor<c10::BFloat16, float, 2, 1, 1>, at::native::Copy<c10::BFloat16, float>)",
+     "ms": 4.0342880859375,
+     "share_of_other": 0.05398859322640533
+    },
+    {
+     "name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > const&)::{lambda(int)#1})",
+     "ms": 3.3984580078125,
+     "share_of_other": 0.04547963930002082
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_mul_silu_8",
+     "ms": 3.1041708984375,
+     "share_of_other": 0.04154136154162187
+    },
+    {
+     "name": "triton_red_fused__log_softmax__log_softmax_backward_data__to_copy_arange_eq_expand_nll_loss_backward_scalar_tensor_view_0",
+     "ms": 2.296681640625,
+     "share_of_other": 0.03073519000749351
+    },
+    {
+     "name": "triton_per_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_7",
+     "ms": 2.0209638671875,
+     "share_of_other": 0.027045415157924677
+    },
+    {
+     "name": "triton_red_fused__log_softmax__to_copy_prepare_softmax_online_view_0",
+     "ms": 1.8321357421875,
+     "share_of_other": 0.024518435276179126
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_1",
+     "ms": 1.7002958984375,
+     "share_of_other": 0.022754097295442803
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarTensorFunctor<float, 1, 1, 0>, std::multiplies<float>, float*, float>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarTensorFunctor<float, 1, 1, 0>, std::multiplies<float>, float*, float)",
+     "ms": 1.290662109375,
+     "share_of_other": 0.017272200232470124
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm_0",
+     "ms": 1.27635546875,
+     "share_of_other": 0.017080742561454546
+    },
+    {
+     "name": "triton_poi_fused__to_copy_cat_transpose_view_6",
+     "ms": 1.095205078125,
+     "share_of_other": 0.014656509451690192
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm__unsafe_view_add_7",
+     "ms": 0.9794326171875,
+     "share_of_other": 0.013107192157726514
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_add_9",
+     "ms": 0.927431640625,
+     "share_of_other": 0.012411292531521153
+    },
+    {
+     "name": "triton_poi_fused__to_copy_view_3",
+     "ms": 0.910185546875,
+     "share_of_other": 0.0121804978236621
+    },
+    {
+     "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_1",
+     "ms": 0.8668564453125,
+     "share_of_other": 0.01160064899053649
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+     "ms": 0.8319677734375,
+     "share_of_other": 0.011133753648918566
+    },
+    {
+     "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_5",
+     "ms": 0.8045166015625,
+     "share_of_other": 0.010766390158662736
+    },
+    {
+     "name": "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4> >(at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4>)",
+     "ms": 0.6742177734375,
+     "share_of_other": 0.009022674717507473
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::LpNormFunctor<float, (at::native::NormType)2, float, 1, 1, 0>, float*, int>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::LpNormFunctor<float, (at::native::NormType)2, float, 1, 1, 0>, float*, int)",
+     "ms": 0.6403232421875,
+     "share_of_other": 0.008569083396988109
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>)",
+     "ms": 0.567203125,
+     "share_of_other": 0.007590558269527941
+    },
+    {
+     "name": "triton_poi_fused__to_copy_view_4",
+     "ms": 0.3173447265625,
+     "share_of_other": 0.004246844793917642
+    },
+    {
+     "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_2",
+     "ms": 0.305984375,
+     "share_of_other": 0.004094815641226568
+    },
+    {
+     "name": "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+     "ms": 0.279708984375,
+     "share_of_other": 0.0037431869657081275
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_clone_split_with_sizes_view_5",
+     "ms": 0.269248046875,
+     "share_of_other": 0.0036031941621641767
+    },
+    {
+     "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_4",
+     "ms": 0.1918994140625,
+     "share_of_other": 0.002568081204294627
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::compute_grad_weight<c10::BFloat16, long>(long const*, c10::BFloat16 const*, long const*, long, long, long const*, long const*, at::AccumulateType<c10::BFloat16, true>::type*, long)",
+     "ms": 0.174240234375,
+     "share_of_other": 0.002331758401224681
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::sum_and_scatter<c10::BFloat16, long>(long const*, c10::BFloat16*, long, long const*, long const*, at::AccumulateType<c10::BFloat16, true>::type const*, long const*, long const*, long, long)",
+     "ms": 0.1480966796875,
+     "share_of_other": 0.0019818940114118442
+    },
+    {
+     "name": "triton_poi_fused__fused_rms_norm_backward_8",
+     "ms": 0.12339453125,
+     "share_of_other": 0.0016513191453136147
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<2, at::native::conj_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::complex<float>)#1}, std::array<char*, 2ul>, false>(int, at::native::conj_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::complex<float>)#1}, std::array<char*, 2ul>)",
+     "ms": 0.1019814453125,
+     "share_of_other": 0.0013647599403744616
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<c10::BFloat16, float, true>(int, float, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16 const*, float*, float*, c10::BFloat16*)",
+     "ms": 0.0836484375,
+     "share_of_other": 0.001119419677031427
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::GammaBetaBackwardCUDAKernelTemplate<c10::BFloat16, float, 32u, 32u, 256u, false, true, true>(long, long, c10::BFloat16 const*, c10::BFloat16 const*, float const*, float const*, c10::BFloat16*, c10::BFloat16*)",
+     "ms": 0.074560546875,
+     "share_of_other": 0.00099780158239177
+    },
+    {
+     "name": "void at_cuda_detail::cub::detail::radix_sort::DeviceRadixSortOnesweepKernel<at_cuda_detail::cub::detail::radix::policy_hub<long, at::cuda::cub::detail::OpaqueType<8>, unsigned long long>::Policy1000, (at_cuda_detail::cub::SortOrder)0, long, at::cuda::cub::detail::OpaqueType<8>, unsigned long long, int, int, at_cuda_detail::cub::detail::identity_decomposer_t>(int*, int*, unsigned long long*, unsigned long long const*, long*, long const*, at::cuda::cub::detail::OpaqueType<8>*, at::cuda::cub::detail::OpaqueType<8> const*, int, int, int, at_cuda_detail::cub::detail::identity_decomposer_t)",
+     "ms": 0.0660478515625,
+     "share_of_other": 0.0008838810009417496
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::layer_norm_grad_input_kernel_vectorized<c10::BFloat16, float, true>(c10::BFloat16 const*, c10::BFloat16 const*, float const*, float const*, c10::BFloat16 const*, c10::BFloat16*, int)",
+     "ms": 0.0553291015625,
+     "share_of_other": 0.0007404380386846171
+    },
+    {
+     "name": "void at::native::warpMergeSortKVInPlace<-1, -1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>(at::cuda::detail::TensorInfo<int, unsigned int>, unsigned int, unsigned int, unsigned int, at::cuda::detail::TensorInfo<long, unsigned int>, unsigned int, at::native::GTOp<int, true>, int)",
+     "ms": 0.0237119140625,
+     "share_of_other": 0.00031732312013169045
+    },
+    {
+     "name": "void at::native::warpMergeSortKVInPlace<2, -1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>(at::cuda::detail::TensorInfo<int, unsigned int>, unsigned int, unsigned int, unsigned int, at::cuda::detail::TensorInfo<long, unsigned int>, unsigned int, at::native::GTOp<int, true>, int)",
+     "ms": 0.022240234375,
+     "share_of_other": 0.0002976284641439446
+    },
+    {
+     "name": "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+     "ms": 0.0215361328125,
+     "share_of_other": 0.00028820587159771716
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "gpu_events_per_step": [
+    1373,
+    1373,
+    1373
+   ],
+   "outside_events": 1116,
+   "start_delay_ms": [
+    81.071748046875,
+    82.2966875,
+    80.2372509765625
+   ],
+   "trace": "rank3_trace.json.gz",
+   "steps": 3,
+   "mean": {
+    "matmul_ms": 46.68641483836259,
+    "attention_ms": 6.025252409405502,
+    "optimizer_ms": 1.4534436595999882,
+    "memcpy_ms": 0.524742412838565,
+    "other_ms": 23.25551061208503,
+    "step_ms": 91.41074869791667,
+    "exposed_comm_ms": 9.886444010416666,
+    "overlapped_comm_ms": 35.53147330729167,
+    "idle_ms": 3.578940755208333,
+    "compute_overlap_folded_ms": 2.0390598958333332
+   },
+   "per_step": [
+    {
+     "matmul_ms": 47.82355450129448,
+     "attention_ms": 5.949280360309249,
+     "optimizer_ms": 1.4570660526681614,
+     "memcpy_ms": 0.5190207310045047,
+     "other_ms": 23.133459214098608,
+     "step_ms": 93.186716796875,
+     "exposed_comm_ms": 10.290740234375,
+     "overlapped_comm_ms": 38.0945048828125,
+     "idle_ms": 4.013595703125,
+     "compute_overlap_folded_ms": 1.925876953125
+    },
+    {
+     "matmul_ms": 46.136643296174555,
+     "attention_ms": 5.971700723212463,
+     "optimizer_ms": 1.4525369087735167,
+     "memcpy_ms": 0.529619609660644,
+     "other_ms": 23.26454536061633,
+     "step_ms": 90.479228515625,
+     "exposed_comm_ms": 9.7084140625,
+     "overlapped_comm_ms": 34.6358095703125,
+     "idle_ms": 3.4157685546875,
+     "compute_overlap_folded_ms": 2.0726962890625
+    },
+    {
+     "matmul_ms": 46.09904671761871,
+     "attention_ms": 6.154776144694796,
+     "optimizer_ms": 1.4507280173582875,
+     "memcpy_ms": 0.5255868978505464,
+     "other_ms": 23.368527261540148,
+     "step_ms": 90.56630078125,
+     "exposed_comm_ms": 9.660177734375,
+     "overlapped_comm_ms": 33.86410546875,
+     "idle_ms": 3.3074580078125,
+     "compute_overlap_folded_ms": 2.1186064453125
+    }
+   ],
+   "comm_overlap_fraction": 0.782322823363766,
+   "other_kernels": [
+    {
+     "name": "void at::native::detail::chunk_cat_cuda_kernel<float, c10::BFloat16>(c10::BFloat16**, float*, long*, long*, long*, long*, long*, long*, long, long, long)",
+     "ms": 14.326978515625,
+     "share_of_other": 0.19396175138895963
+    },
+    {
+     "name": "at::native::detail::split_with_sizes_copy_out_contiguous_no_cast_kernel(char**, char**, long*, long*, long*, long, long)",
+     "ms": 13.4782705078125,
+     "share_of_other": 0.18247175777770266
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_mul_silu_silu_backward_view_0",
+     "ms": 6.215232421875,
+     "share_of_other": 0.0841431683953168
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<c10::BFloat16, 2, 1, 1>, at::native::Copy<c10::BFloat16, c10::BFloat16> >(at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<c10::BFloat16, 2, 1, 1>, at::native::Copy<c10::BFloat16, c10::BFloat16>)",
+     "ms": 4.4098583984375,
+     "share_of_other": 0.059701622181216524
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::CopyFunctor<c10::BFloat16, float, 2, 1, 1>, at::native::Copy<c10::BFloat16, float> >(at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::CopyFunctor<c10::BFloat16, float, 2, 1, 1>, at::native::Copy<c10::BFloat16, float>)",
+     "ms": 4.1915244140625,
+     "share_of_other": 0.05674576921117685
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+     "ms": 3.515630859375,
+     "share_of_other": 0.047595375254996755
+    },
+    {
+     "name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > const&)::{lambda(int)#1})",
+     "ms": 3.3736396484375,
+     "share_of_other": 0.04567306735698179
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_mul_silu_8",
+     "ms": 3.10719921875,
+     "share_of_other": 0.042065938866724537
+    },
+    {
+     "name": "triton_red_fused__log_softmax__log_softmax_backward_data__to_copy_arange_eq_expand_nll_loss_backward_scalar_tensor_view_0",
+     "ms": 2.299904296875,
+     "share_of_other": 0.03113660462060157
+    },
+    {
+     "name": "triton_per_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_7",
+     "ms": 2.017537109375,
+     "share_of_other": 0.027313856218868133
+    },
+    {
+     "name": "triton_red_fused__log_softmax__to_copy_prepare_softmax_online_view_0",
+     "ms": 1.83718359375,
+     "share_of_other": 0.02487219109585353
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_1",
+     "ms": 1.69901171875,
+     "share_of_other": 0.02300159019849975
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm_0",
+     "ms": 1.29142578125,
+     "share_of_other": 0.017483603123081688
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarTensorFunctor<float, 1, 1, 0>, std::multiplies<float>, float*, float>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarTensorFunctor<float, 1, 1, 0>, std::multiplies<float>, float*, float)",
+     "ms": 1.289470703125,
+     "share_of_other": 0.01745713485017867
+    },
+    {
+     "name": "triton_poi_fused__to_copy_cat_transpose_view_6",
+     "ms": 1.0888671875,
+     "share_of_other": 0.014741320822610125
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm__unsafe_view_add_7",
+     "ms": 0.98102734375,
+     "share_of_other": 0.013281361561803675
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_add_9",
+     "ms": 0.930271484375,
+     "share_of_other": 0.012594217697737003
+    },
+    {
+     "name": "triton_poi_fused__to_copy_view_3",
+     "ms": 0.912859375,
+     "share_of_other": 0.012358488773730601
+    },
+    {
+     "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_1",
+     "ms": 0.8514580078125,
+     "share_of_other": 0.011527223709406287
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+     "ms": 0.8268984375,
+     "share_of_other": 0.011194730904592096
+    },
+    {
+     "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_5",
+     "ms": 0.805474609375,
+     "share_of_other": 0.010904690459563916
+    },
+    {
+     "name": "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4> >(at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4>)",
+     "ms": 0.6715537109375,
+     "share_of_other": 0.00909164020753823
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::LpNormFunctor<float, (at::native::NormType)2, float, 1, 1, 0>, float*, int>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::LpNormFunctor<float, (at::native::NormType)2, float, 1, 1, 0>, float*, int)",
+     "ms": 0.6416005859375,
+     "share_of_other": 0.00868612828621886
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>)",
+     "ms": 0.6356162109375,
+     "share_of_other": 0.008605110515814416
+    },
+    {
+     "name": "triton_poi_fused__to_copy_view_4",
+     "ms": 0.2968662109375,
+     "share_of_other": 0.004019039334696031
+    },
+    {
+     "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_2",
+     "ms": 0.2895712890625,
+     "share_of_other": 0.0039202790956423105
+    },
+    {
+     "name": "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+     "ms": 0.2753935546875,
+     "share_of_other": 0.003728337843891052
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_clone_split_with_sizes_view_5",
+     "ms": 0.241892578125,
+     "share_of_other": 0.003274794336429491
+    },
+    {
+     "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_4",
+     "ms": 0.192544921875,
+     "share_of_other": 0.002606715032565693
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::compute_grad_weight<c10::BFloat16, long>(long const*, c10::BFloat16 const*, long const*, long, long, long const*, long const*, at::AccumulateType<c10::BFloat16, true>::type*, long)",
+     "ms": 0.164671875,
+     "share_of_other": 0.0022293636613379456
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::sum_and_scatter<c10::BFloat16, long>(long const*, c10::BFloat16*, long, long const*, long const*, at::AccumulateType<c10::BFloat16, true>::type const*, long const*, long const*, long, long)",
+     "ms": 0.1322236328125,
+     "share_of_other": 0.0017900723008241642
+    },
+    {
+     "name": "triton_poi_fused__fused_rms_norm_backward_8",
+     "ms": 0.1224326171875,
+     "share_of_other": 0.0016575194016604968
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<2, at::native::conj_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::complex<float>)#1}, std::array<char*, 2ul>, false>(int, at::native::conj_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::complex<float>)#1}, std::array<char*, 2ul>)",
+     "ms": 0.1015654296875,
+     "share_of_other": 0.0013750148784878213
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<c10::BFloat16, float, true>(int, float, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16 const*, float*, float*, c10::BFloat16*)",
+     "ms": 0.0836806640625,
+     "share_of_other": 0.001132887031362008
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::GammaBetaBackwardCUDAKernelTemplate<c10::BFloat16, float, 32u, 32u, 256u, false, true, true>(long, long, c10::BFloat16 const*, c10::BFloat16 const*, float const*, float const*, c10::BFloat16*, c10::BFloat16*)",
+     "ms": 0.0747529296875,
+     "share_of_other": 0.0010120214215321409
+    },
+    {
+     "name": "void at_cuda_detail::cub::detail::radix_sort::DeviceRadixSortOnesweepKernel<at_cuda_detail::cub::detail::radix::policy_hub<long, at::cuda::cub::detail::OpaqueType<8>, unsigned long long>::Policy1000, (at_cuda_detail::cub::SortOrder)0, long, at::cuda::cub::detail::OpaqueType<8>, unsigned long long, int, int, at_cuda_detail::cub::detail::identity_decomposer_t>(int*, int*, unsigned long long*, unsigned long long const*, long*, long const*, at::cuda::cub::detail::OpaqueType<8>*, at::cuda::cub::detail::OpaqueType<8> const*, int, int, int, at_cuda_detail::cub::detail::identity_decomposer_t)",
+     "ms": 0.06716796875,
+     "share_of_other": 0.0009093345705642371
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::layer_norm_grad_input_kernel_vectorized<c10::BFloat16, float, true>(c10::BFloat16 const*, c10::BFloat16 const*, float const*, float const*, c10::BFloat16 const*, c10::BFloat16*, int)",
+     "ms": 0.0550087890625,
+     "share_of_other": 0.0007447209512258347
+    },
+    {
+     "name": "void at::native::warpMergeSortKVInPlace<-1, -1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>(at::cuda::detail::TensorInfo<int, unsigned int>, unsigned int, unsigned int, unsigned int, at::cuda::detail::TensorInfo<long, unsigned int>, unsigned int, at::native::GTOp<int, true>, int)",
+     "ms": 0.023873046875,
+     "share_of_other": 0.00032319850119240097
+    },
+    {
+     "name": "void at::native::warpMergeSortKVInPlace<2, -1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>(at::cuda::detail::TensorInfo<int, unsigned int>, unsigned int, unsigned int, unsigned int, at::cuda::detail::TensorInfo<long, unsigned int>, unsigned int, at::native::GTOp<int, true>, int)",
+     "ms": 0.0220478515625,
+     "share_of_other": 0.0002984886100556671
+    },
+    {
+     "name": "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+     "ms": 0.0217607421875,
+     "share_of_other": 0.00029460166088809096
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "gpu_events_per_step": [
+    1373,
+    1373,
+    1373
+   ],
+   "outside_events": 1128,
+   "start_delay_ms": [
+    81.7592998046875,
+    83.1638701171875,
+    81.135392578125
+   ],
+   "trace": "rank4_trace.json.gz",
+   "steps": 3,
+   "mean": {
+    "matmul_ms": 46.15649792123239,
+    "attention_ms": 6.207152267492206,
+    "optimizer_ms": 1.4450100678144215,
+    "memcpy_ms": 0.5302501053291616,
+    "other_ms": 23.89012967719431,
+    "step_ms": 91.4120263671875,
+    "exposed_comm_ms": 9.7482041015625,
+    "overlapped_comm_ms": 30.752106119791666,
+    "idle_ms": 3.4347822265625,
+    "compute_overlap_folded_ms": 2.4289137369791667
+   },
+   "per_step": [
+    {
+     "matmul_ms": 47.27511782118039,
+     "attention_ms": 6.051848856560859,
+     "optimizer_ms": 1.4459708509759903,
+     "memcpy_ms": 0.5324211569012733,
+     "other_ms": 23.797021197193995,
+     "step_ms": 93.1861474609375,
+     "exposed_comm_ms": 10.5728642578125,
+     "overlapped_comm_ms": 33.828498046875,
+     "idle_ms": 3.5109033203125,
+     "compute_overlap_folded_ms": 2.3994423828125
+    },
+    {
+     "matmul_ms": 45.109199056746846,
+     "attention_ms": 6.21336406048648,
+     "optimizer_ms": 1.4295076944853895,
+     "memcpy_ms": 0.5276468016491437,
+     "other_ms": 24.374416175694645,
+     "step_ms": 90.4812060546875,
+     "exposed_comm_ms": 9.4485078125,
+     "overlapped_comm_ms": 29.4450224609375,
+     "idle_ms": 3.378564453125,
+     "compute_overlap_folded_ms": 3.205658203125
+    },
+    {
+     "matmul_ms": 46.08517688576997,
+     "attention_ms": 6.356243885429279,
+     "optimizer_ms": 1.4595516579818848,
+     "memcpy_ms": 0.530682357437068,
+     "other_ms": 23.498951658694292,
+     "step_ms": 90.5687255859375,
+     "exposed_comm_ms": 9.223240234375,
+     "overlapped_comm_ms": 28.9827978515625,
+     "idle_ms": 3.41487890625,
+     "compute_overlap_folded_ms": 1.681640625
+    }
+   ],
+   "comm_overlap_fraction": 0.7593054460994555,
+   "other_kernels": [
+    {
+     "name": "void at::native::detail::chunk_cat_cuda_kernel<float, c10::BFloat16>(c10::BFloat16**, float*, long*, long*, long*, long*, long*, long*, long, long, long)",
+     "ms": 14.8161328125,
+     "share_of_other": 0.18961029865372953
+    },
+    {
+     "name": "at::native::detail::split_with_sizes_copy_out_contiguous_no_cast_kernel(char**, char**, long*, long*, long*, long, long)",
+     "ms": 13.39084375,
+     "share_of_other": 0.17137008116725314
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+     "ms": 6.544904296875,
+     "share_of_other": 0.08375878335428809
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_mul_silu_silu_backward_view_0",
+     "ms": 6.265767578125,
+     "share_of_other": 0.08018651538954925
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<c10::BFloat16, 2, 1, 1>, at::native::Copy<c10::BFloat16, c10::BFloat16> >(at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<c10::BFloat16, 2, 1, 1>, at::native::Copy<c10::BFloat16, c10::BFloat16>)",
+     "ms": 4.7609833984375,
+     "share_of_other": 0.06092895463933549
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::CopyFunctor<c10::BFloat16, float, 2, 1, 1>, at::native::Copy<c10::BFloat16, float> >(at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::CopyFunctor<c10::BFloat16, float, 2, 1, 1>, at::native::Copy<c10::BFloat16, float>)",
+     "ms": 4.130109375,
+     "share_of_other": 0.05285530860020551
+    },
+    {
+     "name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > const&)::{lambda(int)#1})",
+     "ms": 3.4321494140625,
+     "share_of_other": 0.043923126477077364
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_mul_silu_8",
+     "ms": 3.110033203125,
+     "share_of_other": 0.03980082602729074
+    },
+    {
+     "name": "triton_red_fused__log_softmax__log_softmax_backward_data__to_copy_arange_eq_expand_nll_loss_backward_scalar_tensor_view_0",
+     "ms": 2.30103515625,
+     "share_of_other": 0.029447627711679147
+    },
+    {
+     "name": "triton_per_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_7",
+     "ms": 2.0250947265625,
+     "share_of_other": 0.025916264437212327
+    },
+    {
+     "name": "triton_red_fused__log_softmax__to_copy_prepare_softmax_online_view_0",
+     "ms": 1.855529296875,
+     "share_of_other": 0.023746241248889556
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_1",
+     "ms": 1.7044228515625,
+     "share_of_other": 0.021812447958373546
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarTensorFunctor<float, 1, 1, 0>, std::multiplies<float>, float*, float>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarTensorFunctor<float, 1, 1, 0>, std::multiplies<float>, float*, float)",
+     "ms": 1.2850302734375,
+     "share_of_other": 0.016445247691084578
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm_0",
+     "ms": 1.281794921875,
+     "share_of_other": 0.016403843096256848
+    },
+    {
+     "name": "triton_poi_fused__to_copy_cat_transpose_view_6",
+     "ms": 1.088197265625,
+     "share_of_other": 0.01392626612763958
+    },
+    {
+     "name": "triton_poi_fused__to_copy_view_3",
+     "ms": 1.042818359375,
+     "share_of_other": 0.013345527005256522
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm__unsafe_view_add_7",
+     "ms": 1.0127646484375,
+     "share_of_other": 0.012960912937697371
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_add_9",
+     "ms": 0.92512890625,
+     "share_of_other": 0.011839389564547389
+    },
+    {
+     "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_1",
+     "ms": 0.8618896484375,
+     "share_of_other": 0.011030081581674019
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+     "ms": 0.833185546875,
+     "share_of_other": 0.010662739216515086
+    },
+    {
+     "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_5",
+     "ms": 0.80893359375,
+     "share_of_other": 0.01035237347309465
+    },
+    {
+     "name": "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4> >(at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4>)",
+     "ms": 0.68550390625,
+     "share_of_other": 0.008772775057922066
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>)",
+     "ms": 0.642306640625,
+     "share_of_other": 0.00821995560497612
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::LpNormFunctor<float, (at::native::NormType)2, float, 1, 1, 0>, float*, int>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::LpNormFunctor<float, (at::native::NormType)2, float, 1, 1, 0>, float*, int)",
+     "ms": 0.6405791015625,
+     "share_of_other": 0.008197847325999284
+    },
+    {
+     "name": "triton_poi_fused__to_copy_view_4",
+     "ms": 0.38226953125,
+     "share_of_other": 0.004892115972757901
+    },
+    {
+     "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_2",
+     "ms": 0.3020166015625,
+     "share_of_other": 0.00386507456063951
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_clone_split_with_sizes_view_5",
+     "ms": 0.300580078125,
+     "share_of_other": 0.0038466905706028075
+    },
+    {
+     "name": "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+     "ms": 0.2724140625,
+     "share_of_other": 0.0034862343906989558
+    },
+    {
+     "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_4",
+     "ms": 0.1925146484375,
+     "share_of_other": 0.002463717114809855
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::compute_grad_weight<c10::BFloat16, long>(long const*, c10::BFloat16 const*, long const*, long, long, long const*, long const*, at::AccumulateType<c10::BFloat16, true>::type*, long)",
+     "ms": 0.1903046875,
+     "share_of_other": 0.0024354350145698433
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::sum_and_scatter<c10::BFloat16, long>(long const*, c10::BFloat16*, long, long const*, long const*, at::AccumulateType<c10::BFloat16, true>::type const*, long const*, long const*, long, long)",
+     "ms": 0.1597783203125,
+     "share_of_other": 0.0020447721018864475
+    },
+    {
+     "name": "triton_poi_fused__fused_rms_norm_backward_8",
+     "ms": 0.1243583984375,
+     "share_of_other": 0.0015914836459848902
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<2, at::native::conj_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::complex<float>)#1}, std::array<char*, 2ul>, false>(int, at::native::conj_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::complex<float>)#1}, std::array<char*, 2ul>)",
+     "ms": 0.1023720703125,
+     "share_of_other": 0.0013101123667963693
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<c10::BFloat16, float, true>(int, float, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16 const*, float*, float*, c10::BFloat16*)",
+     "ms": 0.0880322265625,
+     "share_of_other": 0.0011265974043905668
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::GammaBetaBackwardCUDAKernelTemplate<c10::BFloat16, float, 32u, 32u, 256u, false, true, true>(long, long, c10::BFloat16 const*, c10::BFloat16 const*, float const*, float const*, c10::BFloat16*, c10::BFloat16*)",
+     "ms": 0.0736318359375,
+     "share_of_other": 0.0009423075899233939
+    },
+    {
+     "name": "void at_cuda_detail::cub::detail::radix_sort::DeviceRadixSortOnesweepKernel<at_cuda_detail::cub::detail::radix::policy_hub<long, at::cuda::cub::detail::OpaqueType<8>, unsigned long long>::Policy1000, (at_cuda_detail::cub::SortOrder)0, long, at::cuda::cub::detail::OpaqueType<8>, unsigned long long, int, int, at_cuda_detail::cub::detail::identity_decomposer_t>(int*, int*, unsigned long long*, unsigned long long const*, long*, long const*, at::cuda::cub::detail::OpaqueType<8>*, at::cuda::cub::detail::OpaqueType<8> const*, int, int, int, at_cuda_detail::cub::detail::identity_decomposer_t)",
+     "ms": 0.0676484375,
+     "share_of_other": 0.0008657347096005695
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::layer_norm_grad_input_kernel_vectorized<c10::BFloat16, float, true>(c10::BFloat16 const*, c10::BFloat16 const*, float const*, float const*, c10::BFloat16 const*, c10::BFloat16*, int)",
+     "ms": 0.0554560546875,
+     "share_of_other": 0.0007097020001456222
+    },
+    {
+     "name": "void at::native::warpMergeSortKVInPlace<-1, -1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>(at::cuda::detail::TensorInfo<int, unsigned int>, unsigned int, unsigned int, unsigned int, at::cuda::detail::TensorInfo<long, unsigned int>, unsigned int, at::native::GTOp<int, true>, int)",
+     "ms": 0.0241904296875,
+     "share_of_other": 0.0003095783937451742
+    },
+    {
+     "name": "void at::native::warpMergeSortKVInPlace<2, -1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>(at::cuda::detail::TensorInfo<int, unsigned int>, unsigned int, unsigned int, unsigned int, at::cuda::detail::TensorInfo<long, unsigned int>, unsigned int, at::native::GTOp<int, true>, int)",
+     "ms": 0.0225595703125,
+     "share_of_other": 0.00028870737854375155
+    },
+    {
+     "name": "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+     "ms": 0.0215390625,
+     "share_of_other": 0.00027564737202549603
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "gpu_events_per_step": [
+    1373,
+    1373,
+    1373
+   ],
+   "outside_events": 1110,
+   "start_delay_ms": [
+    81.291435546875,
+    80.802359375,
+    80.4494833984375
+   ],
+   "trace": "rank5_trace.json.gz",
+   "steps": 3,
+   "mean": {
+    "matmul_ms": 46.58428597678387,
+    "attention_ms": 6.108006093680147,
+    "optimizer_ms": 1.4529764944786014,
+    "memcpy_ms": 0.5161719115863065,
+    "other_ms": 23.42936648961691,
+    "step_ms": 91.41400065104166,
+    "exposed_comm_ms": 9.289333333333332,
+    "overlapped_comm_ms": 32.565283854166665,
+    "idle_ms": 4.0338603515625,
+    "compute_overlap_folded_ms": 2.1032239583333334
+   },
+   "per_step": [
+    {
+     "matmul_ms": 47.68999138866427,
+     "attention_ms": 6.021130363007328,
+     "optimizer_ms": 1.4521067301973398,
+     "memcpy_ms": 0.5095051977532818,
+     "other_ms": 23.33777803912778,
+     "step_ms": 93.1940205078125,
+     "exposed_comm_ms": 9.225294921875,
+     "overlapped_comm_ms": 35.4212880859375,
+     "idle_ms": 4.9582138671875,
+     "compute_overlap_folded_ms": 2.1774853515625
+    },
+    {
+     "matmul_ms": 45.92238746033696,
+     "attention_ms": 6.080523362445248,
+     "optimizer_ms": 1.4506004078883505,
+     "memcpy_ms": 0.5142739379878265,
+     "other_ms": 23.43114940165412,
+     "step_ms": 90.4798134765625,
+     "exposed_comm_ms": 9.47691015625,
+     "overlapped_comm_ms": 31.7582861328125,
+     "idle_ms": 3.60396875,
+     "compute_overlap_folded_ms": 2.152505859375
+    },
+    {
+     "matmul_ms": 46.14047908135037,
+     "attention_ms": 6.222364555587867,
+     "optimizer_ms": 1.4562223453501137,
+     "memcpy_ms": 0.5247365990178112,
+     "other_ms": 23.519172028068834,
+     "step_ms": 90.56816796875,
+     "exposed_comm_ms": 9.165794921875,
+     "overlapped_comm_ms": 30.51627734375,
+     "idle_ms": 3.5393984375,
+     "compute_overlap_folded_ms": 1.9796806640625
+    }
+   ],
+   "comm_overlap_fraction": 0.7780571426153763,
+   "other_kernels": [
+    {
+     "name": "void at::native::detail::chunk_cat_cuda_kernel<float, c10::BFloat16>(c10::BFloat16**, float*, long*, long*, long*, long*, long*, long*, long, long, long)",
+     "ms": 14.4374267578125,
+     "share_of_other": 0.19164856794470103
+    },
+    {
+     "name": "at::native::detail::split_with_sizes_copy_out_contiguous_no_cast_kernel(char**, char**, long*, long*, long*, long, long)",
+     "ms": 13.3972939453125,
+     "share_of_other": 0.17784140082746866
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_mul_silu_silu_backward_view_0",
+     "ms": 6.2942001953125,
+     "share_of_other": 0.0835519011818466
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<c10::BFloat16, 2, 1, 1>, at::native::Copy<c10::BFloat16, c10::BFloat16> >(at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<c10::BFloat16, 2, 1, 1>, at::native::Copy<c10::BFloat16, c10::BFloat16>)",
+     "ms": 4.7549462890625,
+     "share_of_other": 0.06311918752832321
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+     "ms": 4.3723349609375,
+     "share_of_other": 0.058040241373677116
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::CopyFunctor<c10::BFloat16, float, 2, 1, 1>, at::native::Copy<c10::BFloat16, float> >(at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::CopyFunctor<c10::BFloat16, float, 2, 1, 1>, at::native::Copy<c10::BFloat16, float>)",
+     "ms": 4.076095703125,
+     "share_of_other": 0.05410783496350816
+    },
+    {
+     "name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > const&)::{lambda(int)#1})",
+     "ms": 3.4095263671875,
+     "share_of_other": 0.045259508955610345
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_mul_silu_8",
+     "ms": 3.0967294921875,
+     "share_of_other": 0.04110730966435586
+    },
+    {
+     "name": "triton_red_fused__log_softmax__log_softmax_backward_data__to_copy_arange_eq_expand_nll_loss_backward_scalar_tensor_view_0",
+     "ms": 2.2967978515625,
+     "share_of_other": 0.030488675474819385
+    },
+    {
+     "name": "triton_per_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_7",
+     "ms": 2.0217861328125,
+     "share_of_other": 0.02683805248288435
+    },
+    {
+     "name": "triton_red_fused__log_softmax__to_copy_prepare_softmax_online_view_0",
+     "ms": 1.8423662109375,
+     "share_of_other": 0.024456355822883157
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_1",
+     "ms": 1.705017578125,
+     "share_of_other": 0.02263313141944615
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarTensorFunctor<float, 1, 1, 0>, std::multiplies<float>, float*, float>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarTensorFunctor<float, 1, 1, 0>, std::multiplies<float>, float*, float)",
+     "ms": 1.286654296875,
+     "share_of_other": 0.017079598571993142
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm_0",
+     "ms": 1.2845439453125,
+     "share_of_other": 0.017051584864176815
+    },
+    {
+     "name": "triton_poi_fused__to_copy_cat_transpose_view_6",
+     "ms": 1.0905009765625,
+     "share_of_other": 0.014475775635530694
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm__unsafe_view_add_7",
+     "ms": 1.0183349609375,
+     "share_of_other": 0.013517813127334967
+    },
+    {
+     "name": "triton_poi_fused__to_copy_view_3",
+     "ms": 0.9580517578125,
+     "share_of_other": 0.012717588146538164
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_add_9",
+     "ms": 0.92882421875,
+     "share_of_other": 0.012329609312093525
+    },
+    {
+     "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_1",
+     "ms": 0.86258984375,
+     "share_of_other": 0.01145038593452083
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+     "ms": 0.8373056640625,
+     "share_of_other": 0.011114752936338259
+    },
+    {
+     "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_5",
+     "ms": 0.8122802734375,
+     "share_of_other": 0.01078255521468106
+    },
+    {
+     "name": "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4> >(at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4>)",
+     "ms": 0.681279296875,
+     "share_of_other": 0.009043592310922964
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::LpNormFunctor<float, (at::native::NormType)2, float, 1, 1, 0>, float*, int>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::LpNormFunctor<float, (at::native::NormType)2, float, 1, 1, 0>, float*, int)",
+     "ms": 0.6431357421875,
+     "share_of_other": 0.00853725847769856
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>)",
+     "ms": 0.60518359375,
+     "share_of_other": 0.008033465452772169
+    },
+    {
+     "name": "triton_poi_fused__to_copy_view_4",
+     "ms": 0.3427197265625,
+     "share_of_other": 0.004549408000740879
+    },
+    {
+     "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_2",
+     "ms": 0.30492578125,
+     "share_of_other": 0.004047715031652638
+    },
+    {
+     "name": "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+     "ms": 0.284060546875,
+     "share_of_other": 0.003770741000554233
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_clone_split_with_sizes_view_5",
+     "ms": 0.2829384765625,
+     "share_of_other": 0.00375584616007253
+    },
+    {
+     "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_4",
+     "ms": 0.19280078125,
+     "share_of_other": 0.0025593199013243394
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::compute_grad_weight<c10::BFloat16, long>(long const*, c10::BFloat16 const*, long const*, long, long, long const*, long const*, at::AccumulateType<c10::BFloat16, true>::type*, long)",
+     "ms": 0.18191796875,
+     "share_of_other": 0.002414856800951756
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::sum_and_scatter<c10::BFloat16, long>(long const*, c10::BFloat16*, long, long const*, long const*, at::AccumulateType<c10::BFloat16, true>::type const*, long const*, long const*, long, long)",
+     "ms": 0.152126953125,
+     "share_of_other": 0.002019398137997158
+    },
+    {
+     "name": "triton_poi_fused__fused_rms_norm_backward_8",
+     "ms": 0.12269140625,
+     "share_of_other": 0.0016286581190245795
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<2, at::native::conj_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::complex<float>)#1}, std::array<char*, 2ul>, false>(int, at::native::conj_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::complex<float>)#1}, std::array<char*, 2ul>)",
+     "ms": 0.10140234375,
+     "share_of_other": 0.001346058012409152
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<c10::BFloat16, float, true>(int, float, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16 const*, float*, float*, c10::BFloat16*)",
+     "ms": 0.0804169921875,
+     "share_of_other": 0.0010674894944706697
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::GammaBetaBackwardCUDAKernelTemplate<c10::BFloat16, float, 32u, 32u, 256u, false, true, true>(long, long, c10::BFloat16 const*, c10::BFloat16 const*, float const*, float const*, c10::BFloat16*, c10::BFloat16*)",
+     "ms": 0.0737294921875,
+     "share_of_other": 0.0009787167637320252
+    },
+    {
+     "name": "void at_cuda_detail::cub::detail::radix_sort::DeviceRadixSortOnesweepKernel<at_cuda_detail::cub::detail::radix::policy_hub<long, at::cuda::cub::detail::OpaqueType<8>, unsigned long long>::Policy1000, (at_cuda_detail::cub::SortOrder)0, long, at::cuda::cub::detail::OpaqueType<8>, unsigned long long, int, int, at_cuda_detail::cub::detail::identity_decomposer_t>(int*, int*, unsigned long long*, unsigned long long const*, long*, long const*, at::cuda::cub::detail::OpaqueType<8>*, at::cuda::cub::detail::OpaqueType<8> const*, int, int, int, at_cuda_detail::cub::detail::identity_decomposer_t)",
+     "ms": 0.0681298828125,
+     "share_of_other": 0.0009043851577075822
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::layer_norm_grad_input_kernel_vectorized<c10::BFloat16, float, true>(c10::BFloat16 const*, c10::BFloat16 const*, float const*, float const*, c10::BFloat16 const*, c10::BFloat16*, int)",
+     "ms": 0.0561279296875,
+     "share_of_other": 0.0007450661067762242
+    },
+    {
+     "name": "void at::native::warpMergeSortKVInPlace<-1, -1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>(at::cuda::detail::TensorInfo<int, unsigned int>, unsigned int, unsigned int, unsigned int, at::cuda::detail::TensorInfo<long, unsigned int>, unsigned int, at::native::GTOp<int, true>, int)",
+     "ms": 0.024033203125,
+     "share_of_other": 0.0003190270010920031
+    },
+    {
+     "name": "void at::native::warpMergeSortKVInPlace<2, -1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>(at::cuda::detail::TensorInfo<int, unsigned int>, unsigned int, unsigned int, unsigned int, at::cuda::detail::TensorInfo<long, unsigned int>, unsigned int, at::native::GTOp<int, true>, int)",
+     "ms": 0.022654296875,
+     "share_of_other": 0.00030072281070021487
+    },
+    {
+     "name": "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+     "ms": 0.0218251953125,
+     "share_of_other": 0.0002897169625113847
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "gpu_events_per_step": [
+    1373,
+    1373,
+    1373
+   ],
+   "outside_events": 1120,
+   "start_delay_ms": [
+    81.5585830078125,
+    82.75120703125,
+    80.8070439453125
+   ],
+   "trace": "rank6_trace.json.gz",
+   "steps": 3,
+   "mean": {
+    "matmul_ms": 46.52841827994135,
+    "attention_ms": 6.079319536172932,
+    "optimizer_ms": 1.4439195987303612,
+    "memcpy_ms": 0.5073223113257299,
+    "other_ms": 23.480379323308796,
+    "step_ms": 91.41292578125,
+    "exposed_comm_ms": 9.999361328125,
+    "overlapped_comm_ms": 34.003996744791664,
+    "idle_ms": 3.374205403645833,
+    "compute_overlap_folded_ms": 2.2922298177083333
+   },
+   "per_step": [
+    {
+     "matmul_ms": 47.290851312293974,
+     "attention_ms": 6.110935776365054,
+     "optimizer_ms": 1.4418666637052624,
+     "memcpy_ms": 0.49641438342916416,
+     "other_ms": 23.722143778269043,
+     "step_ms": 93.1932548828125,
+     "exposed_comm_ms": 10.723701171875,
+     "overlapped_comm_ms": 34.480669921875,
+     "idle_ms": 3.407341796875,
+     "compute_overlap_folded_ms": 2.5528798828125
+    },
+    {
+     "matmul_ms": 45.92407270310141,
+     "attention_ms": 6.031388670090724,
+     "optimizer_ms": 1.444585590491416,
+     "memcpy_ms": 0.5046051310546699,
+     "other_ms": 23.449118413074284,
+     "step_ms": 90.4787119140625,
+     "exposed_comm_ms": 9.6744111328125,
+     "overlapped_comm_ms": 33.3314140625,
+     "idle_ms": 3.4505302734375,
+     "compute_overlap_folded_ms": 2.1743349609375
+    },
+    {
+     "matmul_ms": 46.37033082442867,
+     "attention_ms": 6.095634162063016,
+     "optimizer_ms": 1.4453065419944056,
+     "memcpy_ms": 0.5209474194933557,
+     "other_ms": 23.269875778583053,
+     "step_ms": 90.566810546875,
+     "exposed_comm_ms": 9.5999716796875,
+     "overlapped_comm_ms": 34.19990625,
+     "idle_ms": 3.264744140625,
+     "compute_overlap_folded_ms": 2.149474609375
+    }
+   ],
+   "comm_overlap_fraction": 0.7727591309837001,
+   "other_kernels": [
+    {
+     "name": "void at::native::detail::chunk_cat_cuda_kernel<float, c10::BFloat16>(c10::BFloat16**, float*, long*, long*, long*, long*, long*, long*, long, long, long)",
+     "ms": 14.3848759765625,
+     "share_of_other": 0.19241711771348874
+    },
+    {
+     "name": "at::native::detail::split_with_sizes_copy_out_contiguous_no_cast_kernel(char**, char**, long*, long*, long*, long, long)",
+     "ms": 13.43783984375,
+     "share_of_other": 0.17974923212704272
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_mul_silu_silu_backward_view_0",
+     "ms": 6.1986904296875,
+     "share_of_other": 0.08291584494868054
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<c10::BFloat16, 2, 1, 1>, at::native::Copy<c10::BFloat16, c10::BFloat16> >(at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<c10::BFloat16, 2, 1, 1>, at::native::Copy<c10::BFloat16, c10::BFloat16>)",
+     "ms": 4.6261259765625,
+     "share_of_other": 0.06188067439997279
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::CopyFunctor<c10::BFloat16, float, 2, 1, 1>, at::native::Copy<c10::BFloat16, float> >(at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::CopyFunctor<c10::BFloat16, float, 2, 1, 1>, at::native::Copy<c10::BFloat16, float>)",
+     "ms": 4.124015625,
+     "share_of_other": 0.055164271229088416
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+     "ms": 3.997421875,
+     "share_of_other": 0.05347090908017381
+    },
+    {
+     "name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > const&)::{lambda(int)#1})",
+     "ms": 3.438890625,
+     "share_of_other": 0.045999800295293346
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_mul_silu_8",
+     "ms": 3.0939404296875,
+     "share_of_other": 0.041385626183199443
+    },
+    {
+     "name": "triton_red_fused__log_softmax__log_softmax_backward_data__to_copy_arange_eq_expand_nll_loss_backward_scalar_tensor_view_0",
+     "ms": 2.300107421875,
+     "share_of_other": 0.030767039025549715
+    },
+    {
+     "name": "triton_per_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_7",
+     "ms": 2.02446484375,
+     "share_of_other": 0.027079947771628313
+    },
+    {
+     "name": "triton_red_fused__log_softmax__to_copy_prepare_softmax_online_view_0",
+     "ms": 1.844392578125,
+     "share_of_other": 0.024671238347358383
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_1",
+     "ms": 1.708748046875,
+     "share_of_other": 0.022856809792030697
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarTensorFunctor<float, 1, 1, 0>, std::multiplies<float>, float*, float>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarTensorFunctor<float, 1, 1, 0>, std::multiplies<float>, float*, float)",
+     "ms": 1.2852236328125,
+     "share_of_other": 0.017191599527584984
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm_0",
+     "ms": 1.2792998046875,
+     "share_of_other": 0.017112360336680607
+    },
+    {
+     "name": "triton_poi_fused__to_copy_cat_transpose_view_6",
+     "ms": 1.0913935546875,
+     "share_of_other": 0.014598860805349202
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm__unsafe_view_add_7",
+     "ms": 0.9974462890625,
+     "share_of_other": 0.013342189416726926
+    },
+    {
+     "name": "triton_poi_fused__to_copy_view_3",
+     "ms": 0.948583984375,
+     "share_of_other": 0.012688590188751254
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_add_9",
+     "ms": 0.9268525390625,
+     "share_of_other": 0.01239790279752226
+    },
+    {
+     "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_1",
+     "ms": 0.860134765625,
+     "share_of_other": 0.011505462592544348
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+     "ms": 0.828765625,
+     "share_of_other": 0.011085858027719034
+    },
+    {
+     "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_5",
+     "ms": 0.804703125,
+     "share_of_other": 0.010763989636046793
+    },
+    {
+     "name": "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4> >(at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4>)",
+     "ms": 0.678435546875,
+     "share_of_other": 0.009074990475882939
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::LpNormFunctor<float, (at::native::NormType)2, float, 1, 1, 0>, float*, int>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::LpNormFunctor<float, (at::native::NormType)2, float, 1, 1, 0>, float*, int)",
+     "ms": 0.639361328125,
+     "share_of_other": 0.00855232009895154
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>)",
+     "ms": 0.6279384765625,
+     "share_of_other": 0.008399524052791223
+    },
+    {
+     "name": "triton_poi_fused__to_copy_view_4",
+     "ms": 0.3400625,
+     "share_of_other": 0.004548794595035483
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_clone_split_with_sizes_view_5",
+     "ms": 0.3004521484375,
+     "share_of_other": 0.004018952718630542
+    },
+    {
+     "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_2",
+     "ms": 0.294982421875,
+     "share_of_other": 0.003945787748591735
+    },
+    {
+     "name": "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+     "ms": 0.2780263671875,
+     "share_of_other": 0.0037189776477554877
+    },
+    {
+     "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_4",
+     "ms": 0.1924541015625,
+     "share_of_other": 0.0025743331798710823
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::compute_grad_weight<c10::BFloat16, long>(long const*, c10::BFloat16 const*, long const*, long, long, long const*, long const*, at::AccumulateType<c10::BFloat16, true>::type*, long)",
+     "ms": 0.1806083984375,
+     "share_of_other": 0.0024158809237434737
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::sum_and_scatter<c10::BFloat16, long>(long const*, c10::BFloat16*, long, long const*, long const*, at::AccumulateType<c10::BFloat16, true>::type const*, long const*, long const*, long, long)",
+     "ms": 0.15379296875,
+     "share_of_other": 0.0020571883845012635
+    },
+    {
+     "name": "triton_poi_fused__fused_rms_norm_backward_8",
+     "ms": 0.124671875,
+     "share_of_other": 0.0016676544786706543
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<2, at::native::conj_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::complex<float>)#1}, std::array<char*, 2ul>, false>(int, at::native::conj_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::complex<float>)#1}, std::array<char*, 2ul>)",
+     "ms": 0.101244140625,
+     "share_of_other": 0.0013542769333696376
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<c10::BFloat16, float, true>(int, float, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16 const*, float*, float*, c10::BFloat16*)",
+     "ms": 0.0809921875,
+     "share_of_other": 0.0010833797456058826
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::GammaBetaBackwardCUDAKernelTemplate<c10::BFloat16, float, 32u, 32u, 256u, false, true, true>(long, long, c10::BFloat16 const*, c10::BFloat16 const*, float const*, float const*, c10::BFloat16*, c10::BFloat16*)",
+     "ms": 0.07408203125,
+     "share_of_other": 0.0009909470857246822
+    },
+    {
+     "name": "void at_cuda_detail::cub::detail::radix_sort::DeviceRadixSortOnesweepKernel<at_cuda_detail::cub::detail::radix::policy_hub<long, at::cuda::cub::detail::OpaqueType<8>, unsigned long long>::Policy1000, (at_cuda_detail::cub::SortOrder)0, long, at::cuda::cub::detail::OpaqueType<8>, unsigned long long, int, int, at_cuda_detail::cub::detail::identity_decomposer_t>(int*, int*, unsigned long long*, unsigned long long const*, long*, long const*, at::cuda::cub::detail::OpaqueType<8>*, at::cuda::cub::detail::OpaqueType<8> const*, int, int, int, at_cuda_detail::cub::detail::identity_decomposer_t)",
+     "ms": 0.0664326171875,
+     "share_of_other": 0.000888625855531149
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::layer_norm_grad_input_kernel_vectorized<c10::BFloat16, float, true>(c10::BFloat16 const*, c10::BFloat16 const*, float const*, float const*, c10::BFloat16 const*, c10::BFloat16*, int)",
+     "ms": 0.0550078125,
+     "share_of_other": 0.0007358036836896902
+    },
+    {
+     "name": "void at::native::warpMergeSortKVInPlace<-1, -1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>(at::cuda::detail::TensorInfo<int, unsigned int>, unsigned int, unsigned int, unsigned int, at::cuda::detail::TensorInfo<long, unsigned int>, unsigned int, at::native::GTOp<int, true>, int)",
+     "ms": 0.0237109375,
+     "share_of_other": 0.00031716576906663964
+    },
+    {
+     "name": "void at::native::warpMergeSortKVInPlace<2, -1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>(at::cuda::detail::TensorInfo<int, unsigned int>, unsigned int, unsigned int, unsigned int, at::cuda::detail::TensorInfo<long, unsigned int>, unsigned int, at::native::GTOp<int, true>, int)",
+     "ms": 0.0222080078125,
+     "share_of_other": 0.00029706205742769575
+    },
+    {
+     "name": "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+     "ms": 0.0217275390625,
+     "share_of_other": 0.0002906351398667078
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "gpu_events_per_step": [
+    1373,
+    1373,
+    1373
+   ],
+   "outside_events": 1121,
+   "start_delay_ms": [
+    81.56891015625,
+    82.7251728515625,
+    80.8138056640625
+   ],
+   "trace": "rank7_trace.json.gz",
+   "steps": 3,
+   "mean": {
+    "matmul_ms": 46.70141922751811,
+    "attention_ms": 6.145987685081992,
+    "optimizer_ms": 1.4526433685373616,
+    "memcpy_ms": 0.49923229613787007,
+    "other_ms": 23.351245743037165,
+    "step_ms": 91.41175520833333,
+    "exposed_comm_ms": 9.871723632812499,
+    "overlapped_comm_ms": 33.920697265625,
+    "idle_ms": 3.3895032552083335,
+    "compute_overlap_folded_ms": 2.0772392578125003
+   },
+   "per_step": [
+    {
+     "matmul_ms": 47.887400723159615,
+     "attention_ms": 6.028073709603267,
+     "optimizer_ms": 1.4530074166217164,
+     "memcpy_ms": 0.49414546866724834,
+     "other_ms": 23.157476197573153,
+     "step_ms": 93.1892353515625,
+     "exposed_comm_ms": 10.7859326171875,
+     "overlapped_comm_ms": 36.9327236328125,
+     "idle_ms": 3.38319921875,
+     "compute_overlap_folded_ms": 1.9973525390625
+    },
+    {
+     "matmul_ms": 45.974701838757845,
+     "attention_ms": 6.19615036139079,
+     "optimizer_ms": 1.4573184268152664,
+     "memcpy_ms": 0.4925636665626617,
+     "other_ms": 23.45663191741094,
+     "step_ms": 90.48522265625,
+     "exposed_comm_ms": 9.4427021484375,
+     "overlapped_comm_ms": 32.10543359375,
+     "idle_ms": 3.465154296875,
+     "compute_overlap_folded_ms": 2.0322060546875
+    },
+    {
+     "matmul_ms": 46.24215512063689,
+     "attention_ms": 6.213738984251919,
+     "optimizer_ms": 1.447604262175102,
+     "memcpy_ms": 0.5109877531837003,
+     "other_ms": 23.439629114127396,
+     "step_ms": 90.5608076171875,
+     "exposed_comm_ms": 9.3865361328125,
+     "overlapped_comm_ms": 32.7239345703125,
+     "idle_ms": 3.32015625,
+     "compute_overlap_folded_ms": 2.2021591796875
+    }
+   ],
+   "comm_overlap_fraction": 0.7745791753393401,
+   "other_kernels": [
+    {
+     "name": "void at::native::detail::chunk_cat_cuda_kernel<float, c10::BFloat16>(c10::BFloat16**, float*, long*, long*, long*, long*, long*, long*, long, long, long)",
+     "ms": 14.493447265625,
+     "share_of_other": 0.19536251800923943
+    },
+    {
+     "name": "at::native::detail::split_with_sizes_copy_out_contiguous_no_cast_kernel(char**, char**, long*, long*, long*, long, long)",
+     "ms": 13.5581103515625,
+     "share_of_other": 0.18275476697738982
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_mul_silu_silu_backward_view_0",
+     "ms": 6.1606337890625,
+     "share_of_other": 0.08304145366565768
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<c10::BFloat16, 2, 1, 1>, at::native::Copy<c10::BFloat16, c10::BFloat16> >(at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::UnaryOpFunctor<c10::BFloat16, 2, 1, 1>, at::native::Copy<c10::BFloat16, c10::BFloat16>)",
+     "ms": 4.5576298828125,
+     "share_of_other": 0.06143397314262133
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::CopyFunctor<c10::BFloat16, float, 2, 1, 1>, at::native::Copy<c10::BFloat16, float> >(at::native::(anonymous namespace)::TensorListMetadata<2>, at::native::(anonymous namespace)::CopyFunctor<c10::BFloat16, float, 2, 1, 1>, at::native::Copy<c10::BFloat16, float>)",
+     "ms": 4.1377470703125,
+     "share_of_other": 0.05577421794322474
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+     "ms": 3.4542626953125,
+     "share_of_other": 0.046561280118786935
+    },
+    {
+     "name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > const&)::{lambda(int)#1})",
+     "ms": 3.3801748046875,
+     "share_of_other": 0.0455626221320965
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_mul_silu_8",
+     "ms": 3.102384765625,
+     "share_of_other": 0.04181818780156632
+    },
+    {
+     "name": "triton_red_fused__log_softmax__log_softmax_backward_data__to_copy_arange_eq_expand_nll_loss_backward_scalar_tensor_view_0",
+     "ms": 2.3000107421875,
+     "share_of_other": 0.031002692582858957
+    },
+    {
+     "name": "triton_per_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_7",
+     "ms": 2.02419921875,
+     "share_of_other": 0.027284927393723273
+    },
+    {
+     "name": "triton_red_fused__log_softmax__to_copy_prepare_softmax_online_view_0",
+     "ms": 1.851337890625,
+     "share_of_other": 0.02495486583486852
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_1",
+     "ms": 1.7071806640625,
+     "share_of_other": 0.023011717441368366
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarTensorFunctor<float, 1, 1, 0>, std::multiplies<float>, float*, float>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarTensorFunctor<float, 1, 1, 0>, std::multiplies<float>, float*, float)",
+     "ms": 1.2868232421875,
+     "share_of_other": 0.017345564807264117
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm_0",
+     "ms": 1.2849921875,
+     "share_of_other": 0.0173208833462006
+    },
+    {
+     "name": "triton_poi_fused__to_copy_cat_transpose_view_6",
+     "ms": 1.089251953125,
+     "share_of_other": 0.014682428576787974
+    },
+    {
+     "name": "triton_red_fused__fused_rms_norm__unsafe_view_add_7",
+     "ms": 1.022025390625,
+     "share_of_other": 0.013776256960994736
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_add_9",
+     "ms": 0.928802734375,
+     "share_of_other": 0.012519674415329096
+    },
+    {
+     "name": "triton_poi_fused__to_copy_view_3",
+     "ms": 0.8834326171875,
+     "share_of_other": 0.011908113882235864
+    },
+    {
+     "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_1",
+     "ms": 0.858310546875,
+     "share_of_other": 0.011569484236444449
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+     "ms": 0.833875,
+     "share_of_other": 0.011240108493121112
+    },
+    {
+     "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_5",
+     "ms": 0.8097021484375,
+     "share_of_other": 0.010914273716745021
+    },
+    {
+     "name": "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4> >(at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::native::sum_functor<float, float, float>::operator()(at::TensorIterator&)::{lambda(float, float)#1}>, unsigned int, float, 4, 4>)",
+     "ms": 0.6826611328125,
+     "share_of_other": 0.00920184103954365
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>)",
+     "ms": 0.65536328125,
+     "share_of_other": 0.008833883236285828
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::LpNormFunctor<float, (at::native::NormType)2, float, 1, 1, 0>, float*, int>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::LpNormFunctor<float, (at::native::NormType)2, float, 1, 1, 0>, float*, int)",
+     "ms": 0.6422744140625,
+     "share_of_other": 0.008657453570880878
+    },
+    {
+     "name": "triton_poi_fused__to_copy_view_4",
+     "ms": 0.2883173828125,
+     "share_of_other": 0.003886336277338009
+    },
+    {
+     "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_2",
+     "ms": 0.2850927734375,
+     "share_of_other": 0.0038428705789744226
+    },
+    {
+     "name": "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+     "ms": 0.27708984375,
+     "share_of_other": 0.0037349961398194897
+    },
+    {
+     "name": "triton_poi_fused__unsafe_view_clone_split_with_sizes_view_5",
+     "ms": 0.2278759765625,
+     "share_of_other": 0.0030716242836617285
+    },
+    {
+     "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_4",
+     "ms": 0.1928642578125,
+     "share_of_other": 0.002599688421235534
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::compute_grad_weight<c10::BFloat16, long>(long const*, c10::BFloat16 const*, long const*, long, long, long const*, long const*, at::AccumulateType<c10::BFloat16, true>::type*, long)",
+     "ms": 0.17737890625,
+     "share_of_other": 0.002390955659590656
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::sum_and_scatter<c10::BFloat16, long>(long const*, c10::BFloat16*, long, long const*, long const*, at::AccumulateType<c10::BFloat16, true>::type const*, long const*, long const*, long, long)",
+     "ms": 0.15411328125,
+     "share_of_other": 0.0020773497244561687
+    },
+    {
+     "name": "triton_poi_fused__fused_rms_norm_backward_8",
+     "ms": 0.1257880859375,
+     "share_of_other": 0.0016955439761109784
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<2, at::native::conj_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::complex<float>)#1}, std::array<char*, 2ul>, false>(int, at::native::conj_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::complex<float>)#1}, std::array<char*, 2ul>)",
+     "ms": 0.101177734375,
+     "share_of_other": 0.001363811975971446
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<c10::BFloat16, float, true>(int, float, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16 const*, float*, float*, c10::BFloat16*)",
+     "ms": 0.0770869140625,
+     "share_of_other": 0.001039082929051001
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::GammaBetaBackwardCUDAKernelTemplate<c10::BFloat16, float, 32u, 32u, 256u, false, true, true>(long, long, c10::BFloat16 const*, c10::BFloat16 const*, float const*, float const*, c10::BFloat16*, c10::BFloat16*)",
+     "ms": 0.0756484375,
+     "share_of_other": 0.0010196931732395042
+    },
+    {
+     "name": "void at_cuda_detail::cub::detail::radix_sort::DeviceRadixSortOnesweepKernel<at_cuda_detail::cub::detail::radix::policy_hub<long, at::cuda::cub::detail::OpaqueType<8>, unsigned long long>::Policy1000, (at_cuda_detail::cub::SortOrder)0, long, at::cuda::cub::detail::OpaqueType<8>, unsigned long long, int, int, at_cuda_detail::cub::detail::identity_decomposer_t>(int*, int*, unsigned long long*, unsigned long long const*, long*, long const*, at::cuda::cub::detail::OpaqueType<8>*, at::cuda::cub::detail::OpaqueType<8> const*, int, int, int, at_cuda_detail::cub::detail::identity_decomposer_t)",
+     "ms": 0.0674873046875,
+     "share_of_other": 0.0009096862558486835
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::layer_norm_grad_input_kernel_vectorized<c10::BFloat16, float, true>(c10::BFloat16 const*, c10::BFloat16 const*, float const*, float const*, c10::BFloat16 const*, c10::BFloat16*, int)",
+     "ms": 0.056705078125,
+     "share_of_other": 0.0007643486496608109
+    },
+    {
+     "name": "void at::native::warpMergeSortKVInPlace<-1, -1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>(at::cuda::detail::TensorInfo<int, unsigned int>, unsigned int, unsigned int, unsigned int, at::cuda::detail::TensorInfo<long, unsigned int>, unsigned int, at::native::GTOp<int, true>, int)",
+     "ms": 0.024322265625,
+     "share_of_other": 0.00032784878359887296
+    },
+    {
+     "name": "void at::native::warpMergeSortKVInPlace<2, -1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>(at::cuda::detail::TensorInfo<int, unsigned int>, unsigned int, unsigned int, unsigned int, at::cuda::detail::TensorInfo<long, unsigned int>, unsigned int, at::native::GTOp<int, true>, int)",
+     "ms": 0.0225595703125,
+     "share_of_other": 0.00030408876374839655
+    },
+    {
+     "name": "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+     "ms": 0.0220458984375,
+     "share_of_other": 0.000297164791204712
+    }
+   ]
+  }
+ ]
+}
