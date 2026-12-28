@@ -28,6 +28,13 @@ from configs import recipes
 recipes.llama1b_fp8()            # builds the Float8 model config: fails here rather than mid-run
 recipes.llama1b_attn_flex_flash()
 print("recipes build, including FP8 and flex_flash")
+# The FP8 controls (runs/s7.sh): the size filter converts 33 of the 1B's 81 linear layers, every layer without it.
+from torchtitan.components.quantization.float8 import Float8Linear
+count = lambda config: len(list(config.model_spec.model.traverse(Float8Linear.Config)))
+assert (count(recipes.llama1b_fp8()), count(recipes.llama1b_fp8_filter())) == (81, 33), "the FP8 recipes convert the wrong layers"
+assert [count(getattr(recipes, "llama1b_fp8_" + n)()) for n in ("head", "nohead", "small")] == [1, 80, 48], "the layer splits convert the wrong layers"
+recipes.llama1b_compile_casts()
+print("FP8 control recipes build: 81 and 33 FP8 layers")
 EOF
   ;;
 fa3) # TorchTitan selects FA3 for VarlenAttention on Hopper.

@@ -127,6 +127,14 @@ class TimedTrainer(Trainer):
             out["attention"] = type(self.model_config.first_attention.inner_attention).__qualname__.split(".")[0]
             out["config"] = config
             out["env"] = env.capture()
+            # What the run was, read from the model and the compiler and not from the recipe's name: how many of
+            # its linear layers are FP8 ones, and the compiler setting the rowwise FP8 recipe switches on.
+            linears = [m for part in self.model_parts for m in part.modules() if isinstance(m, torch.nn.Linear)]
+            out["linear_layers"] = len(linears)
+            out["float8_layers"] = sum("Float8" in type(m).__name__ for m in linears)
+            import torch._inductor.config as inductor
+
+            out["emulate_precision_casts"] = bool(inductor.emulate_precision_casts)
         path = Path(self.config.dump_folder) / "timing" / f"{self.config.run_id}_rank{rank}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(out))

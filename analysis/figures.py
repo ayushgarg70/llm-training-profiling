@@ -207,7 +207,46 @@ def shapes(out):
     save(f,out/"02-layers.png")
 
 
+def waterfall(out):
+    """Compare two independent controls with the measured gap, using full-precision medians."""
+    from analysis.fp8_controls import middle, rows as measurements, timed
+
+    runs = {k: v for k, v in measurements().items() if v["experiment"] == "T9"}
+
+    def step(name):
+        values = timed(runs, f"s7-{name}-flex-b4")
+        assert len(values) == 3
+        return middle(values)
+
+    start, end = step("compile"), step("fp8")
+    blocks, head = step("fp8-nohead") - start, step("fp8-head") - start
+    combined = start + blocks + head
+    levels = [start, start + blocks, combined, end]
+    f, a = base("One layer reproduced 80% of the slowdown",
+                "1B   /   one H100   /   4 × 4,096 tokens   /   milliseconds per timed step",
+                h=5.7, left=.105, bottom=.165, top=1.18)
+    a.set_xlim(-.56, 4.56)
+    a.set_ylim(280, 402)
+    a.set_yticks([280, 300, 320, 340, 360, 380, 400])
+    a.grid(axis="y", color=RULE, linewidth=.8)
+    a.set_xticks(range(5), ["Compiled\nBF16", "80 block\nlayers only", "Output\nhead only", "Remainder", "All 81 layers\nin FP8"])
+    a.tick_params(axis="x", labelsize=12, pad=9)
+    a.tick_params(axis="y", labelsize=11, labelcolor=MUTED)
+    width = .69
+    for x, height in enumerate(levels):
+        a.plot([x+width/2, x+1-width/2], [height, height], color=MUTED, ls="--", lw=1.1)
+    for x, (low, high, color) in enumerate([
+            (0, start, INK), (start, levels[1], BLUE), (levels[1], combined, RED),
+            (combined, end, MUTED), (0, end, INK)]):
+        a.bar(x, high-low, width=width, bottom=low, color=color, linewidth=0)
+        label = f"{high:.1f}" if x in (0, 4) else f"{high-low:+.1f}"
+        a.text(x, high+2.3, label, va="bottom", ha="center", color=color,
+               weight="bold", fontsize=15)
+    save(f, out/"02-waterfall.png")
+
+
 def single(out):
+    waterfall(out)
     ladder = rows("RESULTS","What each change added")
     # Incremental gains from the Dec 20 predictions in notes/PREDICTIONS.md.
     prev = [value(r[1]) for r in ladder]

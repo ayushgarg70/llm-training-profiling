@@ -935,3 +935,104 @@ guess about the mechanism.
 Not predicted: a GPU that has just run a 30 ms burst is 7 to 10% slower in the next one if no pause separates them
 (prediction 13's block was added because of it). No calls with NCCL beside them at 16,384 tokens were predicted to
 be slower than one GPU alone without it: they are 1.028 times as slow (221 positions, 2.5 ms a step).
+
+## 2026-12-28 · FP8 controls (experiment T9), written about 09:25 UTC, before any run of the session
+
+One H100, run list `runs/s7.sh`, the 1B at four sequences of 4,096 tokens (16,384 tokens a step), as in the Dec 22
+ladder. Nothing of this session has run and no machine exists. The session separates two things the Dec 22 pair
+(compiled BF16 against rowwise FP8) could not: which layers were converted, and one compiler setting.
+
+What is known (Dec 22 rows `t2-compile-flex-b4-r*`, `t2-fp8-flex-b4-r*`, their profiles, `notes/FP8.md`):
+
+- Compiled BF16 304.3 to 305.2 ms a step (53,680 to 53,836 tokens/s). Rowwise FP8 on all 81 linear layers 382.5 to
+  382.8 ms (42,806 to 42,830): 1.255 times the step. Loss after 400 steps 6.27312 and 6.31997; baseline 6.26305.
+- In the profiles the linear layers' multiplies fell from 154.36 to 84.13 ms (70.23 saved) and the rest of the GPU's
+  work grew by 155.84 ms.
+- torchao's size filter would keep 33 of the 81 layers in FP8 (the feed-forward's first and third layers and the
+  head) and leave 48 in BF16. By the bare multiply rates the 33 hold 46.8 ms of the 72.4 ms the multiplies could
+  save and 60% of the elements that are converted.
+- TorchTitan's own switch for that filter converts no layer at all in v0.3.0 (found today on a laptop). The filtered
+  recipe here calls torchao's function directly and passes the names it rejects as a skip list
+  (`configs.recipes.fp8_small_layers`).
+- For the rowwise recipe TorchTitan turns on `emulate_precision_casts` for the whole compiled model. Its cost has
+  never been measured. It is on in every FP8 run here, filtered or not.
+
+My estimate for the filtered run, stated so it can be wrong: if the extra work is proportional to the elements
+converted, the 33 layers cost 0.60 × 155.84 = 93.5 ms and save 46.8 × (70.23 / 72.4) = 45.4 ms, a net 48 ms in a
+profiled step, about 46 ms in a timed one: a step near 351 ms, still 15% slower than compiled BF16. torchao's
+comment on its filter implies the opposite sign for exactly these layers on this GPU.
+
+| # | Prediction | Wrong if |
+|---|---|---|
+| 1 | The anchors repeat on this card: compiled BF16 293 to 317 ms and all-layer FP8 367 to 398 ms (Dec 22 within 4%, the spread seen between rented H100s), and their ratio 1.22 to 1.29 (Dec 22: 1.255) | the ratio is outside 1.20 to 1.31: then Dec 22's result belongs to that machine and everything below is read against today's anchors only |
+| 2 | FP8 on the 33 filtered layers is faster than on all 81 and still slower than compiled BF16: 335 to 368 ms a step, 1.10 to 1.21 times today's compiled BF16 | at or under 1.01 times compiled BF16: the filter was the whole story, torchao's thresholds hold for this model and my proportional estimate is wrong. Or within 2% of all-layer FP8: the 48 small layers were not what cost |
+| 3 | Compiled BF16 with `emulate_precision_casts` on: 0 to 3% slower than without. A guess: I have no evidence for the size, only that the kernels which grew in the FP8 profile are named after the scaling operations | more than 5% slower: a real part of FP8's loss is the compiler setting, not FP8. Or more than 1% faster |
+| 4 | Peak allocated memory of the filtered run between the two anchors, 51 to 55 GiB (Dec 22: 47.03 compiled BF16, 57.00 all-layer FP8; 60% of the converted elements remain) | outside 49 to 57 GiB |
+| 5 | Loss after 400 steps, against today's baseline: filtered FP8 within 1% (between compiled BF16's +0.16% and all-layer FP8's +0.91% on Dec 22); the compiler setting moves compiled BF16's loss by less than 0.1% of itself | filtered FP8 more than 1% from the baseline, or further than all-layer FP8 |
+| 6 | Today's baseline, compiled BF16 and all-layer FP8 losses within 0.2% of Dec 22's (6.26305, 6.27312, 6.31997): same seed, data and software on another card | more than 0.5% apart: the loss comparison across sessions is not usable and only today's pairs count |
+| 7 | Filtered profile: 243 matrix-multiply kernels a step as before, 99 of them from the FP8 family (`nvjet_sm90_qqtst`, three for each of 33 layers); the linear layers' multiplies take 105 to 113 ms (154.36 less about 45) | a different count of FP8 kernels: the recipe did not convert what it says, and the run is void whatever its row says |
+| 8 | The bare multiplies and the copy rate on this card (`data/ceilings/s7-t0a.json`) within 3% of Dec 22's 762 and 1,396 TFLOP/s and 2.98 TB/s | more than 5% apart |
+
+How the result will be read, fixed now. Take today's compiled BF16 as 1. If the filtered run lands under 1.01, the
+article's "two runs I didn't do" becomes "the filter fixes it, and TorchTitan's switch for it is broken". If it
+lands where I predict, the conclusion stands with one more leg under it: at 16,384 tokens a step rowwise FP8 costs
+more than it saves on this model even on the layers torchao picks. Prediction 3 decides how much of either is the
+compiler setting. A row is recorded only if the run reports the layer count and setting its name claims
+(`bench/record.py`, T9), so a mislabelled run cannot enter the table.
+
+## 2026-12-28 · Added during the FP8 session (09:53 UTC), before the `where` block: which layers carry the cost
+
+Known at this point (timed rows of this session, not yet scored): compiled BF16 305.6 ms, all-layer FP8 381.3 ms
+(+75.7), FP8 on the 33 filtered layers 385.7 ms (+80.1: slower than all 81, prediction 2 is wrong), the compiler
+setting alone 306.1 ms (+0.5). Peak memory 47.0, 57.0 and 62.0 GiB for compiled BF16, all-layer and filtered FP8.
+The profiles and loss runs of this session have not been read. Three more recipes, each three timed runs, the
+count of FP8 layers checked by the recorder as before:
+
+- `fp8-small`: FP8 on exactly the 48 layers the size filter would leave in BF16.
+- `fp8-head`: FP8 on the output head alone (2,048 to 128,256), 1 layer.
+- `fp8-nohead`: FP8 on the 80 layers inside the blocks, the head in BF16.
+
+Why the head: TorchTitan compiles each block, not the head, so the head's conversions would run as separate
+kernels. Its output's gradient is 16,384 x 128,256 = 2.1 billion elements, converted twice a step, and the recipe
+scales in FP32 (8.4 GB each time). The Dec 22 FP8 profile has about 69 ms a step of plain FP32 multiply, clamp,
+convert and copy kernels that the compiled BF16 profile lacks or has far less of. That is a reading of kernel
+names, not an attribution.
+
+| # | Prediction | Wrong if |
+|---|---|---|
+| 9 | `fp8-small`: if costs add up layer by layer, 381.3 - 385.7 + 305.6 = 301 ms. I predict 296 to 310 ms, within 3% of compiled BF16 either way | 315 ms or more: the costs do not add, and the small layers lose by themselves as torchao says |
+| 10 | `fp8-head`: 345 to 380 ms, 40 to 75 ms over compiled BF16: the head alone carries more than half of all-layer FP8's 75.7 ms | under 25 ms over compiled BF16: the head is not special and the reading of the kernel names is wrong |
+| 11 | `fp8-nohead`: 300 to 335 ms, at most 30 ms over compiled BF16, and faster than every other FP8 recipe here except possibly `fp8-small` | more than 45 ms over compiled BF16: the cost sits in the blocks after all |
+| 12 | The two gaps add up: (`fp8-head` - compiled BF16) + (`fp8-nohead` - compiled BF16) is 60 to 90 ms, against 75.7 for all 81 | outside 50 to 100 ms: the layers interact and a split by layer does not explain the total |
+
+Added at 10:18 UTC, before two more profiles (`fp8-head`, `fp8-nohead`; the three timed splits above are in and
+not yet scored here). Not a forecast of a number: an expectation to check. In today's all-layer FP8 profile only
+two kernels a step outside the multiplies run longer than 2 ms that compiled BF16 lacks: two copies of an FP8
+tensor, 8.5 ms each. I expect both in the head-only profile and neither in the profile without the head. I do
+not know what the rest of the head's cost is made of; that is what the profile is for.
+
+## 2026-12-28 · Scorecard for the FP8 controls (written after the session; the blocks above are unchanged)
+
+Generated tables: `notes/FP8_CONTROLS.md`, sections 7 and 9 (`python -m analysis.fp8_controls`).
+
+| # | Predicted | Measured | Verdict |
+|---|---|---|---|
+| 1 | anchors repeat, ratio 1.22 to 1.29 | 305.6 and 381.3 ms, 1.248 | held |
+| 2 | filtered FP8 335 to 368 ms, faster than all-layer | 385.7 ms, slower than all-layer | **wrong** |
+| 3 | the compiler setting alone 0 to 3% slower | +0.2% | held |
+| 4 | filtered FP8's peak memory 51 to 55 GiB | 62.00 GiB | **wrong** |
+| 5 | filtered FP8's loss within 1% and no further than all-layer's; the setting moves the loss under 0.1% | +0.92% against +0.90% for all-layer; +0.081% | **wrong** by its own line (further than all-layer, by 0.02 points) |
+| 6 | losses within 0.2% of Dec 22's | +0.000%, +0.000%, -0.005% | held |
+| 7 | filtered profile: 144 + 99 matrix kernels, 105 to 113 ms | 144 + 99, 107.90 ms | held |
+| 8 | bare rates within 3% of Dec 22's | -1.9%, -3.1%, -0.2% | missed by 0.1 point on the FP8 multiply, short of the 5% line |
+| 9 | FP8 on the 48 small layers 296 to 310 ms | 309.8 ms | held (at the edge) |
+| 10 | the head alone 40 to 75 ms over compiled BF16 | +60.8 ms | held |
+| 11 | the 80 block layers at most 30 ms over | +14.3 ms | held |
+| 12 | head and blocks add up to 60 to 90 ms | +75.0 ms (all 81: +75.7) | held |
+
+The first forecast's central claim was wrong, and usefully: I assumed the cost of the conversions was spread over
+the layers in proportion to the elements converted. It is not. One layer, the output head, carries 80% of it. The
+second set of predictions was written after seeing that the filter had not helped and before the runs that
+located the cost; all four held. The expectation written before the last two profiles also held: the long copies
+of an FP8 tensor are in the head-only profile (3 a step, 17.4 ms) and absent without the head.
+

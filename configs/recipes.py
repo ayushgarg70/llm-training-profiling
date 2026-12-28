@@ -73,7 +73,32 @@ def baseline(flavor: str = "1B", *, seq_len: int = 4096, local_batch_size: int =
 LADDER = ("fused", "cuda_graphs", "compile", "fp8")
 
 
-def ladder(upto: str | None, flavor: str = "1B", **kwargs) -> TimedTrainer.Config:
+def fp8_small_layers(flavor: str = "1B") -> list[str]:
+    """Names of the linear layers that torchao's size filter for the rowwise recipe leaves in BF16.
+
+    TorchTitan v0.3.0 has a switch for that filter (`filter_fqns=["auto_filter_small_kn"]`), but it hands
+    torchao a layer's config where torchao tests `isinstance(mod, nn.Linear)`, so every layer is rejected
+    and nothing is converted. Here torchao's own function decides, on a real `nn.Linear` of each layer's
+    shape (on the "meta" device: shapes only, no memory), and the names go to the converter's skip list.
+    """
+    import torch
+    from torchao.float8.float8_linear_utils import _auto_filter_for_rowwise
+    from torchtitan.models.common.linear import Linear
+
+    spec = model_registry(flavor, attn_backend="flex")  # the attention backend does not change a layer's name or shape
+    skip = []
+    for fqn, linear, _parent, _attr in spec.model.traverse(Linear.Config):
+        module = torch.nn.Linear(linear.in_features, linear.out_features, bias=False, device="meta")
+        if not _auto_filter_for_rowwise(module, fqn, []):
+            skip.append(fqn)
+    # The converter skips a layer when any entry is a substring of its name, so no entry may sit inside the
+    # name of a layer that should be converted.
+    names = [fqn for fqn, *_ in spec.model.traverse(Linear.Config)]
+    assert not any(s in n for s in skip for n in names if n not in skip)
+    return skip
+
+
+def ladder(upto: str | None, flavor: str = "1B", *, fp8_size_filter: bool = False, fp8_skip: tuple[str, ...] = (), **kwargs) -> TimedTrainer.Config:
     """The baseline plus every ladder step up to and including `upto` (None: the baseline itself).
 
     The attention backend comes from the environment variable TP_ATTN (default "flex") unless a recipe names one:
@@ -92,7 +117,9 @@ def ladder(upto: str | None, flavor: str = "1B", **kwargs) -> TimedTrainer.Confi
         # Rebuild the model with its linear layers converted. The converter has to know whether the model is compiled.
         attn = kwargs.get("attn_backend", "flex")
         assert attn != "sdpa", "combine fp8 with a TorchTitan attention backend"
-        converter = Float8LinearConverter.Config(recipe_name="rowwise", model_compile_enabled="compile" in steps)
+        # fp8_skip: name fragments of layers to leave in BF16 (the converter skips a layer whose name contains one).
+        skip = fp8_small_layers(flavor) if fp8_size_filter else list(fp8_skip)
+        converter = Float8LinearConverter.Config(recipe_name="rowwise", filter_fqns=skip, model_compile_enabled="compile" in steps)
         config.model_spec = model_registry(flavor, attn_backend=attn, converters=[converter])
     return config
 
@@ -116,6 +143,42 @@ def llama1b_compile() -> TimedTrainer.Config:
 
 def llama1b_fp8() -> TimedTrainer.Config:
     return ladder("fp8")
+
+
+def llama1b_fp8_filter() -> TimedTrainer.Config:
+    """Rowwise FP8 on the layers torchao's size filter keeps (33 of the 1B's 81); the rest stay in BF16."""
+    return ladder("fp8", fp8_size_filter=True)
+
+
+# Three splits of the 81 layers, added during the Dec 28 session after the filtered run came out slower than the
+# all-layer one: where does rowwise FP8's cost sit? The head is `lm_head` (2,048 to 128,256); `layers.` is every
+# layer inside a block; the feed-forward's first and third layers are the 32 block layers the size filter keeps.
+def llama1b_fp8_nohead() -> TimedTrainer.Config:
+    """Rowwise FP8 on the 80 linear layers inside the blocks; the output head stays in BF16."""
+    return ladder("fp8", fp8_skip=("lm_head",))
+
+
+def llama1b_fp8_head() -> TimedTrainer.Config:
+    """Rowwise FP8 on the output head alone."""
+    return ladder("fp8", fp8_skip=("layers.",))
+
+
+def llama1b_fp8_small() -> TimedTrainer.Config:
+    """Rowwise FP8 on exactly the 48 layers the size filter would leave in BF16 (the filtered recipe's complement)."""
+    return ladder("fp8", fp8_skip=("feed_forward.w1", "feed_forward.w3", "lm_head"))
+
+
+def llama1b_compile_casts() -> TimedTrainer.Config:
+    """Compiled BF16 with the one compiler setting the rowwise FP8 recipe turns on for the whole model.
+
+    TorchTitan sets it when it builds the rowwise converter (a workaround for a PyTorch issue). Setting it
+    here, with no FP8 layer, shows what the setting costs by itself. It is process-wide, and a recipe is
+    built in the process that trains.
+    """
+    import torch._inductor.config
+
+    torch._inductor.config.emulate_precision_casts = True
+    return ladder("compile")
 
 
 def llama1b_attn_flex_flash() -> TimedTrainer.Config:

@@ -57,6 +57,26 @@ def test_tiny_model_learns_and_is_timed(tmp_path, single_process_env):
     with pytest.raises(ValueError, match="only 0 steps left"):
         record.summarize(record.load_ranks(tmp_path / "out", "smoke"), discard=30, min_steps=50)
 
+    # The run's own account of what it was: no FP8 layer, the compiler setting off.
+    assert timing["linear_layers"] > 0 and (timing["float8_layers"], timing["emulate_precision_casts"]) == (0, False)
+    # An FP8 control (T9) becomes a row only if that account matches what the run list meant.
+    path = tmp_path / "out" / "timing" / "control_rank0.json"
+    as_if = dict(timing, run_id="control", clock="cuda_event", linear_layers=81, float8_layers=33, emulate_precision_casts=True)
+    path.write_text(json.dumps(as_if))
+    control = ["--run-id", "control", "--experiment", "T9", "--dump-folder", str(tmp_path / "out"), "--csv", str(csv_path), "--discard", "5", "--min-steps", "20"]
+    with pytest.raises(ValueError, match="State the FP8 layer count"):
+        record.main(control)
+    with pytest.raises(ValueError, match="had 33 FP8 layers of 81 and precision casts on"):
+        record.main(control + ["--float8-layers", "81", "--precision-casts", "on"])
+    with pytest.raises(ValueError, match="had 33 FP8 layers"):
+        record.main(control + ["--float8-layers", "33", "--precision-casts", "off"])
+    with pytest.raises(ValueError, match="had 33 FP8 layers"):
+        record.main(["--what-ran", str(path), "--float8-layers", "0", "--precision-casts", "on"])
+    assert record.main(["--what-ran", str(path), "--float8-layers", "33", "--precision-casts", "on"]) == {}
+    assert [r["run_id"] for r in record.existing_rows(csv_path)] == ["smoke"]   # nothing recorded by any of those
+    row = record.main(control + ["--float8-layers", "33", "--precision-casts", "on", "--notes", "loss run"])
+    assert row["notes"] == "loss run; float8_layers=33/81 precision_casts=on" and row["experiment"] == "T9"
+
 
 def test_sequence_order_does_not_depend_on_the_gpu_count():
     # 8 sequences per step: one rank reading 8, or four ranks reading 2 each, see the same sequences.

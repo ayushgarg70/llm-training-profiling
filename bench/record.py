@@ -140,10 +140,25 @@ def append_row(csv_path: Path, row: dict) -> None:
         writer.writerow({c: row.get(c, "") for c in COLUMNS})
 
 
+def what_ran(r0: dict, float8_layers: int | None, precision_casts: str | None) -> str:
+    """A run's own account of which layers were FP8 and of one compiler setting, checked against what was meant.
+
+    The FP8 controls (T9) differ only in these two things and neither shows in a row's other columns.
+    """
+    if float8_layers is None or precision_casts is None:
+        raise ValueError("State the FP8 layer count and the compiler setting (--float8-layers, --precision-casts)")
+    seen = (r0["float8_layers"], "on" if r0["emulate_precision_casts"] else "off")
+    if seen != (float8_layers, precision_casts):
+        raise ValueError(f"The run had {seen[0]} FP8 layers of {r0['linear_layers']} and precision casts {seen[1]}; "
+                         f"expected {float8_layers} and {precision_casts}")
+    return f"float8_layers={seen[0]}/{r0['linear_layers']} precision_casts={seen[1]}"
+
+
 def main(argv: list[str] | None = None) -> dict:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--run-id", required=True)
-    ap.add_argument("--experiment", required=True)
+    ap.add_argument("--run-id")
+    ap.add_argument("--experiment")
+    ap.add_argument("--what-ran", type=Path, help="only check one rank-0 timing file against --float8-layers and --precision-casts; records nothing")
     ap.add_argument("--dump-folder", type=Path, default=Path("outputs"))
     ap.add_argument("--csv", type=Path, default=Path("data/runs.csv"))
     ap.add_argument("--discard", type=int, default=20)
@@ -154,7 +169,14 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--bus-bw-gbps", default="")
     ap.add_argument("--parity-baseline", default="", help="run_id whose final loss this run must match within 1%%")
     ap.add_argument("--notes", default="")
+    ap.add_argument("--float8-layers", type=int, help="T9: how many linear layers the run must have had in FP8")
+    ap.add_argument("--precision-casts", choices=("on", "off"), help="T9: the compiler's emulate_precision_casts during the run")
     args = ap.parse_args(argv)
+    if args.what_ran:
+        print(args.what_ran.name + ":", what_ran(json.loads(args.what_ran.read_text()), args.float8_layers, args.precision_casts))
+        return {}
+    if not args.run_id or not args.experiment:
+        ap.error("--run-id and --experiment are required")
 
     ranks = load_ranks(args.dump_folder, args.run_id)
     row = summarize(ranks, discard=args.discard, min_steps=args.min_steps)
@@ -176,6 +198,11 @@ def main(argv: list[str] | None = None) -> dict:
         if any("loss_this_rank" in r and (len(r["loss_this_rank"]) != len(r["step_ms"])
                                          or not np.isfinite(r["loss_this_rank"]).all()) for r in ranks):
             raise ValueError("Invalid Stage 2 loss data")
+    if args.experiment == "T9":
+        if row["gpus"] != 1 or row["clock"] != "cuda_event" or row["data"] != "shards" or args.nodes != 1:
+            raise ValueError("Expected one GPU on CUDA reading the token shards")
+        described = what_ran(ranks[0], args.float8_layers, args.precision_casts)
+        args.notes = f"{args.notes}; {described}" if args.notes else described
     row.update(run_id=args.run_id, date=datetime.date.today().isoformat(), experiment=args.experiment, nodes=args.nodes,
                provider=args.provider, preemptible=args.preemptible, bus_bw_gbps=args.bus_bw_gbps, notes=args.notes)
     if args.parity_baseline:
