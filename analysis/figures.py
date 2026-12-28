@@ -245,8 +245,44 @@ def waterfall(out):
     save(f, out/"02-waterfall.png")
 
 
+def compiled(out):
+    """FP8's step against compiled BF16 of the same session, with the output head left out of compilation and in it."""
+    from analysis.fp8_controls import middle, rows as measurements, timed
+
+    runs = measurements()
+
+    def step(name):
+        values = timed(runs, f"{name}-flex-b4")
+        assert len(values) == 3
+        return middle(values)
+
+    labels = ["Head only · card 3\nhead not compiled", "Head only · card 3\nhead compiled",
+              "All 81 layers · card 2\nhead not compiled", "All 81 layers · card 3\nhead compiled"]
+    data = [step("s8-fp8-head") - step("s8-compile"), step("s8-fp8-head-chead") - step("s8-compile"),
+            step("s7-fp8") - step("s7-compile"), step("s8-fp8-chead") - step("s8-compile")]
+    f, a = base("Compiling one more layer removed most of the penalty",
+                "1B   /   one H100 per run   /   4 × 4,096 tokens   /   ms per step vs. BF16 on that card",
+                h=5.1, left=.30, bottom=.03, top=1.12)
+    y = np.array([0, 1, 2.3, 3.3])
+    a.barh(y, data, color=[RED if v > 0 else TEAL for v in data], height=.62)
+    a.set_yticks(y, labels)
+    a.tick_params(axis="y", pad=12)
+    a.invert_yaxis()
+    a.set_xlim(-22, 92)
+    a.set_xticks([])
+    a.axvline(0, color=INK, lw=1.2)
+    a.set_ylim(3.85, -.5)
+    for i, v in zip(y, data):
+        a.text(v + (1.8 if v > 0 else -1.8), i, f"{v:+.1f} ms", va="center", ha="left" if v > 0 else "right",
+               weight="bold", color=RED if v > 0 else TEAL)
+    save(f, out/"02-compiled.png")
+
+
 def single(out):
     waterfall(out)
+    from analysis.fp8_controls import rows as measurements
+    if any(run.startswith("s8-") for run in measurements()):   # the head runs (T10); absent from a T9-only checkout
+        compiled(out)
     ladder = rows("RESULTS","What each change added")
     # Incremental gains from the Dec 20 predictions in notes/PREDICTIONS.md.
     prev = [value(r[1]) for r in ladder]

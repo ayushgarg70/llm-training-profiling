@@ -17,7 +17,7 @@ def runs():
     with (DATA / "runs.csv").open(newline="") as handle:
         rows = list(csv.DictReader(handle))
     by_id = {row["run_id"]: row for row in rows}
-    assert len(by_id) == len(rows) == 310
+    assert len(by_id) == len(rows) == 335
     return by_id
 
 
@@ -174,3 +174,75 @@ def test_original_pilot_keeps_its_own_calibration():
     from analysis.pilot_report import render as pilot
 
     assert "\n".join(pilot(DATA)) + "\n" == Path("notes/RESULTS.md").read_text()
+
+
+def test_t10_head_timing_controls():
+    from analysis.fp8_head import RECIPES
+
+    t10 = {key: row for key, row in runs().items() if row["experiment"] == "T10"}
+    assert len(t10) == 25
+    expected = {
+        "compile": (308.0, 47.03), "fp8-head": (368.3, 63.00),
+        "compile-chead": (308.8, 47.03), "fp8-head-chead": (300.4, 47.00),
+        "fp8-chead": (316.1, 41.00), "fused": (343.7, 61.04), "fp8-blocks-eager": (715.2, 61.04),
+    }
+    times = {}
+    for name, pair in expected.items():
+        _, layers, head, blocks, _ = RECIPES[name]
+        group = [t10[f"s8-{name}-flex-b4-r{i}"] for i in (1, 2, 3)]
+        casts, compiled = ("on" if layers else "off"), ("yes" if head else "no")
+        for row in group:
+            assert (row["steps_timed"], row["global_batch_tokens"], row["compile"]) == ("60", "16384", str(blocks))
+            assert row["notes"] == f"float8_layers={layers}/81 precision_casts={casts} head_compiled={compiled}"
+        times[name] = median(float(r["step_ms_median"]) for r in group)
+        assert (round(times[name], 1), median(float(r["peak_mem_alloc_gb"]) for r in group)) == pair
+
+    bf16, both = times["compile"], times["compile-chead"]
+    before, after, all_layers = times["fp8-head"], times["fp8-head-chead"], times["fp8-chead"]
+    assert [round(x, 1) for x in (before - bf16, before - after, both - bf16)] == [60.4, 67.9, 0.8]
+    assert [round(ref - after, 1) for ref in (bf16, both)] == [7.6, 8.4]
+    assert [round(all_layers - ref, 1) for ref in (bf16, both)] == [8.2, 7.4]
+    assert round(100 * (1 - after / bf16), 1) == 2.5
+
+
+def test_t10_loss_comparisons():
+    ref = "s8-base-flex-b4-loss"
+    rows = runs()
+    baseline = float(rows[ref]["final_loss"])
+    assert baseline == 6.26305 and rows[ref]["steps_timed"] == "380"
+    for recipe, expected in [("compile-chead", 0.16), ("fp8-head-chead", 0.91), ("fp8-chead", 0.94)]:
+        row = rows[f"s8-{recipe}-flex-b4-loss"]
+        assert (row["steps_timed"], row["parity_baseline"], row["parity_ok"]) == ("380", ref, "True")
+        assert round(100 * (float(row["final_loss"]) / baseline - 1), 2) == expected
+
+
+def test_t10_kernel_calls_and_profile_totals():
+    from analysis import fp8_head as head
+
+    records = json.loads(head.AGGREGATES.read_text())
+    assert set(records) == set(head.PROFILES.values())
+    groups = {}
+    for name, run in head.PROFILES.items():
+        record = records[run]
+        aligned = profile(f"aligned/{run}.rank0_trace")
+        assert record["steps"] == aligned["steps"] == 3
+        assert sum(k["calls"] for k in record["kernel_totals"]) == sum(aligned["gpu_events_per_step"])
+        groups[name] = head.by_group(head.by_name(record))
+
+    # Only the head accounts for the nine exceptionally long calls across these three steps.
+    for name, expected in [("compile-chead", 32.5), ("fp8-head-chead", 18.0)]:
+        record = records[head.PROFILES[name]]
+        calls = [k["duration_us"] for k in record["longest_matmul_calls"]]
+        assert len(calls) == 12 and calls[8] > 5 * calls[9]
+        assert round(sum(calls[:9]) / 3000, 1) == expected
+        assert all(k["name"] != "copy of an FP8 tensor" for k in record["kernel_totals"])
+
+    for name, ref, part, expected in [
+        ("fp8-head", "compile", "head", 16.8), ("fp8-head-chead", "compile-chead", "head", 2.3),
+        ("fp8-nohead", "compile", "blocks", 3.4), ("fp8-blocks-eager", "fused", "blocks", 18.5),
+    ]:
+        delta = {k: groups[name][k] - groups[ref][k] for k in head.GROUPS}
+        other = delta["plain"] + delta["compiled"]
+        assert round(other / head.elements()[part], 1) == expected
+        if name == "fp8-head-chead":
+            assert (round(delta["matmul"], 1), round(other, 1)) == (-17.3, 11.0)

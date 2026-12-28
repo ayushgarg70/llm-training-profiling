@@ -33,8 +33,18 @@ class TimedTrainer(Trainer):
         """Keep every step's loss (one scalar copy per micro-step, read back only when the run ends).
         On for the correctness runs that compare loss curves; off for timing runs."""
 
+        compile_head: bool = False
+        """Also compile the output head (`lm_head`), the way TorchTitan compiles each transformer block.
+        TorchTitan's own compilation stops at the blocks. Needs `compile.enable`."""
+
     def __init__(self, config: Config):
         super().__init__(config)
+        if config.compile_head:
+            if not config.compile.enable:
+                raise ValueError("compile_head needs compile.enable: it uses the same backend as the blocks")
+            for part in self.model_parts:
+                # The same call TorchTitan makes for a block (torchtitan/distributed/compile.py).
+                part.lm_head.compile(backend=config.compile.backend, fullgraph=True)
         self._on_cuda = self.device.type == "cuda"
         self._events: list[torch.cuda.Event] = []
         self._cpu_marks: list[float] = []
@@ -135,6 +145,9 @@ class TimedTrainer(Trainer):
             import torch._inductor.config as inductor
 
             out["emulate_precision_casts"] = bool(inductor.emulate_precision_casts)
+            # Whether the output head runs through torch.compile, read from the module itself.
+            heads = [getattr(part, "lm_head", None) for part in self.model_parts]
+            out["head_compiled"] = any(getattr(h, "_compiled_call_impl", None) is not None for h in heads)
         path = Path(self.config.dump_folder) / "timing" / f"{self.config.run_id}_rank{rank}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(out))

@@ -34,6 +34,10 @@ count = lambda config: len(list(config.model_spec.model.traverse(Float8Linear.Co
 assert (count(recipes.llama1b_fp8()), count(recipes.llama1b_fp8_filter())) == (81, 33), "the FP8 recipes convert the wrong layers"
 assert [count(getattr(recipes, "llama1b_fp8_" + n)()) for n in ("head", "nohead", "small")] == [1, 80, 48], "the layer splits convert the wrong layers"
 recipes.llama1b_compile_casts()
+# The head runs (runs/s8.sh): the head compiled or not, and FP8 with nothing compiled.
+built = {n: getattr(recipes, "llama1b_" + n)() for n in ("compile_chead", "fp8_head_chead", "fp8_chead", "fp8_blocks_eager")}
+assert [count(built[n]) for n in ("fp8_head_chead", "fp8_chead", "fp8_blocks_eager")] == [1, 81, 80], "the head recipes convert the wrong layers"
+assert [c.compile_head for c in built.values()] == [True, True, True, False] and not built["fp8_blocks_eager"].compile.enable
 print("FP8 control recipes build: 81 and 33 FP8 layers")
 EOF
   ;;

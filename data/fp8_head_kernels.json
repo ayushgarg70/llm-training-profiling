@@ -1,0 +1,4444 @@
+{
+ "s7-compile-flex-b4": {
+  "steps": 3,
+  "longest_matmul_calls": [
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "duration_us": 11074.0498046875
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "duration_us": 10874.59375
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "duration_us": 10844.80078125
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "duration_us": 10823.0732421875
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "duration_us": 10767.6494140625
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "duration_us": 10748.48046875
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "duration_us": 10727.0078125
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "duration_us": 10315.326171875
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "duration_us": 10221.2451171875
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+    "duration_us": 835.1728515625
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+    "duration_us": 807.4609375
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+    "duration_us": 805.4453125
+   }
+  ],
+  "kernel_totals": [
+   {
+    "group": "attention",
+    "name": "triton_per_fused_flex_attention_backward_transpose_view_2",
+    "calls": 48,
+    "duration_us": 2182.896484375
+   },
+   {
+    "group": "attention",
+    "name": "triton_tem_fused__to_copy__unsafe_view_clone_flex_attention_split_with_sizes_transp...",
+    "calls": 48,
+    "duration_us": 42893.3779296875
+   },
+   {
+    "group": "attention",
+    "name": "triton_tem_fused_flex_attention_backward_transpose_view_3",
+    "calls": 48,
+    "duration_us": 142510.677734375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_7",
+    "calls": 48,
+    "duration_us": 7702.3232421875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__log_softmax__to_copy_nll_loss_forward_view_2",
+    "calls": 3,
+    "duration_us": 4.19140625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__to_copy_arange_index_put_lt_new_zeros_scalar_tensor_sum_unsqueeze...",
+    "calls": 6,
+    "duration_us": 8.5126953125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__to_copy_clone_slice_sum_transpose_3",
+    "calls": 6,
+    "duration_us": 7.96484375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__fused_rms_norm_backward_8",
+    "calls": 96,
+    "duration_us": 124.708984375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_4",
+    "calls": 6,
+    "duration_us": 8.8330078125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_1",
+    "calls": 48,
+    "duration_us": 3151.341796875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_2",
+    "calls": 48,
+    "duration_us": 929.509765625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_cat_transpose_view_6",
+    "calls": 48,
+    "duration_us": 4507.4794921875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_4",
+    "calls": 48,
+    "duration_us": 691.3046875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_5",
+    "calls": 48,
+    "duration_us": 3219.3408203125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_view_3",
+    "calls": 48,
+    "duration_us": 3187.7890625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_view_4",
+    "calls": 48,
+    "duration_us": 884.99609375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__unsafe_view_add_9",
+    "calls": 48,
+    "duration_us": 4019.4873046875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__unsafe_view_clone_split_with_sizes_view_5",
+    "calls": 48,
+    "duration_us": 605.8896484375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__unsafe_view_mul_silu_8",
+    "calls": 48,
+    "duration_us": 12376.51953125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__unsafe_view_mul_silu_silu_backward_view_0",
+    "calls": 48,
+    "duration_us": 20846.0732421875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused_new_zeros_0",
+    "calls": 6,
+    "duration_us": 5.7919921875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm_0",
+    "calls": 48,
+    "duration_us": 2358.703125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_1",
+    "calls": 48,
+    "duration_us": 6315.529296875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__unsafe_view_add_7",
+    "calls": 48,
+    "duration_us": 3101.3984375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__log_softmax__log_softmax_backward_data__to_copy_arange_eq_expand_...",
+    "calls": 3,
+    "duration_us": 9026.326171875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__log_softmax__to_copy_nll_loss_forward_view_1",
+    "calls": 3,
+    "duration_us": 30.23828125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__log_softmax__to_copy_prepare_softmax_online_view_0",
+    "calls": 3,
+    "duration_us": 7708.3017578125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__to_copy_arange_bitwise_and_eq_ge_gt_index_le_lt_permute_sum_unsqu...",
+    "calls": 3,
+    "duration_us": 61.85546875
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_128x192_64x5_2x1_v_bz_coopB_NTN",
+    "calls": 48,
+    "duration_us": 12698.1953125
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+    "calls": 48,
+    "duration_us": 36418.1416015625
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "calls": 147,
+    "duration_us": 115373.0400390625
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "calls": 195,
+    "duration_us": 121281.3310546875
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "calls": 195,
+    "duration_us": 139719.6787109375
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_TNT",
+    "calls": 96,
+    "duration_us": 40760.44140625
+   },
+   {
+    "group": "plain",
+    "name": " at::native::BitwiseAndFunctor<bool> >, std::array<char*, 3ul>, false>",
+    "calls": 3,
+    "duration_us": 3.904296875
+   },
+   {
+    "group": "plain",
+    "name": "-1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>",
+    "calls": 12,
+    "duration_us": 54.591796875
+   },
+   {
+    "group": "plain",
+    "name": "::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, false>",
+    "calls": 3,
+    "duration_us": 4.6708984375
+   },
+   {
+    "group": "plain",
+    "name": ":DeviceScanInitKernel<at_cuda_detail::cub::ScanTileState<long, true> >",
+    "calls": 3,
+    "duration_us": 3.103515625
+   },
+   {
+    "group": "plain",
+    "name": ":native::vectorized_elementwise_kernel<2, at::native::conj_kernel_cuda",
+    "calls": 48,
+    "duration_us": 228.8623046875
+   },
+   {
+    "group": "plain",
+    "name": "Memcpy DtoD ",
+    "calls": 63,
+    "duration_us": 73.279296875
+   },
+   {
+    "group": "plain",
+    "name": "Memcpy HtoD ",
+    "calls": 63,
+    "duration_us": 1546.4365234375
+   },
+   {
+    "group": "plain",
+    "name": "Memset ",
+    "calls": 741,
+    "duration_us": 687.064453125
+   },
+   {
+    "group": "plain",
+    "name": "add, FP32",
+    "calls": 345,
+    "duration_us": 20215.2783203125
+   },
+   {
+    "group": "plain",
+    "name": "at::native::CUDAFunctorOnSelf_add<int>, std::array<char*, 2ul>, false>",
+    "calls": 9,
+    "duration_us": 11.263671875
+   },
+   {
+    "group": "plain",
+    "name": "ather_internal_kernel<true, at::native::OpaqueType<4>, long>::operator",
+    "calls": 3,
+    "duration_us": 17.53515625
+   },
+   {
+    "group": "plain",
+    "name": "ative::memory::LoadWithCast<2>, at::native::memory::StoreWithCast<1> >",
+    "calls": 6,
+    "duration_us": 10.5908203125
+   },
+   {
+    "group": "plain",
+    "name": "clamp, FP32",
+    "calls": 3,
+    "duration_us": 4.1591796875
+   },
+   {
+    "group": "plain",
+    "name": "concatenate",
+    "calls": 51,
+    "duration_us": 14569.875
+   },
+   {
+    "group": "plain",
+    "name": "copy",
+    "calls": 27,
+    "duration_us": 57.2763671875
+   },
+   {
+    "group": "plain",
+    "name": "copy to BF16",
+    "calls": 681,
+    "duration_us": 26612.736328125
+   },
+   {
+    "group": "plain",
+    "name": "d at::native::tensor_kernel_scan_innermost_dim<long, std::plus<long> >",
+    "calls": 3,
+    "duration_us": 24.48046875
+   },
+   {
+    "group": "plain",
+    "name": "e::NormTwoOps<float, float, float, true>, unsigned int, float, 4, 4> >",
+    "calls": 3,
+    "duration_us": 8.927734375
+   },
+   {
+    "group": "plain",
+    "name": "e::vectorized_elementwise_kernel<4, at::native::reciprocal_kernel_cuda",
+    "calls": 3,
+    "duration_us": 4.736328125
+   },
+   {
+    "group": "plain",
+    "name": "ectorized_elementwise_kernel<8, at::native::compare_scalar_kernel<int>",
+    "calls": 3,
+    "duration_us": 4.0
+   },
+   {
+    "group": "plain",
+    "name": "ed long long, at_cuda_detail::cub::detail::unique_by_key::VSMemHelper>",
+    "calls": 3,
+    "duration_us": 15.8740234375
+   },
+   {
+    "group": "plain",
+    "name": "entwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::",
+    "calls": 3,
+    "duration_us": 5.822265625
+   },
+   {
+    "group": "plain",
+    "name": "fill",
+    "calls": 360,
+    "duration_us": 5350.138671875
+   },
+   {
+    "group": "plain",
+    "name": "ise_kernel<8, at::native::AUnaryFunctor<long, long, bool, at::native::",
+    "calls": 3,
+    "duration_us": 4.83203125
+   },
+   {
+    "group": "plain",
+    "name": "l::OpaqueType<8>, unsigned long long>::Policy1000, unsigned long long>",
+    "calls": 3,
+    "duration_us": 14.6875
+   },
+   {
+    "group": "plain",
+    "name": "l<at_cuda_detail::cub::ScanTileState<unsigned long long, true>, long*>",
+    "calls": 3,
+    "duration_us": 6.6884765625
+   },
+   {
+    "group": "plain",
+    "name": "memcpy128",
+    "calls": 534,
+    "duration_us": 19219.9248046875
+   },
+   {
+    "group": "plain",
+    "name": "memcpy32_post",
+    "calls": 198,
+    "duration_us": 5875.236328125
+   },
+   {
+    "group": "plain",
+    "name": "memset32",
+    "calls": 3,
+    "duration_us": 12.7998046875
+   },
+   {
+    "group": "plain",
+    "name": "multiply, FP32",
+    "calls": 54,
+    "duration_us": 12253.900390625
+   },
+   {
+    "group": "plain",
+    "name": "multiply, complex FP32",
+    "calls": 192,
+    "duration_us": 11865.07421875
+   },
+   {
+    "group": "plain",
+    "name": "optimizer (multi-tensor)",
+    "calls": 84,
+    "duration_us": 50541.2294921875
+   },
+   {
+    "group": "plain",
+    "name": "rapper_t<float, at::native::sum_functor<float, float, float>::operator",
+    "calls": 96,
+    "duration_us": 1042.1552734375
+   },
+   {
+    "group": "plain",
+    "name": "t::cuda::cub::detail::OpaqueType<8>, unsigned long long>::Policy1000, ",
+    "calls": 12,
+    "duration_us": 351.587890625
+   },
+   {
+    "group": "plain",
+    "name": "tail::scan::policy_hub<long, long, long, unsigned int, at::cuda::cub::",
+    "calls": 3,
+    "duration_us": 9.599609375
+   },
+   {
+    "group": "plain",
+    "name": "ther_internal_kernel<false, at::native::OpaqueType<4>, long>::operator",
+    "calls": 3,
+    "duration_us": 13.50390625
+   },
+   {
+    "group": "plain",
+    "name": "void ",
+    "calls": 18,
+    "duration_us": 19.2353515625
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::",
+    "calls": 27,
+    "duration_us": 1624.5185546875
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::lpnorm_cleanup<float, ",
+    "calls": 3,
+    "duration_us": 17.2802734375
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::vectorized_elementwise_kernel<4, at::native::",
+    "calls": 3,
+    "duration_us": 3.90234375
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::vectorized_gather_kernel<16, long>",
+    "calls": 51,
+    "duration_us": 645.8271484375
+   }
+  ]
+ },
+ "s7-fp8-head-flex-b4": {
+  "steps": 3,
+  "longest_matmul_calls": [
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_1x2_h_bz_coopA_algo2_TNT",
+    "duration_us": 8781.2060546875
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_1x2_h_bz_coopA_algo2_TNT",
+    "duration_us": 7648.2080078125
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_1x2_h_bz_coopA_algo2_TNT",
+    "duration_us": 7488.8154296875
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x128_128x6_1x2_h_bz_ovscale_TNT",
+    "duration_us": 6009.4140625
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x128_128x6_1x2_h_bz_ovscale_TNT",
+    "duration_us": 5987.9091796875
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x128_128x6_1x2_h_bz_ovscale_TNT",
+    "duration_us": 5945.95703125
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "duration_us": 5347.77734375
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "duration_us": 5320.193359375
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "duration_us": 5253.376953125
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+    "duration_us": 763.0771484375
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+    "duration_us": 756.1650390625
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+    "duration_us": 754.9814453125
+   }
+  ],
+  "kernel_totals": [
+   {
+    "group": "attention",
+    "name": "triton_per_fused_flex_attention_backward_transpose_view_2",
+    "calls": 48,
+    "duration_us": 2177.5224609375
+   },
+   {
+    "group": "attention",
+    "name": "triton_tem_fused__to_copy__unsafe_view_clone_flex_attention_split_with_sizes_transp...",
+    "calls": 48,
+    "duration_us": 41430.171875
+   },
+   {
+    "group": "attention",
+    "name": "triton_tem_fused_flex_attention_backward_transpose_view_3",
+    "calls": 48,
+    "duration_us": 137161.74609375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_7",
+    "calls": 48,
+    "duration_us": 7790.0341796875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__log_softmax__to_copy_nll_loss_forward_view_2",
+    "calls": 3,
+    "duration_us": 4.0634765625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__to_copy_arange_index_put_lt_new_zeros_scalar_tensor_sum_unsqueeze...",
+    "calls": 6,
+    "duration_us": 12.3857421875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__to_copy_clone_slice_sum_transpose_3",
+    "calls": 6,
+    "duration_us": 8.12890625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__fused_rms_norm_backward_8",
+    "calls": 96,
+    "duration_us": 123.7138671875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_4",
+    "calls": 6,
+    "duration_us": 8.513671875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_1",
+    "calls": 48,
+    "duration_us": 3154.9931640625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_2",
+    "calls": 48,
+    "duration_us": 921.3134765625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_cat_transpose_view_6",
+    "calls": 48,
+    "duration_us": 4507.796875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_4",
+    "calls": 48,
+    "duration_us": 687.4580078125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_5",
+    "calls": 48,
+    "duration_us": 3219.634765625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_view_3",
+    "calls": 48,
+    "duration_us": 3184.822265625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_view_4",
+    "calls": 48,
+    "duration_us": 887.1123046875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__unsafe_view_add_9",
+    "calls": 48,
+    "duration_us": 4017.5009765625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__unsafe_view_clone_split_with_sizes_view_5",
+    "calls": 48,
+    "duration_us": 608.99609375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__unsafe_view_mul_silu_8",
+    "calls": 48,
+    "duration_us": 12379.41015625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__unsafe_view_mul_silu_silu_backward_view_0",
+    "calls": 48,
+    "duration_us": 20860.22265625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused_new_zeros_0",
+    "calls": 6,
+    "duration_us": 5.6953125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm_0",
+    "calls": 48,
+    "duration_us": 2357.5751953125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_1",
+    "calls": 48,
+    "duration_us": 6479.6220703125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__unsafe_view_add_7",
+    "calls": 48,
+    "duration_us": 3096.0185546875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__log_softmax__log_softmax_backward_data__to_copy_arange_eq_expand_...",
+    "calls": 3,
+    "duration_us": 9079.5771484375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__log_softmax__to_copy_nll_loss_forward_view_1",
+    "calls": 3,
+    "duration_us": 30.015625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__log_softmax__to_copy_prepare_softmax_online_view_0",
+    "calls": 3,
+    "duration_us": 7990.9609375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__to_copy_arange_bitwise_and_eq_ge_gt_index_le_lt_permute_sum_unsqu...",
+    "calls": 3,
+    "duration_us": 60.064453125
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_qqtst_128x128_128x6_1x2_h_bz_ovscale_TNT",
+    "calls": 3,
+    "duration_us": 17943.2802734375
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_qqtst_128x160_128x5_1x2_h_bz_coopA_algo2_TNT",
+    "calls": 3,
+    "duration_us": 23918.2294921875
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "calls": 3,
+    "duration_us": 15921.34765625
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_128x192_64x5_2x1_v_bz_coopB_NTN",
+    "calls": 48,
+    "duration_us": 12408.1796875
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+    "calls": 48,
+    "duration_us": 35311.1650390625
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "calls": 144,
+    "duration_us": 82075.025390625
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "calls": 192,
+    "duration_us": 86893.2490234375
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "calls": 192,
+    "duration_us": 105841.1044921875
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_TNT",
+    "calls": 96,
+    "duration_us": 39853.689453125
+   },
+   {
+    "group": "plain",
+    "name": " at::native::BitwiseAndFunctor<bool> >, std::array<char*, 3ul>, false>",
+    "calls": 3,
+    "duration_us": 3.9697265625
+   },
+   {
+    "group": "plain",
+    "name": "-1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>",
+    "calls": 12,
+    "duration_us": 52.353515625
+   },
+   {
+    "group": "plain",
+    "name": "::MaxNanFunctor<c10::BFloat16> >, unsigned int, c10::BFloat16, 4, 4> >",
+    "calls": 24,
+    "duration_us": 10654.0185546875
+   },
+   {
+    "group": "plain",
+    "name": "::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, false>",
+    "calls": 3,
+    "duration_us": 4.51171875
+   },
+   {
+    "group": "plain",
+    "name": ":DeviceScanInitKernel<at_cuda_detail::cub::ScanTileState<long, true> >",
+    "calls": 3,
+    "duration_us": 3.0419921875
+   },
+   {
+    "group": "plain",
+    "name": ":binary_internal::MulFunctor<double> >, std::array<char*, 2ul>, false>",
+    "calls": 18,
+    "duration_us": 24.255859375
+   },
+   {
+    "group": "plain",
+    "name": ":native::vectorized_elementwise_kernel<2, at::native::conj_kernel_cuda",
+    "calls": 48,
+    "duration_us": 224.6787109375
+   },
+   {
+    "group": "plain",
+    "name": ":native::vectorized_elementwise_kernel<4, at::native::log2_kernel_cuda",
+    "calls": 18,
+    "duration_us": 26.2724609375
+   },
+   {
+    "group": "plain",
+    "name": "Memcpy DtoD ",
+    "calls": 63,
+    "duration_us": 72.416015625
+   },
+   {
+    "group": "plain",
+    "name": "Memcpy HtoD ",
+    "calls": 63,
+    "duration_us": 1444.58203125
+   },
+   {
+    "group": "plain",
+    "name": "Memset ",
+    "calls": 753,
+    "duration_us": 692.0078125
+   },
+   {
+    "group": "plain",
+    "name": "absolute value, BF16",
+    "calls": 24,
+    "duration_us": 18811.8623046875
+   },
+   {
+    "group": "plain",
+    "name": "add, FP32",
+    "calls": 345,
+    "duration_us": 20217.150390625
+   },
+   {
+    "group": "plain",
+    "name": "at::native::CUDAFunctorOnSelf_add<int>, std::array<char*, 2ul>, false>",
+    "calls": 9,
+    "duration_us": 10.9091796875
+   },
+   {
+    "group": "plain",
+    "name": "ather_internal_kernel<true, at::native::OpaqueType<4>, long>::operator",
+    "calls": 3,
+    "duration_us": 16.7998046875
+   },
+   {
+    "group": "plain",
+    "name": "ative::memory::LoadWithCast<2>, at::native::memory::StoreWithCast<1> >",
+    "calls": 6,
+    "duration_us": 10.591796875
+   },
+   {
+    "group": "plain",
+    "name": "clamp, FP32",
+    "calls": 57,
+    "duration_us": 37822.6357421875
+   },
+   {
+    "group": "plain",
+    "name": "concatenate",
+    "calls": 51,
+    "duration_us": 14456.7666015625
+   },
+   {
+    "group": "plain",
+    "name": "convert FP32 to FP8",
+    "calls": 36,
+    "duration_us": 22977.3251953125
+   },
+   {
+    "group": "plain",
+    "name": "copy",
+    "calls": 99,
+    "duration_us": 45632.5732421875
+   },
+   {
+    "group": "plain",
+    "name": "copy of an FP8 tensor",
+    "calls": 9,
+    "duration_us": 52100.5791015625
+   },
+   {
+    "group": "plain",
+    "name": "copy to BF16",
+    "calls": 681,
+    "duration_us": 26722.162109375
+   },
+   {
+    "group": "plain",
+    "name": "d at::native::tensor_kernel_scan_innermost_dim<long, std::plus<long> >",
+    "calls": 3,
+    "duration_us": 23.2646484375
+   },
+   {
+    "group": "plain",
+    "name": "e::NormTwoOps<float, float, float, true>, unsigned int, float, 4, 4> >",
+    "calls": 3,
+    "duration_us": 8.736328125
+   },
+   {
+    "group": "plain",
+    "name": "e::vectorized_elementwise_kernel<2, at::native::reciprocal_kernel_cuda",
+    "calls": 18,
+    "duration_us": 27.423828125
+   },
+   {
+    "group": "plain",
+    "name": "e::vectorized_elementwise_kernel<4, at::native::reciprocal_kernel_cuda",
+    "calls": 21,
+    "duration_us": 38.658203125
+   },
+   {
+    "group": "plain",
+    "name": "ectorized_elementwise_kernel<8, at::native::compare_scalar_kernel<int>",
+    "calls": 3,
+    "duration_us": 3.80859375
+   },
+   {
+    "group": "plain",
+    "name": "ed long long, at_cuda_detail::cub::detail::unique_by_key::VSMemHelper>",
+    "calls": 3,
+    "duration_us": 15.8388671875
+   },
+   {
+    "group": "plain",
+    "name": "entwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::",
+    "calls": 3,
+    "duration_us": 5.7265625
+   },
+   {
+    "group": "plain",
+    "name": "exp2_kernel_vectorized4_kernel",
+    "calls": 18,
+    "duration_us": 21.56640625
+   },
+   {
+    "group": "plain",
+    "name": "fill",
+    "calls": 372,
+    "duration_us": 5351.1474609375
+   },
+   {
+    "group": "plain",
+    "name": "ise_kernel<8, at::native::AUnaryFunctor<long, long, bool, at::native::",
+    "calls": 3,
+    "duration_us": 5.1845703125
+   },
+   {
+    "group": "plain",
+    "name": "l::OpaqueType<8>, unsigned long long>::Policy1000, unsigned long long>",
+    "calls": 3,
+    "duration_us": 13.6337890625
+   },
+   {
+    "group": "plain",
+    "name": "l<at_cuda_detail::cub::ScanTileState<unsigned long long, true>, long*>",
+    "calls": 3,
+    "duration_us": 5.5693359375
+   },
+   {
+    "group": "plain",
+    "name": "memcpy128",
+    "calls": 534,
+    "duration_us": 19246.0546875
+   },
+   {
+    "group": "plain",
+    "name": "memcpy32_post",
+    "calls": 198,
+    "duration_us": 5876.8544921875
+   },
+   {
+    "group": "plain",
+    "name": "memset32",
+    "calls": 3,
+    "duration_us": 13.47265625
+   },
+   {
+    "group": "plain",
+    "name": "multiply, FP32",
+    "calls": 102,
+    "duration_us": 66050.13671875
+   },
+   {
+    "group": "plain",
+    "name": "multiply, complex FP32",
+    "calls": 192,
+    "duration_us": 11838.2978515625
+   },
+   {
+    "group": "plain",
+    "name": "native::vectorized_elementwise_kernel<4, at::native::floor_kernel_cuda",
+    "calls": 18,
+    "duration_us": 22.0478515625
+   },
+   {
+    "group": "plain",
+    "name": "optimizer (multi-tensor)",
+    "calls": 84,
+    "duration_us": 50547.6162109375
+   },
+   {
+    "group": "plain",
+    "name": "rapper_t<float, at::native::sum_functor<float, float, float>::operator",
+    "calls": 96,
+    "duration_us": 1014.6005859375
+   },
+   {
+    "group": "plain",
+    "name": "t::cuda::cub::detail::OpaqueType<8>, unsigned long long>::Policy1000, ",
+    "calls": 12,
+    "duration_us": 371.140625
+   },
+   {
+    "group": "plain",
+    "name": "tail::scan::policy_hub<long, long, long, unsigned int, at::cuda::cub::",
+    "calls": 3,
+    "duration_us": 9.2470703125
+   },
+   {
+    "group": "plain",
+    "name": "ther_internal_kernel<false, at::native::OpaqueType<4>, long>::operator",
+    "calls": 3,
+    "duration_us": 12.80078125
+   },
+   {
+    "group": "plain",
+    "name": "void ",
+    "calls": 18,
+    "duration_us": 19.0419921875
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::",
+    "calls": 27,
+    "duration_us": 1614.79296875
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::lpnorm_cleanup<float, ",
+    "calls": 3,
+    "duration_us": 16.9912109375
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::vectorized_elementwise_kernel<4, at::native::",
+    "calls": 3,
+    "duration_us": 3.9365234375
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::vectorized_gather_kernel<16, long>",
+    "calls": 51,
+    "duration_us": 644.291015625
+   }
+  ]
+ },
+ "s7-fp8-nohead-flex-b4": {
+  "steps": 3,
+  "longest_matmul_calls": [
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "duration_us": 10782.6279296875
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "duration_us": 10728.4521484375
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "duration_us": 10708.7392578125
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "duration_us": 10702.8193359375
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "duration_us": 10700.0361328125
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "duration_us": 10139.7119140625
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "duration_us": 10097.6962890625
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "duration_us": 10036.19140625
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "duration_us": 9986.3994140625
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "duration_us": 427.5546875
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "duration_us": 422.947265625
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "duration_us": 422.2421875
+   }
+  ],
+  "kernel_totals": [
+   {
+    "group": "attention",
+    "name": "triton_per_fused__to_copy_clamp_exp2_flex_attention_backward_floor_log2_mul_recipro...",
+    "calls": 48,
+    "duration_us": 5941.767578125
+   },
+   {
+    "group": "attention",
+    "name": "triton_tem_fused__to_copy_clone_flex_attention_split_with_sizes_transpose_view_7",
+    "calls": 48,
+    "duration_us": 39511.1640625
+   },
+   {
+    "group": "attention",
+    "name": "triton_tem_fused__to_copy_flex_attention_backward_transpose_view_28",
+    "calls": 48,
+    "duration_us": 130698.5224609375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__fused_rms_norm_backward_20",
+    "calls": 96,
+    "duration_us": 179.5166015625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__log_softmax__to_copy_nll_loss_forward_view_2",
+    "calls": 3,
+    "duration_us": 3.48828125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__to_copy_arange_index_put_lt_new_zeros_scalar_tensor_sum_unsqueeze...",
+    "calls": 6,
+    "duration_us": 11.9375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__to_copy_clone_slice_sum_transpose_3",
+    "calls": 6,
+    "duration_us": 7.83984375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused_abs_amax_t_2",
+    "calls": 192,
+    "duration_us": 277.775390625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused_abs_amax_t_22",
+    "calls": 48,
+    "duration_us": 64.634765625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused_abs_amax_t_33",
+    "calls": 48,
+    "duration_us": 67.99609375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused_abs_amax_t_9",
+    "calls": 336,
+    "duration_us": 503.89453125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused_amax_36",
+    "calls": 48,
+    "duration_us": 74.33203125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_new_ones_recip...",
+    "calls": 48,
+    "duration_us": 1440.1416015625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_reciprocal_sil...",
+    "calls": 48,
+    "duration_us": 26035.779296875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_reciprocal_t_10",
+    "calls": 96,
+    "duration_us": 2880.6298828125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_reciprocal_t_23",
+    "calls": 48,
+    "duration_us": 417.8564453125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_reciprocal_t_34",
+    "calls": 48,
+    "duration_us": 586.3408203125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_reciprocal_t_39",
+    "calls": 48,
+    "duration_us": 4106.2001953125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_reciprocal_t_t...",
+    "calls": 48,
+    "duration_us": 2739.634765625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_4",
+    "calls": 6,
+    "duration_us": 8.416015625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_2",
+    "calls": 48,
+    "duration_us": 3184.9541015625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_clamp_exp2_floor_log2_mul_reciprocal_t_11",
+    "calls": 96,
+    "duration_us": 17237.8056640625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_clamp_exp2_floor_log2_mul_reciprocal_t_17",
+    "calls": 48,
+    "duration_us": 4426.74609375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_clamp_exp2_floor_log2_mul_reciprocal_t_18",
+    "calls": 96,
+    "duration_us": 8779.1845703125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_clamp_exp2_floor_log2_mul_reciprocal_t_27",
+    "calls": 48,
+    "duration_us": 1200.3916015625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_clamp_exp2_floor_log2_mul_reciprocal_t_40",
+    "calls": 48,
+    "duration_us": 1723.3076171875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_clamp_exp2_floor_log2_mul_reciprocal_t_5",
+    "calls": 48,
+    "duration_us": 33953.18359375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_clone_split_with_sizes_view_view_as_complex_3",
+    "calls": 48,
+    "duration_us": 923.30078125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_29",
+    "calls": 48,
+    "duration_us": 695.939453125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_30",
+    "calls": 48,
+    "duration_us": 3234.3203125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_view_4",
+    "calls": 48,
+    "duration_us": 3188.2685546875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_view_5",
+    "calls": 48,
+    "duration_us": 890.505859375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused_add_view_14",
+    "calls": 48,
+    "duration_us": 3925.248046875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused_clone_split_with_sizes_view_6",
+    "calls": 48,
+    "duration_us": 605.349609375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused_new_ones_4",
+    "calls": 48,
+    "duration_us": 55.19921875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused_new_zeros_0",
+    "calls": 6,
+    "duration_us": 5.4091796875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__scaled_mm__to_copy_abs_a...",
+    "calls": 48,
+    "duration_us": 18865.0751953125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__scaled_mm__to_copy_add_c...",
+    "calls": 48,
+    "duration_us": 10722.87890625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__to_copy_abs_amax_view_37",
+    "calls": 48,
+    "duration_us": 3595.447265625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__to_copy_add_clamp_exp2_f...",
+    "calls": 48,
+    "duration_us": 13107.638671875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward_abs_add_amax_view_15",
+    "calls": 48,
+    "duration_us": 6359.9755859375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__scaled_mm__to_copy_abs_add_amax_clamp_exp2_floor_...",
+    "calls": 48,
+    "duration_us": 3706.7109375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__scaled_mm__to_copy_abs_amax_clamp_exp2_floor_log2...",
+    "calls": 48,
+    "duration_us": 4274.0732421875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm_backward_19",
+    "calls": 48,
+    "duration_us": 2346.5390625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__log_softmax__log_softmax_backward_data__to_copy_arange_eq_expand_...",
+    "calls": 3,
+    "duration_us": 9020.76171875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__log_softmax__to_copy_nll_loss_forward_view_1",
+    "calls": 3,
+    "duration_us": 29.0244140625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__log_softmax__to_copy_prepare_softmax_online_view_0",
+    "calls": 3,
+    "duration_us": 7693.7119140625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__scaled_mm__to_copy_abs_amax_cat_clamp_clone_exp2_floor_log2_mul_r...",
+    "calls": 48,
+    "duration_us": 8796.4384765625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__scaled_mm__to_copy_abs_amax_clamp_clone_exp2_floor_log2_mul_new_o...",
+    "calls": 48,
+    "duration_us": 2113.2646484375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__scaled_mm__to_copy_abs_amax_clamp_clone_exp2_floor_log2_mul_recip...",
+    "calls": 48,
+    "duration_us": 64868.9541015625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__scaled_mm__to_copy_abs_amax_clamp_exp2_floor_log2_mul_reciprocal_...",
+    "calls": 336,
+    "duration_us": 19371.2158203125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__to_copy_abs_amax_mul_silu_view_6",
+    "calls": 48,
+    "duration_us": 17273.802734375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__to_copy_arange_bitwise_and_eq_ge_gt_index_le_lt_permute_sum_unsqu...",
+    "calls": 3,
+    "duration_us": 57.2177734375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused_abs_amax_t_1",
+    "calls": 48,
+    "duration_us": 679.65625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused_abs_amax_t_21",
+    "calls": 48,
+    "duration_us": 246.8837890625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused_abs_amax_t_32",
+    "calls": 48,
+    "duration_us": 351.5859375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused_abs_amax_t_8",
+    "calls": 96,
+    "duration_us": 1405.8037109375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused_abs_amax_transpose_view_25",
+    "calls": 48,
+    "duration_us": 1288.3974609375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused_amax_12",
+    "calls": 48,
+    "duration_us": 4464.890625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused_amax_35",
+    "calls": 48,
+    "duration_us": 2008.0419921875
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_qqtst_128x128_128x6_1x2_h_bz_coopA_algo2_TNT",
+    "calls": 192,
+    "duration_us": 46840.9716796875
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_qqtst_128x128_128x6_1x2_h_bz_ovscale_TNT",
+    "calls": 240,
+    "duration_us": 63443.4765625
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_qqtst_128x160_128x5_1x2_h_bz_coopA_algo2_TNT",
+    "calls": 192,
+    "duration_us": 50169.9296875
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "calls": 48,
+    "duration_us": 19245.271484375
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_qqtst_144x128_128x6_1x2_h_bz_coopA_algo2_TNN",
+    "calls": 48,
+    "duration_us": 17143.6689453125
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "calls": 3,
+    "duration_us": 32111.5947265625
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "calls": 3,
+    "duration_us": 31497.4794921875
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "calls": 3,
+    "duration_us": 30273.599609375
+   },
+   {
+    "group": "plain",
+    "name": " at::native::BitwiseAndFunctor<bool> >, std::array<char*, 3ul>, false>",
+    "calls": 3,
+    "duration_us": 3.6796875
+   },
+   {
+    "group": "plain",
+    "name": "-1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>",
+    "calls": 12,
+    "duration_us": 51.0078125
+   },
+   {
+    "group": "plain",
+    "name": "::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, false>",
+    "calls": 3,
+    "duration_us": 4.224609375
+   },
+   {
+    "group": "plain",
+    "name": ":DeviceScanInitKernel<at_cuda_detail::cub::ScanTileState<long, true> >",
+    "calls": 3,
+    "duration_us": 2.8818359375
+   },
+   {
+    "group": "plain",
+    "name": ":native::vectorized_elementwise_kernel<2, at::native::conj_kernel_cuda",
+    "calls": 48,
+    "duration_us": 225.66796875
+   },
+   {
+    "group": "plain",
+    "name": "Memcpy DtoD ",
+    "calls": 63,
+    "duration_us": 71.0517578125
+   },
+   {
+    "group": "plain",
+    "name": "Memcpy HtoD ",
+    "calls": 63,
+    "duration_us": 1447.974609375
+   },
+   {
+    "group": "plain",
+    "name": "Memset ",
+    "calls": 693,
+    "duration_us": 616.68359375
+   },
+   {
+    "group": "plain",
+    "name": "add, FP32",
+    "calls": 345,
+    "duration_us": 20351.4091796875
+   },
+   {
+    "group": "plain",
+    "name": "at::native::CUDAFunctorOnSelf_add<int>, std::array<char*, 2ul>, false>",
+    "calls": 9,
+    "duration_us": 10.7216796875
+   },
+   {
+    "group": "plain",
+    "name": "ather_internal_kernel<true, at::native::OpaqueType<4>, long>::operator",
+    "calls": 3,
+    "duration_us": 16.9609375
+   },
+   {
+    "group": "plain",
+    "name": "ative::memory::LoadWithCast<2>, at::native::memory::StoreWithCast<1> >",
+    "calls": 6,
+    "duration_us": 9.984375
+   },
+   {
+    "group": "plain",
+    "name": "clamp, FP32",
+    "calls": 3,
+    "duration_us": 3.9033203125
+   },
+   {
+    "group": "plain",
+    "name": "concatenate",
+    "calls": 51,
+    "duration_us": 14196.7578125
+   },
+   {
+    "group": "plain",
+    "name": "copy",
+    "calls": 27,
+    "duration_us": 55.19921875
+   },
+   {
+    "group": "plain",
+    "name": "copy to BF16",
+    "calls": 681,
+    "duration_us": 26817.490234375
+   },
+   {
+    "group": "plain",
+    "name": "d at::native::tensor_kernel_scan_innermost_dim<long, std::plus<long> >",
+    "calls": 3,
+    "duration_us": 22.52734375
+   },
+   {
+    "group": "plain",
+    "name": "e::NormTwoOps<float, float, float, true>, unsigned int, float, 4, 4> >",
+    "calls": 3,
+    "duration_us": 8.0966796875
+   },
+   {
+    "group": "plain",
+    "name": "e::vectorized_elementwise_kernel<4, at::native::reciprocal_kernel_cuda",
+    "calls": 3,
+    "duration_us": 4.0966796875
+   },
+   {
+    "group": "plain",
+    "name": "ectorized_elementwise_kernel<8, at::native::compare_scalar_kernel<int>",
+    "calls": 3,
+    "duration_us": 3.744140625
+   },
+   {
+    "group": "plain",
+    "name": "ed long long, at_cuda_detail::cub::detail::unique_by_key::VSMemHelper>",
+    "calls": 3,
+    "duration_us": 14.720703125
+   },
+   {
+    "group": "plain",
+    "name": "entwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::",
+    "calls": 3,
+    "duration_us": 5.505859375
+   },
+   {
+    "group": "plain",
+    "name": "fill",
+    "calls": 360,
+    "duration_us": 5329.78125
+   },
+   {
+    "group": "plain",
+    "name": "ise_kernel<8, at::native::AUnaryFunctor<long, long, bool, at::native::",
+    "calls": 3,
+    "duration_us": 4.7373046875
+   },
+   {
+    "group": "plain",
+    "name": "l::OpaqueType<8>, unsigned long long>::Policy1000, unsigned long long>",
+    "calls": 3,
+    "duration_us": 12.9296875
+   },
+   {
+    "group": "plain",
+    "name": "l<at_cuda_detail::cub::ScanTileState<unsigned long long, true>, long*>",
+    "calls": 3,
+    "duration_us": 6.111328125
+   },
+   {
+    "group": "plain",
+    "name": "memcpy128",
+    "calls": 534,
+    "duration_us": 19030.4208984375
+   },
+   {
+    "group": "plain",
+    "name": "memcpy32_post",
+    "calls": 198,
+    "duration_us": 5686.626953125
+   },
+   {
+    "group": "plain",
+    "name": "memset32",
+    "calls": 3,
+    "duration_us": 13.9189453125
+   },
+   {
+    "group": "plain",
+    "name": "multiply, FP32",
+    "calls": 54,
+    "duration_us": 12139.0625
+   },
+   {
+    "group": "plain",
+    "name": "multiply, complex FP32",
+    "calls": 192,
+    "duration_us": 11785.7333984375
+   },
+   {
+    "group": "plain",
+    "name": "optimizer (multi-tensor)",
+    "calls": 84,
+    "duration_us": 50491.171875
+   },
+   {
+    "group": "plain",
+    "name": "t::cuda::cub::detail::OpaqueType<8>, unsigned long long>::Policy1000, ",
+    "calls": 12,
+    "duration_us": 355.2353515625
+   },
+   {
+    "group": "plain",
+    "name": "tail::scan::policy_hub<long, long, long, unsigned int, at::cuda::cub::",
+    "calls": 3,
+    "duration_us": 9.0556640625
+   },
+   {
+    "group": "plain",
+    "name": "ther_internal_kernel<false, at::native::OpaqueType<4>, long>::operator",
+    "calls": 3,
+    "duration_us": 12.4794921875
+   },
+   {
+    "group": "plain",
+    "name": "void ",
+    "calls": 18,
+    "duration_us": 18.4951171875
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::",
+    "calls": 27,
+    "duration_us": 1548.490234375
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::lpnorm_cleanup<float, ",
+    "calls": 3,
+    "duration_us": 16.2880859375
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::vectorized_elementwise_kernel<4, at::native::",
+    "calls": 3,
+    "duration_us": 3.6796875
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::vectorized_gather_kernel<16, long>",
+    "calls": 51,
+    "duration_us": 640.8388671875
+   }
+  ]
+ },
+ "s8-compile-chead-flex-b4": {
+  "steps": 3,
+  "longest_matmul_calls": [
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "duration_us": 11451.09765625
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "duration_us": 11113.080078125
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "duration_us": 10947.1591796875
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "duration_us": 10936.7265625
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "duration_us": 10921.783203125
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "duration_us": 10749.013671875
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "duration_us": 10644.2783203125
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "duration_us": 10417.396484375
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "duration_us": 10266.6123046875
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+    "duration_us": 832.61328125
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+    "duration_us": 826.564453125
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+    "duration_us": 825.572265625
+   }
+  ],
+  "kernel_totals": [
+   {
+    "group": "attention",
+    "name": "triton_per_fused_flex_attention_backward_transpose_view_2",
+    "calls": 48,
+    "duration_us": 2183.20703125
+   },
+   {
+    "group": "attention",
+    "name": "triton_tem_fused__to_copy__unsafe_view_clone_flex_attention_split_with_sizes_transp...",
+    "calls": 48,
+    "duration_us": 41774.6689453125
+   },
+   {
+    "group": "attention",
+    "name": "triton_tem_fused_flex_attention_backward_transpose_view_3",
+    "calls": 48,
+    "duration_us": 146182.2763671875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_7",
+    "calls": 48,
+    "duration_us": 7707.8798828125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__log_softmax__to_copy_nll_loss_forward_view_2",
+    "calls": 3,
+    "duration_us": 4.16015625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__to_copy_arange_index_put_lt_new_zeros_scalar_tensor_sum_unsqueeze...",
+    "calls": 6,
+    "duration_us": 12.416015625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__to_copy_clone_slice_sum_transpose_3",
+    "calls": 6,
+    "duration_us": 8.0947265625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__fused_rms_norm_backward_8",
+    "calls": 96,
+    "duration_us": 127.2041015625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_4",
+    "calls": 6,
+    "duration_us": 8.4814453125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_1",
+    "calls": 48,
+    "duration_us": 3147.7646484375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_2",
+    "calls": 48,
+    "duration_us": 931.396484375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_cat_transpose_view_6",
+    "calls": 48,
+    "duration_us": 4504.9560546875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_4",
+    "calls": 48,
+    "duration_us": 692.16015625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_5",
+    "calls": 48,
+    "duration_us": 3218.5478515625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_view_3",
+    "calls": 48,
+    "duration_us": 3186.548828125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_view_4",
+    "calls": 48,
+    "duration_us": 888.4833984375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__unsafe_view_add_9",
+    "calls": 48,
+    "duration_us": 4022.4755859375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__unsafe_view_clone_split_with_sizes_view_5",
+    "calls": 48,
+    "duration_us": 604.4853515625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__unsafe_view_mul_silu_8",
+    "calls": 48,
+    "duration_us": 12383.2978515625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__unsafe_view_mul_silu_silu_backward_view_0",
+    "calls": 48,
+    "duration_us": 20835.18359375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused_new_zeros_0",
+    "calls": 6,
+    "duration_us": 5.6630859375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm_0",
+    "calls": 48,
+    "duration_us": 2359.853515625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_1",
+    "calls": 48,
+    "duration_us": 6318.9697265625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__unsafe_view_add_7",
+    "calls": 48,
+    "duration_us": 3103.953125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__log_softmax__log_softmax_backward_data__to_copy_arange_eq_expand_...",
+    "calls": 3,
+    "duration_us": 9094.3193359375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__log_softmax__to_copy_nll_loss_forward_view_1",
+    "calls": 3,
+    "duration_us": 31.3603515625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__log_softmax__to_copy_prepare_softmax_online_view_0",
+    "calls": 3,
+    "duration_us": 7829.9912109375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__to_copy_arange_bitwise_and_eq_ge_gt_index_le_lt_permute_sum_unsqu...",
+    "calls": 3,
+    "duration_us": 60.416015625
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_128x192_64x5_2x1_v_bz_coopB_NTN",
+    "calls": 48,
+    "duration_us": 13002.3671875
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+    "calls": 48,
+    "duration_us": 37187.6806640625
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "calls": 147,
+    "duration_us": 116152.88671875
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "calls": 195,
+    "duration_us": 123833.9091796875
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "calls": 195,
+    "duration_us": 142794.376953125
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_TNT",
+    "calls": 96,
+    "duration_us": 40501.5166015625
+   },
+   {
+    "group": "plain",
+    "name": " at::native::BitwiseAndFunctor<bool> >, std::array<char*, 3ul>, false>",
+    "calls": 3,
+    "duration_us": 3.9365234375
+   },
+   {
+    "group": "plain",
+    "name": "-1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>",
+    "calls": 12,
+    "duration_us": 53.2158203125
+   },
+   {
+    "group": "plain",
+    "name": "::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, false>",
+    "calls": 3,
+    "duration_us": 4.5439453125
+   },
+   {
+    "group": "plain",
+    "name": ":DeviceScanInitKernel<at_cuda_detail::cub::ScanTileState<long, true> >",
+    "calls": 3,
+    "duration_us": 3.1064453125
+   },
+   {
+    "group": "plain",
+    "name": ":native::vectorized_elementwise_kernel<2, at::native::conj_kernel_cuda",
+    "calls": 48,
+    "duration_us": 231.3310546875
+   },
+   {
+    "group": "plain",
+    "name": "Memcpy DtoD ",
+    "calls": 63,
+    "duration_us": 72.251953125
+   },
+   {
+    "group": "plain",
+    "name": "Memcpy HtoD ",
+    "calls": 63,
+    "duration_us": 1443.298828125
+   },
+   {
+    "group": "plain",
+    "name": "Memset ",
+    "calls": 741,
+    "duration_us": 671.8359375
+   },
+   {
+    "group": "plain",
+    "name": "add, FP32",
+    "calls": 345,
+    "duration_us": 20226.3037109375
+   },
+   {
+    "group": "plain",
+    "name": "at::native::CUDAFunctorOnSelf_add<int>, std::array<char*, 2ul>, false>",
+    "calls": 9,
+    "duration_us": 10.87890625
+   },
+   {
+    "group": "plain",
+    "name": "ather_internal_kernel<true, at::native::OpaqueType<4>, long>::operator",
+    "calls": 3,
+    "duration_us": 17.6650390625
+   },
+   {
+    "group": "plain",
+    "name": "ative::memory::LoadWithCast<2>, at::native::memory::StoreWithCast<1> >",
+    "calls": 6,
+    "duration_us": 10.87890625
+   },
+   {
+    "group": "plain",
+    "name": "clamp, FP32",
+    "calls": 3,
+    "duration_us": 4.0634765625
+   },
+   {
+    "group": "plain",
+    "name": "concatenate",
+    "calls": 51,
+    "duration_us": 14663.75390625
+   },
+   {
+    "group": "plain",
+    "name": "copy",
+    "calls": 27,
+    "duration_us": 56.421875
+   },
+   {
+    "group": "plain",
+    "name": "copy to BF16",
+    "calls": 681,
+    "duration_us": 26794.6669921875
+   },
+   {
+    "group": "plain",
+    "name": "d at::native::tensor_kernel_scan_innermost_dim<long, std::plus<long> >",
+    "calls": 3,
+    "duration_us": 23.646484375
+   },
+   {
+    "group": "plain",
+    "name": "e::NormTwoOps<float, float, float, true>, unsigned int, float, 4, 4> >",
+    "calls": 3,
+    "duration_us": 8.576171875
+   },
+   {
+    "group": "plain",
+    "name": "e::vectorized_elementwise_kernel<4, at::native::reciprocal_kernel_cuda",
+    "calls": 3,
+    "duration_us": 4.7998046875
+   },
+   {
+    "group": "plain",
+    "name": "ectorized_elementwise_kernel<8, at::native::compare_scalar_kernel<int>",
+    "calls": 3,
+    "duration_us": 3.8408203125
+   },
+   {
+    "group": "plain",
+    "name": "ed long long, at_cuda_detail::cub::detail::unique_by_key::VSMemHelper>",
+    "calls": 3,
+    "duration_us": 16.51171875
+   },
+   {
+    "group": "plain",
+    "name": "entwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::",
+    "calls": 3,
+    "duration_us": 5.7255859375
+   },
+   {
+    "group": "plain",
+    "name": "fill",
+    "calls": 360,
+    "duration_us": 5341.759765625
+   },
+   {
+    "group": "plain",
+    "name": "ise_kernel<8, at::native::AUnaryFunctor<long, long, bool, at::native::",
+    "calls": 3,
+    "duration_us": 4.8642578125
+   },
+   {
+    "group": "plain",
+    "name": "l::OpaqueType<8>, unsigned long long>::Policy1000, unsigned long long>",
+    "calls": 3,
+    "duration_us": 12.5771484375
+   },
+   {
+    "group": "plain",
+    "name": "l<at_cuda_detail::cub::ScanTileState<unsigned long long, true>, long*>",
+    "calls": 3,
+    "duration_us": 6.4013671875
+   },
+   {
+    "group": "plain",
+    "name": "memcpy128",
+    "calls": 534,
+    "duration_us": 19154.0654296875
+   },
+   {
+    "group": "plain",
+    "name": "memcpy32_post",
+    "calls": 198,
+    "duration_us": 5897.7734375
+   },
+   {
+    "group": "plain",
+    "name": "memset32",
+    "calls": 3,
+    "duration_us": 14.017578125
+   },
+   {
+    "group": "plain",
+    "name": "multiply, FP32",
+    "calls": 54,
+    "duration_us": 12256.1904296875
+   },
+   {
+    "group": "plain",
+    "name": "multiply, complex FP32",
+    "calls": 192,
+    "duration_us": 11873.015625
+   },
+   {
+    "group": "plain",
+    "name": "optimizer (multi-tensor)",
+    "calls": 84,
+    "duration_us": 50501.4072265625
+   },
+   {
+    "group": "plain",
+    "name": "rapper_t<float, at::native::sum_functor<float, float, float>::operator",
+    "calls": 96,
+    "duration_us": 1055.75390625
+   },
+   {
+    "group": "plain",
+    "name": "t::cuda::cub::detail::OpaqueType<8>, unsigned long long>::Policy1000, ",
+    "calls": 12,
+    "duration_us": 358.6572265625
+   },
+   {
+    "group": "plain",
+    "name": "tail::scan::policy_hub<long, long, long, unsigned int, at::cuda::cub::",
+    "calls": 3,
+    "duration_us": 9.6630859375
+   },
+   {
+    "group": "plain",
+    "name": "ther_internal_kernel<false, at::native::OpaqueType<4>, long>::operator",
+    "calls": 3,
+    "duration_us": 13.087890625
+   },
+   {
+    "group": "plain",
+    "name": "void ",
+    "calls": 18,
+    "duration_us": 19.04296875
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::",
+    "calls": 27,
+    "duration_us": 1639.560546875
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::lpnorm_cleanup<float, ",
+    "calls": 3,
+    "duration_us": 16.8642578125
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::vectorized_elementwise_kernel<4, at::native::",
+    "calls": 3,
+    "duration_us": 3.83984375
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::vectorized_gather_kernel<16, long>",
+    "calls": 51,
+    "duration_us": 644.7998046875
+   }
+  ]
+ },
+ "s8-fp8-head-chead-flex-b4": {
+  "steps": 3,
+  "longest_matmul_calls": [
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_1x2_h_bz_coopA_algo2_TNT",
+    "duration_us": 6778.208984375
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_1x2_h_bz_coopA_algo2_TNT",
+    "duration_us": 6442.4951171875
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_1x2_h_bz_coopA_algo2_TNT",
+    "duration_us": 6362.333984375
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x128_128x6_1x2_h_bz_ovscale_TNT",
+    "duration_us": 6004.9248046875
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x128_128x6_1x2_h_bz_ovscale_TNT",
+    "duration_us": 5995.0048828125
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x128_128x6_1x2_h_bz_ovscale_TNT",
+    "duration_us": 5938.6533203125
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "duration_us": 5497.37109375
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "duration_us": 5479.09765625
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "duration_us": 5354.490234375
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+    "duration_us": 755.908203125
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+    "duration_us": 754.72265625
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+    "duration_us": 754.72265625
+   }
+  ],
+  "kernel_totals": [
+   {
+    "group": "attention",
+    "name": "triton_per_fused_flex_attention_backward_transpose_view_2",
+    "calls": 48,
+    "duration_us": 2179.4404296875
+   },
+   {
+    "group": "attention",
+    "name": "triton_tem_fused__to_copy__unsafe_view_clone_flex_attention_split_with_sizes_transp...",
+    "calls": 48,
+    "duration_us": 41849.6728515625
+   },
+   {
+    "group": "attention",
+    "name": "triton_tem_fused_flex_attention_backward_transpose_view_3",
+    "calls": 48,
+    "duration_us": 138938.712890625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_7",
+    "calls": 48,
+    "duration_us": 7782.3681640625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__log_softmax__to_copy_nll_loss_forward_view_2",
+    "calls": 3,
+    "duration_us": 3.6806640625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__to_copy_arange_index_put_lt_new_zeros_scalar_tensor_sum_unsqueeze...",
+    "calls": 6,
+    "duration_us": 8.44921875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__to_copy_clone_slice_sum_transpose_3",
+    "calls": 6,
+    "duration_us": 9.7275390625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused_abs_amax_t_2",
+    "calls": 3,
+    "duration_us": 4.6083984375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused_abs_amax_view_3",
+    "calls": 3,
+    "duration_us": 4.705078125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__fused_rms_norm_backward_8",
+    "calls": 96,
+    "duration_us": 126.1513671875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_new_ones_recip...",
+    "calls": 3,
+    "duration_us": 1393.8955078125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_reciprocal_t_v...",
+    "calls": 3,
+    "duration_us": 181.216796875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_4",
+    "calls": 6,
+    "duration_us": 8.6416015625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_1",
+    "calls": 48,
+    "duration_us": 3152.9716796875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_2",
+    "calls": 48,
+    "duration_us": 919.2998046875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_cat_transpose_view_6",
+    "calls": 48,
+    "duration_us": 4502.609375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_clamp_exp2_floor_log2_mul_reciprocal_t_5",
+    "calls": 3,
+    "duration_us": 570.3388671875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_clamp_exp2_floor_log2_mul_reciprocal_t_7",
+    "calls": 3,
+    "duration_us": 4173.04296875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_4",
+    "calls": 48,
+    "duration_us": 691.49609375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_5",
+    "calls": 48,
+    "duration_us": 3222.4765625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_view_3",
+    "calls": 48,
+    "duration_us": 3190.9931640625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_view_4",
+    "calls": 48,
+    "duration_us": 883.7158203125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__unsafe_view_add_9",
+    "calls": 48,
+    "duration_us": 4018.4228515625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__unsafe_view_clone_split_with_sizes_view_5",
+    "calls": 48,
+    "duration_us": 602.49609375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__unsafe_view_mul_silu_8",
+    "calls": 48,
+    "duration_us": 12379.708984375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__unsafe_view_mul_silu_silu_backward_view_0",
+    "calls": 48,
+    "duration_us": 20857.705078125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused_new_ones_4",
+    "calls": 3,
+    "duration_us": 3.45703125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused_new_zeros_0",
+    "calls": 6,
+    "duration_us": 5.697265625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm_0",
+    "calls": 48,
+    "duration_us": 2350.5419921875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__unsafe_view_add_view_1",
+    "calls": 48,
+    "duration_us": 6487.26953125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__unsafe_view_add_7",
+    "calls": 48,
+    "duration_us": 3097.8701171875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__log_softmax__log_softmax_backward_data__to_copy_arange_eq_expand_...",
+    "calls": 3,
+    "duration_us": 9080.90625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__log_softmax__to_copy_nll_loss_forward_view_1",
+    "calls": 3,
+    "duration_us": 30.3046875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__log_softmax__to_copy_prepare_softmax_online_view_0",
+    "calls": 3,
+    "duration_us": 7990.8857421875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__scaled_mm__to_copy_abs_amax_clamp_clone_exp2_floor_log2_mul_new_o...",
+    "calls": 3,
+    "duration_us": 10651.474609375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__scaled_mm__to_copy_abs_amax_clamp_clone_exp2_floor_log2_mul_recip...",
+    "calls": 3,
+    "duration_us": 14015.33203125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__scaled_mm__to_copy_abs_amax_clamp_exp2_floor_log2_mul_reciprocal_...",
+    "calls": 6,
+    "duration_us": 1141.412109375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__to_copy_arange_bitwise_and_eq_ge_gt_index_le_lt_permute_sum_unsqu...",
+    "calls": 3,
+    "duration_us": 60.3525390625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused_abs_amax_t_1",
+    "calls": 3,
+    "duration_us": 574.1787109375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused_abs_amax_view_2",
+    "calls": 3,
+    "duration_us": 76.48046875
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_qqtst_128x128_128x6_1x2_h_bz_ovscale_TNT",
+    "calls": 3,
+    "duration_us": 17938.5830078125
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_qqtst_128x160_128x5_1x2_h_bz_coopA_algo2_TNT",
+    "calls": 3,
+    "duration_us": 19583.0380859375
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "calls": 3,
+    "duration_us": 16330.958984375
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_128x192_64x5_2x1_v_bz_coopB_NTN",
+    "calls": 48,
+    "duration_us": 12593.1591796875
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+    "calls": 48,
+    "duration_us": 35680.4560546875
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "calls": 144,
+    "duration_us": 83323.439453125
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "calls": 192,
+    "duration_us": 88165.30859375
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "calls": 192,
+    "duration_us": 107671.4638671875
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_TNT",
+    "calls": 96,
+    "duration_us": 40375.5478515625
+   },
+   {
+    "group": "plain",
+    "name": " at::native::BitwiseAndFunctor<bool> >, std::array<char*, 3ul>, false>",
+    "calls": 3,
+    "duration_us": 3.8408203125
+   },
+   {
+    "group": "plain",
+    "name": "-1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>",
+    "calls": 12,
+    "duration_us": 53.34375
+   },
+   {
+    "group": "plain",
+    "name": "::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, false>",
+    "calls": 3,
+    "duration_us": 4.7998046875
+   },
+   {
+    "group": "plain",
+    "name": ":DeviceScanInitKernel<at_cuda_detail::cub::ScanTileState<long, true> >",
+    "calls": 3,
+    "duration_us": 3.169921875
+   },
+   {
+    "group": "plain",
+    "name": ":native::vectorized_elementwise_kernel<2, at::native::conj_kernel_cuda",
+    "calls": 48,
+    "duration_us": 229.666015625
+   },
+   {
+    "group": "plain",
+    "name": "Memcpy DtoD ",
+    "calls": 63,
+    "duration_us": 71.5537109375
+   },
+   {
+    "group": "plain",
+    "name": "Memcpy HtoD ",
+    "calls": 63,
+    "duration_us": 1443.2958984375
+   },
+   {
+    "group": "plain",
+    "name": "Memset ",
+    "calls": 741,
+    "duration_us": 671.5888671875
+   },
+   {
+    "group": "plain",
+    "name": "add, FP32",
+    "calls": 345,
+    "duration_us": 20214.267578125
+   },
+   {
+    "group": "plain",
+    "name": "at::native::CUDAFunctorOnSelf_add<int>, std::array<char*, 2ul>, false>",
+    "calls": 9,
+    "duration_us": 10.9423828125
+   },
+   {
+    "group": "plain",
+    "name": "ather_internal_kernel<true, at::native::OpaqueType<4>, long>::operator",
+    "calls": 3,
+    "duration_us": 17.056640625
+   },
+   {
+    "group": "plain",
+    "name": "ative::memory::LoadWithCast<2>, at::native::memory::StoreWithCast<1> >",
+    "calls": 6,
+    "duration_us": 10.623046875
+   },
+   {
+    "group": "plain",
+    "name": "clamp, FP32",
+    "calls": 3,
+    "duration_us": 4.224609375
+   },
+   {
+    "group": "plain",
+    "name": "concatenate",
+    "calls": 51,
+    "duration_us": 14509.158203125
+   },
+   {
+    "group": "plain",
+    "name": "copy",
+    "calls": 27,
+    "duration_us": 57.3466796875
+   },
+   {
+    "group": "plain",
+    "name": "copy to BF16",
+    "calls": 681,
+    "duration_us": 26706.28515625
+   },
+   {
+    "group": "plain",
+    "name": "d at::native::tensor_kernel_scan_innermost_dim<long, std::plus<long> >",
+    "calls": 3,
+    "duration_us": 23.6806640625
+   },
+   {
+    "group": "plain",
+    "name": "e::NormTwoOps<float, float, float, true>, unsigned int, float, 4, 4> >",
+    "calls": 3,
+    "duration_us": 8.5126953125
+   },
+   {
+    "group": "plain",
+    "name": "e::vectorized_elementwise_kernel<4, at::native::reciprocal_kernel_cuda",
+    "calls": 3,
+    "duration_us": 4.478515625
+   },
+   {
+    "group": "plain",
+    "name": "ectorized_elementwise_kernel<8, at::native::compare_scalar_kernel<int>",
+    "calls": 3,
+    "duration_us": 3.8408203125
+   },
+   {
+    "group": "plain",
+    "name": "ed long long, at_cuda_detail::cub::detail::unique_by_key::VSMemHelper>",
+    "calls": 3,
+    "duration_us": 15.359375
+   },
+   {
+    "group": "plain",
+    "name": "entwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::",
+    "calls": 3,
+    "duration_us": 5.919921875
+   },
+   {
+    "group": "plain",
+    "name": "fill",
+    "calls": 360,
+    "duration_us": 5335.3642578125
+   },
+   {
+    "group": "plain",
+    "name": "ise_kernel<8, at::native::AUnaryFunctor<long, long, bool, at::native::",
+    "calls": 3,
+    "duration_us": 5.3447265625
+   },
+   {
+    "group": "plain",
+    "name": "l::OpaqueType<8>, unsigned long long>::Policy1000, unsigned long long>",
+    "calls": 3,
+    "duration_us": 12.9921875
+   },
+   {
+    "group": "plain",
+    "name": "l<at_cuda_detail::cub::ScanTileState<unsigned long long, true>, long*>",
+    "calls": 3,
+    "duration_us": 5.1826171875
+   },
+   {
+    "group": "plain",
+    "name": "memcpy128",
+    "calls": 534,
+    "duration_us": 19325.7890625
+   },
+   {
+    "group": "plain",
+    "name": "memcpy32_post",
+    "calls": 198,
+    "duration_us": 5877.6513671875
+   },
+   {
+    "group": "plain",
+    "name": "memset32",
+    "calls": 3,
+    "duration_us": 13.18359375
+   },
+   {
+    "group": "plain",
+    "name": "multiply, FP32",
+    "calls": 54,
+    "duration_us": 12222.142578125
+   },
+   {
+    "group": "plain",
+    "name": "multiply, complex FP32",
+    "calls": 192,
+    "duration_us": 11843.587890625
+   },
+   {
+    "group": "plain",
+    "name": "optimizer (multi-tensor)",
+    "calls": 84,
+    "duration_us": 50590.0947265625
+   },
+   {
+    "group": "plain",
+    "name": "rapper_t<float, at::native::sum_functor<float, float, float>::operator",
+    "calls": 96,
+    "duration_us": 1043.009765625
+   },
+   {
+    "group": "plain",
+    "name": "t::cuda::cub::detail::OpaqueType<8>, unsigned long long>::Policy1000, ",
+    "calls": 12,
+    "duration_us": 365.3779296875
+   },
+   {
+    "group": "plain",
+    "name": "tail::scan::policy_hub<long, long, long, unsigned int, at::cuda::cub::",
+    "calls": 3,
+    "duration_us": 9.4697265625
+   },
+   {
+    "group": "plain",
+    "name": "ther_internal_kernel<false, at::native::OpaqueType<4>, long>::operator",
+    "calls": 3,
+    "duration_us": 13.1201171875
+   },
+   {
+    "group": "plain",
+    "name": "void ",
+    "calls": 18,
+    "duration_us": 19.4287109375
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::",
+    "calls": 27,
+    "duration_us": 1618.5029296875
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::lpnorm_cleanup<float, ",
+    "calls": 3,
+    "duration_us": 16.736328125
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::vectorized_elementwise_kernel<4, at::native::",
+    "calls": 3,
+    "duration_us": 3.744140625
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::vectorized_gather_kernel<16, long>",
+    "calls": 51,
+    "duration_us": 643.1767578125
+   }
+  ]
+ },
+ "s8-fp8-chead-flex-b4": {
+  "steps": 3,
+  "longest_matmul_calls": [
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_1x2_h_bz_coopA_algo2_TNT",
+    "duration_us": 8187.849609375
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_1x2_h_bz_coopA_algo2_TNT",
+    "duration_us": 7983.0498046875
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_1x2_h_bz_coopA_algo2_TNT",
+    "duration_us": 6897.2841796875
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x128_128x6_1x2_h_bz_ovscale_TNT",
+    "duration_us": 6018.1416015625
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x128_128x6_1x2_h_bz_ovscale_TNT",
+    "duration_us": 6012.3193359375
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x128_128x6_1x2_h_bz_ovscale_TNT",
+    "duration_us": 5993.0869140625
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "duration_us": 5484.859375
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "duration_us": 5484.412109375
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "duration_us": 5372.732421875
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "duration_us": 407.1064453125
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "duration_us": 405.6015625
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "duration_us": 405.4423828125
+   }
+  ],
+  "kernel_totals": [
+   {
+    "group": "attention",
+    "name": "triton_per_fused__to_copy_clamp_exp2_flex_attention_backward_floor_log2_mul_recipro...",
+    "calls": 48,
+    "duration_us": 5790.0390625
+   },
+   {
+    "group": "attention",
+    "name": "triton_tem_fused__to_copy_clone_flex_attention_split_with_sizes_transpose_view_7",
+    "calls": 48,
+    "duration_us": 39423.3046875
+   },
+   {
+    "group": "attention",
+    "name": "triton_tem_fused__to_copy_flex_attention_backward_transpose_view_28",
+    "calls": 48,
+    "duration_us": 125517.412109375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__fused_rms_norm_backward_20",
+    "calls": 96,
+    "duration_us": 178.0771484375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__log_softmax__to_copy_nll_loss_forward_view_2",
+    "calls": 3,
+    "duration_us": 3.7763671875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__to_copy_arange_index_put_lt_new_zeros_scalar_tensor_sum_unsqueeze...",
+    "calls": 6,
+    "duration_us": 8.19140625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__to_copy_clone_slice_sum_transpose_3",
+    "calls": 6,
+    "duration_us": 9.248046875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused_abs_amax_t_2",
+    "calls": 195,
+    "duration_us": 279.2314453125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused_abs_amax_t_22",
+    "calls": 48,
+    "duration_us": 63.70703125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused_abs_amax_t_33",
+    "calls": 48,
+    "duration_us": 67.2529296875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused_abs_amax_t_9",
+    "calls": 336,
+    "duration_us": 494.9638671875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused_abs_amax_view_3",
+    "calls": 3,
+    "duration_us": 4.3525390625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused_amax_36",
+    "calls": 48,
+    "duration_us": 72.5380859375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_new_ones_recip...",
+    "calls": 51,
+    "duration_us": 2662.1904296875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_reciprocal_sil...",
+    "calls": 48,
+    "duration_us": 26159.90625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_reciprocal_t_10",
+    "calls": 96,
+    "duration_us": 2783.3984375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_reciprocal_t_23",
+    "calls": 48,
+    "duration_us": 405.958984375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_reciprocal_t_34",
+    "calls": 48,
+    "duration_us": 568.90234375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_reciprocal_t_39",
+    "calls": 48,
+    "duration_us": 4103.2841796875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_reciprocal_t_t...",
+    "calls": 48,
+    "duration_us": 2642.189453125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_reciprocal_t_v...",
+    "calls": 3,
+    "duration_us": 176.2880859375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_4",
+    "calls": 6,
+    "duration_us": 8.7060546875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_2",
+    "calls": 48,
+    "duration_us": 3185.7421875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_clamp_exp2_floor_log2_mul_reciprocal_t_11",
+    "calls": 96,
+    "duration_us": 16824.21484375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_clamp_exp2_floor_log2_mul_reciprocal_t_17",
+    "calls": 48,
+    "duration_us": 4361.6591796875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_clamp_exp2_floor_log2_mul_reciprocal_t_18",
+    "calls": 96,
+    "duration_us": 8676.3916015625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_clamp_exp2_floor_log2_mul_reciprocal_t_27",
+    "calls": 48,
+    "duration_us": 1232.2275390625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_clamp_exp2_floor_log2_mul_reciprocal_t_40",
+    "calls": 48,
+    "duration_us": 1716.8125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_clamp_exp2_floor_log2_mul_reciprocal_t_5",
+    "calls": 51,
+    "duration_us": 33274.509765625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_clamp_exp2_floor_log2_mul_reciprocal_t_7",
+    "calls": 3,
+    "duration_us": 4039.7333984375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_clone_split_with_sizes_view_view_as_complex_3",
+    "calls": 48,
+    "duration_us": 918.2421875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_29",
+    "calls": 48,
+    "duration_us": 687.7509765625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_30",
+    "calls": 48,
+    "duration_us": 3243.09765625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_view_4",
+    "calls": 48,
+    "duration_us": 3181.3330078125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_view_5",
+    "calls": 48,
+    "duration_us": 887.4287109375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused_add_view_14",
+    "calls": 48,
+    "duration_us": 3923.671875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused_clone_split_with_sizes_view_6",
+    "calls": 48,
+    "duration_us": 611.1083984375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused_new_ones_4",
+    "calls": 51,
+    "duration_us": 57.5068359375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused_new_zeros_0",
+    "calls": 6,
+    "duration_us": 5.5673828125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__scaled_mm__to_copy_abs_a...",
+    "calls": 48,
+    "duration_us": 18224.318359375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__scaled_mm__to_copy_add_c...",
+    "calls": 48,
+    "duration_us": 10611.1591796875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__to_copy_abs_amax_view_37",
+    "calls": 48,
+    "duration_us": 3572.6591796875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__to_copy_add_clamp_exp2_f...",
+    "calls": 48,
+    "duration_us": 13038.2451171875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward_abs_add_amax_view_15",
+    "calls": 48,
+    "duration_us": 6343.068359375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__scaled_mm__to_copy_abs_add_amax_clamp_exp2_floor_...",
+    "calls": 48,
+    "duration_us": 4037.2470703125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm__scaled_mm__to_copy_abs_amax_clamp_exp2_floor_log2...",
+    "calls": 48,
+    "duration_us": 4286.169921875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__fused_rms_norm_backward_19",
+    "calls": 48,
+    "duration_us": 2341.5791015625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__log_softmax__log_softmax_backward_data__to_copy_arange_eq_expand_...",
+    "calls": 3,
+    "duration_us": 8987.470703125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__log_softmax__to_copy_nll_loss_forward_view_1",
+    "calls": 3,
+    "duration_us": 28.4814453125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__log_softmax__to_copy_prepare_softmax_online_view_0",
+    "calls": 3,
+    "duration_us": 7477.0625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__scaled_mm__to_copy_abs_amax_cat_clamp_clone_exp2_floor_log2_mul_r...",
+    "calls": 48,
+    "duration_us": 8798.06640625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__scaled_mm__to_copy_abs_amax_clamp_clone_exp2_floor_log2_mul_new_o...",
+    "calls": 51,
+    "duration_us": 12708.9580078125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__scaled_mm__to_copy_abs_amax_clamp_clone_exp2_floor_log2_mul_recip...",
+    "calls": 51,
+    "duration_us": 78082.1640625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__scaled_mm__to_copy_abs_amax_clamp_exp2_floor_log2_mul_reciprocal_...",
+    "calls": 342,
+    "duration_us": 20543.544921875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__to_copy_abs_amax_mul_silu_view_6",
+    "calls": 48,
+    "duration_us": 17276.310546875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__to_copy_arange_bitwise_and_eq_ge_gt_index_le_lt_permute_sum_unsqu...",
+    "calls": 3,
+    "duration_us": 57.3759765625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused_abs_amax_t_1",
+    "calls": 51,
+    "duration_us": 1250.4658203125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused_abs_amax_t_21",
+    "calls": 48,
+    "duration_us": 242.271484375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused_abs_amax_t_32",
+    "calls": 48,
+    "duration_us": 351.19921875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused_abs_amax_t_8",
+    "calls": 96,
+    "duration_us": 1401.197265625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused_abs_amax_transpose_view_25",
+    "calls": 48,
+    "duration_us": 1292.80078125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused_abs_amax_view_2",
+    "calls": 3,
+    "duration_us": 77.025390625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused_amax_12",
+    "calls": 48,
+    "duration_us": 4455.25390625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused_amax_35",
+    "calls": 48,
+    "duration_us": 2005.580078125
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_qqtst_128x128_128x6_1x2_h_bz_coopA_algo2_TNT",
+    "calls": 192,
+    "duration_us": 47454.931640625
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_qqtst_128x128_128x6_1x2_h_bz_ovscale_TNT",
+    "calls": 243,
+    "duration_us": 80763.2021484375
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_qqtst_128x160_128x5_1x2_h_bz_coopA_algo2_TNT",
+    "calls": 195,
+    "duration_us": 73885.337890625
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "calls": 51,
+    "duration_us": 35718.8388671875
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_qqtst_144x128_128x6_1x2_h_bz_coopA_algo2_TNN",
+    "calls": 48,
+    "duration_us": 17441.2412109375
+   },
+   {
+    "group": "plain",
+    "name": " at::native::BitwiseAndFunctor<bool> >, std::array<char*, 3ul>, false>",
+    "calls": 3,
+    "duration_us": 3.7119140625
+   },
+   {
+    "group": "plain",
+    "name": "-1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>",
+    "calls": 12,
+    "duration_us": 51.3310546875
+   },
+   {
+    "group": "plain",
+    "name": "::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, false>",
+    "calls": 3,
+    "duration_us": 4.609375
+   },
+   {
+    "group": "plain",
+    "name": ":DeviceScanInitKernel<at_cuda_detail::cub::ScanTileState<long, true> >",
+    "calls": 3,
+    "duration_us": 2.751953125
+   },
+   {
+    "group": "plain",
+    "name": ":native::vectorized_elementwise_kernel<2, at::native::conj_kernel_cuda",
+    "calls": 48,
+    "duration_us": 226.6875
+   },
+   {
+    "group": "plain",
+    "name": "Memcpy DtoD ",
+    "calls": 63,
+    "duration_us": 70.4111328125
+   },
+   {
+    "group": "plain",
+    "name": "Memcpy HtoD ",
+    "calls": 63,
+    "duration_us": 1443.048828125
+   },
+   {
+    "group": "plain",
+    "name": "Memset ",
+    "calls": 693,
+    "duration_us": 621.4228515625
+   },
+   {
+    "group": "plain",
+    "name": "add, FP32",
+    "calls": 345,
+    "duration_us": 20375.7958984375
+   },
+   {
+    "group": "plain",
+    "name": "at::native::CUDAFunctorOnSelf_add<int>, std::array<char*, 2ul>, false>",
+    "calls": 9,
+    "duration_us": 10.5888671875
+   },
+   {
+    "group": "plain",
+    "name": "ather_internal_kernel<true, at::native::OpaqueType<4>, long>::operator",
+    "calls": 3,
+    "duration_us": 17.1201171875
+   },
+   {
+    "group": "plain",
+    "name": "ative::memory::LoadWithCast<2>, at::native::memory::StoreWithCast<1> >",
+    "calls": 6,
+    "duration_us": 9.85546875
+   },
+   {
+    "group": "plain",
+    "name": "clamp, FP32",
+    "calls": 3,
+    "duration_us": 3.8408203125
+   },
+   {
+    "group": "plain",
+    "name": "concatenate",
+    "calls": 51,
+    "duration_us": 14125.775390625
+   },
+   {
+    "group": "plain",
+    "name": "copy",
+    "calls": 27,
+    "duration_us": 55.265625
+   },
+   {
+    "group": "plain",
+    "name": "copy to BF16",
+    "calls": 681,
+    "duration_us": 26679.6494140625
+   },
+   {
+    "group": "plain",
+    "name": "d at::native::tensor_kernel_scan_innermost_dim<long, std::plus<long> >",
+    "calls": 3,
+    "duration_us": 22.7197265625
+   },
+   {
+    "group": "plain",
+    "name": "e::NormTwoOps<float, float, float, true>, unsigned int, float, 4, 4> >",
+    "calls": 3,
+    "duration_us": 8.4482421875
+   },
+   {
+    "group": "plain",
+    "name": "e::vectorized_elementwise_kernel<4, at::native::reciprocal_kernel_cuda",
+    "calls": 3,
+    "duration_us": 4.1591796875
+   },
+   {
+    "group": "plain",
+    "name": "ectorized_elementwise_kernel<8, at::native::compare_scalar_kernel<int>",
+    "calls": 3,
+    "duration_us": 3.744140625
+   },
+   {
+    "group": "plain",
+    "name": "ed long long, at_cuda_detail::cub::detail::unique_by_key::VSMemHelper>",
+    "calls": 3,
+    "duration_us": 14.5283203125
+   },
+   {
+    "group": "plain",
+    "name": "entwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::",
+    "calls": 3,
+    "duration_us": 5.6630859375
+   },
+   {
+    "group": "plain",
+    "name": "fill",
+    "calls": 360,
+    "duration_us": 5333.958984375
+   },
+   {
+    "group": "plain",
+    "name": "ise_kernel<8, at::native::AUnaryFunctor<long, long, bool, at::native::",
+    "calls": 3,
+    "duration_us": 4.7978515625
+   },
+   {
+    "group": "plain",
+    "name": "l::OpaqueType<8>, unsigned long long>::Policy1000, unsigned long long>",
+    "calls": 3,
+    "duration_us": 13.0244140625
+   },
+   {
+    "group": "plain",
+    "name": "l<at_cuda_detail::cub::ScanTileState<unsigned long long, true>, long*>",
+    "calls": 3,
+    "duration_us": 5.3115234375
+   },
+   {
+    "group": "plain",
+    "name": "memcpy128",
+    "calls": 534,
+    "duration_us": 19017.474609375
+   },
+   {
+    "group": "plain",
+    "name": "memcpy32_post",
+    "calls": 198,
+    "duration_us": 5696.830078125
+   },
+   {
+    "group": "plain",
+    "name": "memset32",
+    "calls": 3,
+    "duration_us": 13.0888671875
+   },
+   {
+    "group": "plain",
+    "name": "multiply, FP32",
+    "calls": 54,
+    "duration_us": 12139.87109375
+   },
+   {
+    "group": "plain",
+    "name": "multiply, complex FP32",
+    "calls": 192,
+    "duration_us": 11772.509765625
+   },
+   {
+    "group": "plain",
+    "name": "optimizer (multi-tensor)",
+    "calls": 84,
+    "duration_us": 50536.6474609375
+   },
+   {
+    "group": "plain",
+    "name": "t::cuda::cub::detail::OpaqueType<8>, unsigned long long>::Policy1000, ",
+    "calls": 12,
+    "duration_us": 357.2197265625
+   },
+   {
+    "group": "plain",
+    "name": "tail::scan::policy_hub<long, long, long, unsigned int, at::cuda::cub::",
+    "calls": 3,
+    "duration_us": 8.7998046875
+   },
+   {
+    "group": "plain",
+    "name": "ther_internal_kernel<false, at::native::OpaqueType<4>, long>::operator",
+    "calls": 3,
+    "duration_us": 13.056640625
+   },
+   {
+    "group": "plain",
+    "name": "void ",
+    "calls": 18,
+    "duration_us": 18.17578125
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::",
+    "calls": 27,
+    "duration_us": 1550.822265625
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::lpnorm_cleanup<float, ",
+    "calls": 3,
+    "duration_us": 16.2236328125
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::vectorized_elementwise_kernel<4, at::native::",
+    "calls": 3,
+    "duration_us": 3.6484375
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::vectorized_gather_kernel<16, long>",
+    "calls": 51,
+    "duration_us": 645.2841796875
+   }
+  ]
+ },
+ "s8-fused-flex-b4": {
+  "steps": 3,
+  "longest_matmul_calls": [
+   {
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "duration_us": 10939.8984375
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "duration_us": 10931.8662109375
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "duration_us": 10925.40234375
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "duration_us": 10310.8388671875
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "duration_us": 10305.271484375
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "duration_us": 10280.7568359375
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "duration_us": 10248.7255859375
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "duration_us": 10220.150390625
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "duration_us": 10095.4130859375
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+    "duration_us": 800.1650390625
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+    "duration_us": 799.427734375
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+    "duration_us": 798.8525390625
+   }
+  ],
+  "kernel_totals": [
+   {
+    "group": "attention",
+    "name": "triton_per_fused_flex_attention_backward_0",
+    "calls": 48,
+    "duration_us": 2273.6484375
+   },
+   {
+    "group": "attention",
+    "name": "triton_tem_fused_flex_attention_0",
+    "calls": 48,
+    "duration_us": 42318.8984375
+   },
+   {
+    "group": "attention",
+    "name": "triton_tem_fused_flex_attention_backward_1",
+    "calls": 48,
+    "duration_us": 126037.7509765625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__to_copy_arange_index_put_lt_new_zeros_scalar_tensor_sum_unsqueeze...",
+    "calls": 6,
+    "duration_us": 12.927734375
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__to_copy_clone_slice_sum_transpose_3",
+    "calls": 6,
+    "duration_us": 8.16015625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_4",
+    "calls": 6,
+    "duration_us": 8.7041015625
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused_new_zeros_0",
+    "calls": 6,
+    "duration_us": 6.048828125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__to_copy_arange_bitwise_and_eq_ge_gt_index_le_lt_permute_sum_unsqu...",
+    "calls": 3,
+    "duration_us": 63.392578125
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_128x192_64x5_2x1_v_bz_coopB_NTN",
+    "calls": 48,
+    "duration_us": 13129.54296875
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+    "calls": 48,
+    "duration_us": 36488.228515625
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "calls": 147,
+    "duration_us": 116049.3486328125
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "calls": 195,
+    "duration_us": 120118.046875
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "calls": 195,
+    "duration_us": 140341.1533203125
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_TNT",
+    "calls": 96,
+    "duration_us": 40405.2060546875
+   },
+   {
+    "group": "plain",
+    "name": " at::native::BitwiseAndFunctor<bool> >, std::array<char*, 3ul>, false>",
+    "calls": 3,
+    "duration_us": 4.0625
+   },
+   {
+    "group": "plain",
+    "name": "-1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>",
+    "calls": 12,
+    "duration_us": 54.880859375
+   },
+   {
+    "group": "plain",
+    "name": "::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, false>",
+    "calls": 3,
+    "duration_us": 4.54296875
+   },
+   {
+    "group": "plain",
+    "name": ":DeviceScanInitKernel<at_cuda_detail::cub::ScanTileState<long, true> >",
+    "calls": 3,
+    "duration_us": 3.2958984375
+   },
+   {
+    "group": "plain",
+    "name": ":native::vectorized_elementwise_kernel<2, at::native::conj_kernel_cuda",
+    "calls": 96,
+    "duration_us": 441.3828125
+   },
+   {
+    "group": "plain",
+    "name": "Memcpy DtoD ",
+    "calls": 756,
+    "duration_us": 22719.9404296875
+   },
+   {
+    "group": "plain",
+    "name": "Memcpy HtoD ",
+    "calls": 63,
+    "duration_us": 1530.6923828125
+   },
+   {
+    "group": "plain",
+    "name": "Memset ",
+    "calls": 648,
+    "duration_us": 615.6552734375
+   },
+   {
+    "group": "plain",
+    "name": "add, FP32",
+    "calls": 3,
+    "duration_us": 3053.8720703125
+   },
+   {
+    "group": "plain",
+    "name": "at::native::CUDAFunctorOnSelf_add<int>, std::array<char*, 2ul>, false>",
+    "calls": 9,
+    "duration_us": 11.072265625
+   },
+   {
+    "group": "plain",
+    "name": "ather_internal_kernel<true, at::native::OpaqueType<4>, long>::operator",
+    "calls": 3,
+    "duration_us": 17.6962890625
+   },
+   {
+    "group": "plain",
+    "name": "ative::memory::LoadWithCast<2>, at::native::memory::StoreWithCast<1> >",
+    "calls": 6,
+    "duration_us": 11.359375
+   },
+   {
+    "group": "plain",
+    "name": "clamp, FP32",
+    "calls": 3,
+    "duration_us": 4.1923828125
+   },
+   {
+    "group": "plain",
+    "name": "concatenate",
+    "calls": 51,
+    "duration_us": 14891.02734375
+   },
+   {
+    "group": "plain",
+    "name": "copy",
+    "calls": 519,
+    "duration_us": 46778.5
+   },
+   {
+    "group": "plain",
+    "name": "copy to BF16",
+    "calls": 885,
+    "duration_us": 38261.328125
+   },
+   {
+    "group": "plain",
+    "name": "ctorized_elementwise_kernel<8, at::native::compare_scalar_kernel<long>",
+    "calls": 48,
+    "duration_us": 91.1064453125
+   },
+   {
+    "group": "plain",
+    "name": "d at::native::tensor_kernel_scan_innermost_dim<long, std::plus<long> >",
+    "calls": 3,
+    "duration_us": 24.4794921875
+   },
+   {
+    "group": "plain",
+    "name": "e::NormTwoOps<float, float, float, true>, unsigned int, float, 4, 4> >",
+    "calls": 3,
+    "duration_us": 8.958984375
+   },
+   {
+    "group": "plain",
+    "name": "e::vectorized_elementwise_kernel<4, at::native::reciprocal_kernel_cuda",
+    "calls": 3,
+    "duration_us": 4.6083984375
+   },
+   {
+    "group": "plain",
+    "name": "eOp<bool, at::native::func_wrapper_t<bool, at::native::and_kernel_cuda",
+    "calls": 48,
+    "duration_us": 194.9794921875
+   },
+   {
+    "group": "plain",
+    "name": "ectorized_elementwise_kernel<8, at::native::compare_scalar_kernel<int>",
+    "calls": 3,
+    "duration_us": 3.90234375
+   },
+   {
+    "group": "plain",
+    "name": "ed long long, at_cuda_detail::cub::detail::unique_by_key::VSMemHelper>",
+    "calls": 3,
+    "duration_us": 16.7685546875
+   },
+   {
+    "group": "plain",
+    "name": "entwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::",
+    "calls": 3,
+    "duration_us": 6.0791015625
+   },
+   {
+    "group": "plain",
+    "name": "fill",
+    "calls": 30,
+    "duration_us": 8398.3818359375
+   },
+   {
+    "group": "plain",
+    "name": "ise_kernel<8, at::native::AUnaryFunctor<long, long, bool, at::native::",
+    "calls": 3,
+    "duration_us": 5.439453125
+   },
+   {
+    "group": "plain",
+    "name": "l::OpaqueType<8>, unsigned long long>::Policy1000, unsigned long long>",
+    "calls": 3,
+    "duration_us": 9.0888671875
+   },
+   {
+    "group": "plain",
+    "name": "l<at_cuda_detail::cub::ScanTileState<unsigned long long, true>, long*>",
+    "calls": 3,
+    "duration_us": 3.359375
+   },
+   {
+    "group": "plain",
+    "name": "multiply, FP32",
+    "calls": 198,
+    "duration_us": 49490.330078125
+   },
+   {
+    "group": "plain",
+    "name": "multiply, complex FP32",
+    "calls": 192,
+    "duration_us": 11705.1650390625
+   },
+   {
+    "group": "plain",
+    "name": "native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul>, false>",
+    "calls": 240,
+    "duration_us": 14797.0087890625
+   },
+   {
+    "group": "plain",
+    "name": "optimizer (multi-tensor)",
+    "calls": 84,
+    "duration_us": 50538.85546875
+   },
+   {
+    "group": "plain",
+    "name": "t::cuda::cub::detail::OpaqueType<8>, unsigned long long>::Policy1000, ",
+    "calls": 12,
+    "duration_us": 92.4150390625
+   },
+   {
+    "group": "plain",
+    "name": "tail::scan::policy_hub<long, long, long, unsigned int, at::cuda::cub::",
+    "calls": 3,
+    "duration_us": 10.2392578125
+   },
+   {
+    "group": "plain",
+    "name": "ther_internal_kernel<false, at::native::OpaqueType<4>, long>::operator",
+    "calls": 3,
+    "duration_us": 13.408203125
+   },
+   {
+    "group": "plain",
+    "name": "void ",
+    "calls": 18,
+    "duration_us": 26.4345703125
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::",
+    "calls": 327,
+    "duration_us": 87554.4365234375
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::_assert_async_cuda_kernel<bool>",
+    "calls": 48,
+    "duration_us": 120.34765625
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::lpnorm_cleanup<float, ",
+    "calls": 3,
+    "duration_us": 17.0546875
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::vectorized_elementwise_kernel<4, at::native::",
+    "calls": 3,
+    "duration_us": 4.0634765625
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::vectorized_elementwise_kernel<8, at::native::",
+    "calls": 96,
+    "duration_us": 20682.568359375
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::vectorized_gather_kernel<16, long>",
+    "calls": 51,
+    "duration_us": 656.2802734375
+   }
+  ]
+ },
+ "s8-fp8-blocks-eager-flex-b4": {
+  "steps": 3,
+  "longest_matmul_calls": [
+   {
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "duration_us": 10895.1611328125
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "duration_us": 10894.521484375
+   },
+   {
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "duration_us": 10893.2099609375
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "duration_us": 10327.478515625
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "duration_us": 10313.9423828125
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "duration_us": 10302.4873046875
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "duration_us": 10282.7109375
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "duration_us": 10262.3271484375
+   },
+   {
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "duration_us": 10178.966796875
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "duration_us": 414.658203125
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "duration_us": 413.7939453125
+   },
+   {
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "duration_us": 412.9951171875
+   }
+  ],
+  "kernel_totals": [
+   {
+    "group": "attention",
+    "name": "triton_per_fused_flex_attention_backward_0",
+    "calls": 48,
+    "duration_us": 2141.60546875
+   },
+   {
+    "group": "attention",
+    "name": "triton_tem_fused_flex_attention_0",
+    "calls": 48,
+    "duration_us": 39319.470703125
+   },
+   {
+    "group": "attention",
+    "name": "triton_tem_fused_flex_attention_backward_1",
+    "calls": 48,
+    "duration_us": 109638.2451171875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__to_copy_arange_index_put_lt_new_zeros_scalar_tensor_sum_unsqueeze...",
+    "calls": 6,
+    "duration_us": 8.2236328125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_per_fused__to_copy_clone_slice_sum_transpose_3",
+    "calls": 6,
+    "duration_us": 9.345703125
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused__to_copy_4",
+    "calls": 6,
+    "duration_us": 8.4482421875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_poi_fused_new_zeros_0",
+    "calls": 6,
+    "duration_us": 5.5341796875
+   },
+   {
+    "group": "compiled",
+    "name": "triton_red_fused__to_copy_arange_bitwise_and_eq_ge_gt_index_le_lt_permute_sum_unsqu...",
+    "calls": 3,
+    "duration_us": 57.0244140625
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_qqtst_128x128_128x6_1x2_h_bz_coopA_algo2_TNT",
+    "calls": 192,
+    "duration_us": 48112.673828125
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_qqtst_128x128_128x6_1x2_h_bz_ovscale_TNT",
+    "calls": 240,
+    "duration_us": 61973.251953125
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_qqtst_128x160_128x5_1x2_h_bz_coopA_algo2_TNT",
+    "calls": 192,
+    "duration_us": 51239.1552734375
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_qqtst_128x160_128x5_2x1_v_bz_coopA_algo2_TNT",
+    "calls": 48,
+    "duration_us": 19418.7265625
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_qqtst_144x128_128x6_1x2_h_bz_coopA_algo2_TNN",
+    "calls": 48,
+    "duration_us": 17442.748046875
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+    "calls": 3,
+    "duration_us": 32682.892578125
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+    "calls": 3,
+    "duration_us": 30924.1318359375
+   },
+   {
+    "group": "matmul",
+    "name": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+    "calls": 3,
+    "duration_us": 30743.78125
+   },
+   {
+    "group": "plain",
+    "name": " at::native::BitwiseAndFunctor<bool> >, std::array<char*, 3ul>, false>",
+    "calls": 3,
+    "duration_us": 3.9345703125
+   },
+   {
+    "group": "plain",
+    "name": "-1, 128, 16, int, long, at::native::GTOp<int, true>, unsigned int, 32>",
+    "calls": 12,
+    "duration_us": 50.9794921875
+   },
+   {
+    "group": "plain",
+    "name": "::MaxNanFunctor<c10::BFloat16> >, unsigned int, c10::BFloat16, 4, 4> >",
+    "calls": 1440,
+    "duration_us": 80952.8603515625
+   },
+   {
+    "group": "plain",
+    "name": "::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>, false>",
+    "calls": 3,
+    "duration_us": 4.3212890625
+   },
+   {
+    "group": "plain",
+    "name": ":DeviceScanInitKernel<at_cuda_detail::cub::ScanTileState<long, true> >",
+    "calls": 3,
+    "duration_us": 3.072265625
+   },
+   {
+    "group": "plain",
+    "name": ":binary_internal::MulFunctor<double> >, std::array<char*, 2ul>, false>",
+    "calls": 1440,
+    "duration_us": 1801.306640625
+   },
+   {
+    "group": "plain",
+    "name": ":native::vectorized_elementwise_kernel<2, at::native::conj_kernel_cuda",
+    "calls": 96,
+    "duration_us": 439.8115234375
+   },
+   {
+    "group": "plain",
+    "name": ":native::vectorized_elementwise_kernel<4, at::native::log2_kernel_cuda",
+    "calls": 1440,
+    "duration_us": 2170.1337890625
+   },
+   {
+    "group": "plain",
+    "name": "Memcpy DtoD ",
+    "calls": 756,
+    "duration_us": 22843.9560546875
+   },
+   {
+    "group": "plain",
+    "name": "Memcpy HtoD ",
+    "calls": 63,
+    "duration_us": 1529.8974609375
+   },
+   {
+    "group": "plain",
+    "name": "Memset ",
+    "calls": 1416,
+    "duration_us": 1398.431640625
+   },
+   {
+    "group": "plain",
+    "name": "absolute value, BF16",
+    "calls": 1440,
+    "duration_us": 88638.884765625
+   },
+   {
+    "group": "plain",
+    "name": "add, FP32",
+    "calls": 3,
+    "duration_us": 3055.1865234375
+   },
+   {
+    "group": "plain",
+    "name": "at::native::CUDAFunctorOnSelf_add<int>, std::array<char*, 2ul>, false>",
+    "calls": 9,
+    "duration_us": 10.689453125
+   },
+   {
+    "group": "plain",
+    "name": "ather_internal_kernel<true, at::native::OpaqueType<4>, long>::operator",
+    "calls": 3,
+    "duration_us": 16.607421875
+   },
+   {
+    "group": "plain",
+    "name": "ative::memory::LoadWithCast<2>, at::native::memory::StoreWithCast<1> >",
+    "calls": 6,
+    "duration_us": 10.81640625
+   },
+   {
+    "group": "plain",
+    "name": "clamp, FP32",
+    "calls": 2883,
+    "duration_us": 182229.0859375
+   },
+   {
+    "group": "plain",
+    "name": "concatenate",
+    "calls": 51,
+    "duration_us": 14326.79296875
+   },
+   {
+    "group": "plain",
+    "name": "convert FP32 to FP8",
+    "calls": 1440,
+    "duration_us": 115929.1904296875
+   },
+   {
+    "group": "plain",
+    "name": "copy",
+    "calls": 4839,
+    "duration_us": 265859.1142578125
+   },
+   {
+    "group": "plain",
+    "name": "copy of an FP8 tensor",
+    "calls": 720,
+    "duration_us": 235733.2177734375
+   },
+   {
+    "group": "plain",
+    "name": "copy to BF16",
+    "calls": 885,
+    "duration_us": 40677.8935546875
+   },
+   {
+    "group": "plain",
+    "name": "ctorized_elementwise_kernel<8, at::native::compare_scalar_kernel<long>",
+    "calls": 48,
+    "duration_us": 88.0
+   },
+   {
+    "group": "plain",
+    "name": "d at::native::tensor_kernel_scan_innermost_dim<long, std::plus<long> >",
+    "calls": 3,
+    "duration_us": 22.14453125
+   },
+   {
+    "group": "plain",
+    "name": "e::NormTwoOps<float, float, float, true>, unsigned int, float, 4, 4> >",
+    "calls": 3,
+    "duration_us": 7.96875
+   },
+   {
+    "group": "plain",
+    "name": "e::vectorized_elementwise_kernel<2, at::native::reciprocal_kernel_cuda",
+    "calls": 1440,
+    "duration_us": 2228.05078125
+   },
+   {
+    "group": "plain",
+    "name": "e::vectorized_elementwise_kernel<4, at::native::reciprocal_kernel_cuda",
+    "calls": 1443,
+    "duration_us": 2631.1865234375
+   },
+   {
+    "group": "plain",
+    "name": "eOp<bool, at::native::func_wrapper_t<bool, at::native::and_kernel_cuda",
+    "calls": 48,
+    "duration_us": 183.6201171875
+   },
+   {
+    "group": "plain",
+    "name": "ectorized_elementwise_kernel<8, at::native::compare_scalar_kernel<int>",
+    "calls": 3,
+    "duration_us": 3.6806640625
+   },
+   {
+    "group": "plain",
+    "name": "ed long long, at_cuda_detail::cub::detail::unique_by_key::VSMemHelper>",
+    "calls": 3,
+    "duration_us": 14.9765625
+   },
+   {
+    "group": "plain",
+    "name": "entwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::",
+    "calls": 3,
+    "duration_us": 5.6640625
+   },
+   {
+    "group": "plain",
+    "name": "exp2_kernel_vectorized4_kernel",
+    "calls": 1440,
+    "duration_us": 1721.7548828125
+   },
+   {
+    "group": "plain",
+    "name": "fill",
+    "calls": 990,
+    "duration_us": 9391.205078125
+   },
+   {
+    "group": "plain",
+    "name": "ise_kernel<8, at::native::AUnaryFunctor<long, long, bool, at::native::",
+    "calls": 3,
+    "duration_us": 4.9599609375
+   },
+   {
+    "group": "plain",
+    "name": "l::OpaqueType<8>, unsigned long long>::Policy1000, unsigned long long>",
+    "calls": 3,
+    "duration_us": 6.3037109375
+   },
+   {
+    "group": "plain",
+    "name": "l<at_cuda_detail::cub::ScanTileState<unsigned long long, true>, long*>",
+    "calls": 3,
+    "duration_us": 3.103515625
+   },
+   {
+    "group": "plain",
+    "name": "multiply, FP32",
+    "calls": 2598,
+    "duration_us": 383950.0576171875
+   },
+   {
+    "group": "plain",
+    "name": "multiply, complex FP32",
+    "calls": 192,
+    "duration_us": 11600.791015625
+   },
+   {
+    "group": "plain",
+    "name": "native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul>, false>",
+    "calls": 240,
+    "duration_us": 14757.6533203125
+   },
+   {
+    "group": "plain",
+    "name": "native::vectorized_elementwise_kernel<4, at::native::floor_kernel_cuda",
+    "calls": 1440,
+    "duration_us": 1735.83203125
+   },
+   {
+    "group": "plain",
+    "name": "optimizer (multi-tensor)",
+    "calls": 84,
+    "duration_us": 50484.873046875
+   },
+   {
+    "group": "plain",
+    "name": "t::cuda::cub::detail::OpaqueType<8>, unsigned long long>::Policy1000, ",
+    "calls": 12,
+    "duration_us": 81.6328125
+   },
+   {
+    "group": "plain",
+    "name": "tail::scan::policy_hub<long, long, long, unsigned int, at::cuda::cub::",
+    "calls": 3,
+    "duration_us": 9.2158203125
+   },
+   {
+    "group": "plain",
+    "name": "ther_internal_kernel<false, at::native::OpaqueType<4>, long>::operator",
+    "calls": 3,
+    "duration_us": 12.544921875
+   },
+   {
+    "group": "plain",
+    "name": "void ",
+    "calls": 18,
+    "duration_us": 25.4072265625
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::",
+    "calls": 327,
+    "duration_us": 86963.1103515625
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::_assert_async_cuda_kernel<bool>",
+    "calls": 48,
+    "duration_us": 115.3671875
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::lpnorm_cleanup<float, ",
+    "calls": 3,
+    "duration_us": 16.12890625
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::vectorized_elementwise_kernel<4, at::native::",
+    "calls": 3,
+    "duration_us": 3.837890625
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::vectorized_elementwise_kernel<8, at::native::",
+    "calls": 96,
+    "duration_us": 20770.6640625
+   },
+   {
+    "group": "plain",
+    "name": "void at::native::vectorized_gather_kernel<16, long>",
+    "calls": 51,
+    "duration_us": 651.3720703125
+   }
+  ]
+ }
+}

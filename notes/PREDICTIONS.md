@@ -1036,3 +1036,74 @@ second set of predictions was written after seeing that the filter had not helpe
 located the cost; all four held. The expectation written before the last two profiles also held: the long copies
 of an FP8 tensor are in the head-only profile (3 a step, 17.4 ms) and absent without the head.
 
+
+## 2026-12-28 · The head, compiled (experiment T10), written about 10:44 UTC, before any run of the session
+
+One H100, run list `runs/s8.sh`, the 1B at 16,384 tokens a step as before. Nothing of this session has run and no
+machine exists. Dec 28's runs found that FP8 on the output head alone costs 60.8 ms a step, and left one thing
+open: the head is both the largest layer (its gradient has 2.1 billion elements) and the only linear layer
+TorchTitan does not compile. This session moves each of the two the other way.
+
+- `*-chead`: the head compiled as well, by the same call TorchTitan makes for a block (`harness/trainer.py`,
+  `compile_head`). Run with no FP8, with FP8 on the head alone, and with FP8 on all 81 layers.
+- `fp8-blocks-eager`: nothing compiled (the fused-optimizer rung, 339.9 ms and 61.0 GiB on Dec 22), FP8 on the 80
+  layers inside the blocks. Their conversions then run as plain kernels, as the head's did.
+
+What is known (`notes/FP8_CONTROLS.md`): compiled BF16 305.6 ms; FP8 on the head alone 366.3 (its multiplies 15.4
+ms faster, plain kernels +80.6 ms, 16.8 ms per billion elements converted); FP8 on the 80 block layers 319.8
+(multiplies -58.5 ms, other compiled kernels +78.4 ms, 3.4 ms per billion). Peak memory 47.0 GiB compiled BF16, 63.0
+with FP8 on the head alone.
+
+My reading, stated so it can be wrong: it is the compilation, not the size. Both kinds of tensor are far larger
+than any cache, so a pass over either moves at the memory's rate; what differs is how many passes there are and
+whether they go through FP32.
+
+| # | Prediction | Wrong if |
+|---|---|---|
+| 1 | Anchors repeat: compiled BF16 300 to 311 ms, FP8 on the head alone (head not compiled) 359 to 374 ms, 55 to 66 ms apart | the gap is outside 50 to 72 ms |
+| 2 | Compiling the head with no FP8 changes nothing: within 1% of compiled BF16 | more than 2% either way |
+| 3 | FP8 on the head alone with the head compiled: between 5 ms faster and 20 ms slower than compiled BF16 (central +5), against +60.8 uncompiled. At the blocks' rate the 4.8 billion elements would cost 16 ms and the multiplies save 15 | more than 40 ms slower: the head's size is what costs, compiled or not. If the head does not compile with FP8 at all, that is the result and it is reported as such |
+| 4 | FP8 on all 81 with the head compiled: 8 to 36 ms slower than compiled BF16 (the blocks' 14.3 plus the head's). Still no win | at or under compiled BF16: rowwise FP8 wins at this size once everything is compiled, and the first article's conclusion is wrong |
+| 5 | Its peak memory: 40 to 50 GiB (the 16 GiB the uncompiled head added does not appear) | over 55 GiB |
+| 6 | Nothing compiled: the fused BF16 rung repeats at 333 to 347 ms, and FP8 on the 80 block layers is 230 to 420 ms slower than it. At the head's uncompiled rate, 16.8 ms per billion over 22.9 billion elements is 385 ms, less the multiplies' 58 | under 120 ms slower: unfused conversions are much cheaper on block-sized tensors than at the head, so size matters after all. An out-of-memory failure is recorded as the result, not retried at another size |
+| 7 | Profiles: with the head compiled, the copies of an FP8 tensor (3 a step, 17 ms) are gone and plain kernels grow by under 10 ms against compiled BF16 with the head compiled | plain kernels still grow by more than 40 ms |
+| 8 | Loss after 400 steps: the baseline is 6.26305 again; FP8 on all 81 with the head compiled within 1% of it; compiled BF16 with the head compiled within 0.2% of 6.27312 | the baseline differs in the fourth decimal, or either other limit is passed |
+
+How the result will be read, fixed now: a two-by-two table of milliseconds per billion elements converted. Head not
+compiled 16.8 and blocks compiled 3.4 are measured. If the head compiled lands near 3 to 5 and the blocks
+uncompiled near 13 to 21, the cost follows compilation. If the head stays dear compiled, or the blocks stay cheap
+uncompiled, it follows size and my reading is wrong.
+
+### Added during the head session (11:10 UTC), before the `eager`, `trace` and `loss` blocks
+
+Measured so far (anchors and `head`, 15 rows): compiled BF16 308.0 ms; FP8 on the head alone 368.3 with the head
+uncompiled and 300.4 with it compiled; BF16 with the head compiled 308.8; FP8 on all 81 with the head compiled
+316.1. FP8 on the head alone with the head compiled is the first FP8 recipe faster than compiled BF16, which the
+plan did not expect, so it gets a loss run that the plan did not have: `s8-fp8-head-chead-flex-b4-loss`, 400 steps
+against the same baseline. By this project's rule it counts as an optimization only if that loss is within 1%.
+
+| # | Prediction | Wrong if |
+|---|---|---|
+| 9 | Loss of FP8 on the head alone (head compiled) after 400 steps: 0.1% to 0.9% above the baseline's. All-layer FP8 was +0.90% in the morning and compilation alone +0.16%, so one FP8 layer should sit between | above 1%: the recipe is faster but does not count |
+
+Nothing else changes: `eager`, `trace` and the other two loss runs as planned.
+
+### Scorecard for the head session (written 11:40 UTC on Dec 28, after the runs; generated table in [FP8_HEAD.md](FP8_HEAD.md))
+
+| # | Predicted | Measured | Verdict |
+|---|---|---|---|
+| 1 | Anchors: FP8 on the head alone 55 to 66 ms above compiled BF16 | 308.0 and 368.3 ms, +60.4 | held |
+| 2 | Compiling the head with no FP8: within 1% | +0.8 ms, +0.3% | held |
+| 3 | FP8 on the head alone, head compiled: 5 ms faster to 20 ms slower than compiled BF16 | 300.4 ms, 7.6 ms faster | outside the range on the fast side; the reading behind it held, the size of the effect did not |
+| 4 | FP8 on all 81, head compiled: 8 to 36 ms slower | 316.1 ms, +8.2 | held, at the edge (against BF16 with the head compiled it is +7.4) |
+| 5 | Its peak memory 40 to 50 GiB | 41.00 | held |
+| 6 | Nothing compiled: BF16 333 to 347 ms; FP8 on the 80 block layers 230 to 420 ms slower | 343.7; +371.4 | held |
+| 7 | Head compiled: no copies of an FP8 tensor, plain kernels grow by under 10 ms | 0 copies, plain kernels unchanged | held |
+| 8 | Loss: baseline 6.26305; FP8 on all 81 within 1%; BF16 with the head compiled within 0.2% of 6.27312 | 6.26305; +0.94%; 6.27312 exactly | held |
+| 9 | Loss of FP8 on the head alone, head compiled: 0.1% to 0.9% above the baseline | +0.91% | outside the range by 0.01 of a point, inside the 1% rule |
+
+The two-by-two, in ms per billion elements converted: head uncompiled 16.8, head compiled 2.3 (I said 3 to 5),
+blocks compiled 3.4, blocks uncompiled 18.5 (I said 13 to 21). The cost follows compilation. What I did not
+predict: that FP8 on the head alone would be faster than compiled BF16. I had "still no win" for all 81 and
+never wrote a line for the head alone being a win.
+

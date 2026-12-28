@@ -1,0 +1,269 @@
+{
+ "run_id": "s8-fp8-chead-flex-b4",
+ "gpu_events_per_step": [
+  2600,
+  2600,
+  2600
+ ],
+ "outside_events": 2321,
+ "start_delay_ms": [
+  303.653765625,
+  302.6365126953125,
+  302.9517646484375
+ ],
+ "trace": "rank0_trace.json.gz",
+ "steps": 3,
+ "mean": {
+  "matmul_ms": 84.89479937035624,
+  "attention_ms": 56.781143219102916,
+  "optimizer_ms": 11.798439023027967,
+  "memcpy_ms": 8.813365914498815,
+  "other_ms": 149.61873977770156,
+  "step_ms": 316.9735309244791,
+  "exposed_comm_ms": 0.0,
+  "overlapped_comm_ms": 0.0,
+  "idle_ms": 5.067043619791668,
+  "compute_overlap_folded_ms": 0.7092350260416667
+ },
+ "per_step": [
+  {
+   "matmul_ms": 84.25901872183287,
+   "attention_ms": 56.88434867287254,
+   "optimizer_ms": 11.796142483197556,
+   "memcpy_ms": 8.799460947496978,
+   "other_ms": 149.68877038553757,
+   "step_ms": 316.56946484375,
+   "exposed_comm_ms": 0.0,
+   "overlapped_comm_ms": 0.0,
+   "idle_ms": 5.1417236328125,
+   "compute_overlap_folded_ms": 0.70586328125
+  },
+  {
+   "matmul_ms": 84.99699613696349,
+   "attention_ms": 56.72835122094637,
+   "optimizer_ms": 11.800434002356752,
+   "memcpy_ms": 8.7858937337081,
+   "other_ms": 149.5473336950878,
+   "step_ms": 316.878841796875,
+   "exposed_comm_ms": 0.0,
+   "overlapped_comm_ms": 0.0,
+   "idle_ms": 5.0198330078125,
+   "compute_overlap_folded_ms": 0.6776650390625
+  },
+  {
+   "matmul_ms": 85.42838325227235,
+   "attention_ms": 56.73072976348984,
+   "optimizer_ms": 11.798740583529591,
+   "memcpy_ms": 8.854743062291364,
+   "other_ms": 149.62011525247937,
+   "step_ms": 317.4722861328125,
+   "exposed_comm_ms": 0.0,
+   "overlapped_comm_ms": 0.0,
+   "idle_ms": 5.03957421875,
+   "compute_overlap_folded_ms": 0.7441767578125
+  }
+ ],
+ "comm_overlap_fraction": null,
+ "other_kernels": [
+  {
+   "name": "triton_red_fused__scaled_mm__to_copy_abs_amax_clamp_clone_exp2_floor_log2_mul_reciprocal_silu_silu_backward_t_view_7",
+   "ms": 64.2284931640625,
+   "share_of_other": 0.1385492953024787
+  },
+  {
+   "name": "triton_poi_fused__to_copy_clamp_exp2_floor_log2_mul_reciprocal_t_5",
+   "ms": 33.274509765625,
+   "share_of_other": 0.07177748772319469
+  },
+  {
+   "name": "void at::native::vectorized_elementwise_kernel<8, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul>, false>(int, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul>)",
+   "ms": 26.6796494140625,
+   "share_of_other": 0.05755150779878183
+  },
+  {
+   "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_reciprocal_silu_silu_backward_t_view_13",
+   "ms": 26.15990625,
+   "share_of_other": 0.056430353532633926
+  },
+  {
+   "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+   "ms": 20.3757958984375,
+   "share_of_other": 0.043953267839315004
+  },
+  {
+   "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__scaled_mm__to_copy_abs_add_amax_clamp_clone_exp2_floor_log2_mul_reciprocal_t_transpose_view_16",
+   "ms": 18.224318359375,
+   "share_of_other": 0.03931224821995692
+  },
+  {
+   "name": "triton_red_fused__to_copy_abs_amax_mul_silu_view_6",
+   "ms": 17.276310546875,
+   "share_of_other": 0.03726727086033531
+  },
+  {
+   "name": "triton_poi_fused__to_copy_clamp_exp2_floor_log2_mul_reciprocal_t_11",
+   "ms": 16.82421484375,
+   "share_of_other": 0.03629204105201256
+  },
+  {
+   "name": "void at::native::detail::chunk_cat_cuda_kernel<float, c10::BFloat16>(c10::BFloat16**, float*, long*, long*, long*, long*, long*, long*, long, long, long)",
+   "ms": 14.125775390625,
+   "share_of_other": 0.03047115274794033
+  },
+  {
+   "name": "triton_red_fused__scaled_mm__to_copy_abs_amax_clamp_clone_exp2_floor_log2_mul_reciprocal_t_view_6",
+   "ms": 13.8536708984375,
+   "share_of_other": 0.02988418762103134
+  },
+  {
+   "name": "triton_red_fused__scaled_mm__to_copy_abs_amax_clamp_exp2_floor_log2_mul_reciprocal_silu_t_view_12",
+   "ms": 13.4236279296875,
+   "share_of_other": 0.028956528457085143
+  },
+  {
+   "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__to_copy_add_clamp_exp2_floor_log2_mul_reciprocal_t_view_14",
+   "ms": 13.0382451171875,
+   "share_of_other": 0.028125207115680267
+  },
+  {
+   "name": "triton_red_fused__scaled_mm__to_copy_abs_amax_clamp_clone_exp2_floor_log2_mul_new_ones_reciprocal_t_view_0",
+   "ms": 12.7089580078125,
+   "share_of_other": 0.027414891573331168
+  },
+  {
+   "name": "void at::native::vectorized_elementwise_kernel<4, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul>, false>(int, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul>)",
+   "ms": 12.136318359375,
+   "share_of_other": 0.026179632643145538
+  },
+  {
+   "name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float> > > const&)::{lambda(int)#1})",
+   "ms": 11.772509765625,
+   "share_of_other": 0.025394849725067503
+  },
+  {
+   "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__scaled_mm__to_copy_add_clamp_clone_exp2_floor_log2_mul_reciprocal_t_view_38",
+   "ms": 10.6111591796875,
+   "share_of_other": 0.022889663983441052
+  },
+  {
+   "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarTensorFunctor<float, 1, 1, 0>, std::multiplies<float>, float*, float>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::(anonymous namespace)::BinaryOpScalarTensorFunctor<float, 1, 1, 0>, std::multiplies<float>, float*, float)",
+   "ms": 10.2305849609375,
+   "share_of_other": 0.022068715410298957
+  },
+  {
+   "name": "triton_red_fused__log_softmax__log_softmax_backward_data__to_copy_arange_eq_expand_nll_loss_backward_scalar_tensor_view_0",
+   "ms": 8.987470703125,
+   "share_of_other": 0.01938715468988096
+  },
+  {
+   "name": "triton_red_fused__scaled_mm__to_copy_abs_amax_cat_clamp_clone_exp2_floor_log2_mul_reciprocal_t_transpose_view_31",
+   "ms": 8.79806640625,
+   "share_of_other": 0.018978584745817945
+  },
+  {
+   "name": "triton_poi_fused__to_copy_clamp_exp2_floor_log2_mul_reciprocal_t_18",
+   "ms": 8.6763916015625,
+   "share_of_other": 0.018716116211760038
+  },
+  {
+   "name": "triton_red_fused__log_softmax__to_copy_prepare_softmax_online_view_0",
+   "ms": 7.4770625,
+   "share_of_other": 0.016129005823963902
+  },
+  {
+   "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward_abs_add_amax_view_15",
+   "ms": 6.343068359375,
+   "share_of_other": 0.013682831527777188
+  },
+  {
+   "name": "void at::native::(anonymous namespace)::multi_tensor_apply_kernel<at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::LpNormFunctor<float, (at::native::NormType)2, float, 1, 1, 0>, float*, int>(at::native::(anonymous namespace)::TensorListMetadata<1>, at::native::LpNormFunctor<float, (at::native::NormType)2, float, 1, 1, 0>, float*, int)",
+   "ms": 4.830263671875,
+   "share_of_other": 0.010419513130317306
+  },
+  {
+   "name": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+   "ms": 4.8302119140625,
+   "share_of_other": 0.01041940148191805
+  },
+  {
+   "name": "triton_red_fused_amax_12",
+   "ms": 4.45525390625,
+   "share_of_other": 0.009610567813381815
+  },
+  {
+   "name": "triton_poi_fused__to_copy_clamp_exp2_floor_log2_mul_reciprocal_t_17",
+   "ms": 4.3616591796875,
+   "share_of_other": 0.009408671695779632
+  },
+  {
+   "name": "triton_red_fused__fused_rms_norm__scaled_mm__to_copy_abs_amax_clamp_exp2_floor_log2_mul_reciprocal_t_view_0",
+   "ms": 4.286169921875,
+   "share_of_other": 0.00924583145218069
+  },
+  {
+   "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_reciprocal_t_39",
+   "ms": 4.1032841796875,
+   "share_of_other": 0.008851322886702984
+  },
+  {
+   "name": "triton_poi_fused__to_copy_clamp_exp2_floor_log2_mul_reciprocal_t_7",
+   "ms": 4.0397333984375,
+   "share_of_other": 0.00871423550500747
+  },
+  {
+   "name": "triton_red_fused__fused_rms_norm__scaled_mm__to_copy_abs_add_amax_clamp_exp2_floor_log2_mul_reciprocal_t_view_10",
+   "ms": 4.0372470703125,
+   "share_of_other": 0.008708872168696131
+  },
+  {
+   "name": "triton_poi_fused_add_view_14",
+   "ms": 3.923671875,
+   "share_of_other": 0.008463875555834709
+  },
+  {
+   "name": "triton_red_fused__fused_rms_norm__fused_rms_norm_backward__to_copy_abs_amax_view_37",
+   "ms": 3.5726591796875,
+   "share_of_other": 0.007706695071255294
+  },
+  {
+   "name": "triton_poi_fused__to_copy_transpose_view_view_as_complex_30",
+   "ms": 3.24309765625,
+   "share_of_other": 0.00699578758173279
+  },
+  {
+   "name": "triton_poi_fused__to_copy__unsafe_view_clone_split_with_sizes_view_view_as_complex_2",
+   "ms": 3.1857421875,
+   "share_of_other": 0.00687206430277064
+  },
+  {
+   "name": "triton_poi_fused__to_copy_view_4",
+   "ms": 3.1813330078125,
+   "share_of_other": 0.0068625531230983305
+  },
+  {
+   "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_reciprocal_t_10",
+   "ms": 2.7833984375,
+   "share_of_other": 0.006004155991587542
+  },
+  {
+   "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_new_ones_reciprocal_t_view_3",
+   "ms": 2.6621904296875,
+   "share_of_other": 0.005742694399696492
+  },
+  {
+   "name": "triton_poi_fused__scaled_mm__to_copy_clamp_clone_exp2_floor_log2_mul_reciprocal_t_transpose_view_26",
+   "ms": 2.642189453125,
+   "share_of_other": 0.005699549666392266
+  },
+  {
+   "name": "triton_red_fused__fused_rms_norm_backward_19",
+   "ms": 2.3415791015625,
+   "share_of_other": 0.0050510936569506705
+  },
+  {
+   "name": "triton_red_fused__scaled_mm__to_copy_abs_amax_clamp_exp2_floor_log2_mul_reciprocal_t_view_11",
+   "ms": 2.262416015625,
+   "share_of_other": 0.0048803284835782544
+  }
+ ]
+}

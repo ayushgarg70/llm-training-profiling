@@ -98,7 +98,8 @@ def fp8_small_layers(flavor: str = "1B") -> list[str]:
     return skip
 
 
-def ladder(upto: str | None, flavor: str = "1B", *, fp8_size_filter: bool = False, fp8_skip: tuple[str, ...] = (), **kwargs) -> TimedTrainer.Config:
+def ladder(upto: str | None, flavor: str = "1B", *, fp8_size_filter: bool = False, fp8_skip: tuple[str, ...] = (),
+           fp8_uncompiled: bool = False, **kwargs) -> TimedTrainer.Config:
     """The baseline plus every ladder step up to and including `upto` (None: the baseline itself).
 
     The attention backend comes from the environment variable TP_ATTN (default "flex") unless a recipe names one:
@@ -113,6 +114,10 @@ def ladder(upto: str | None, flavor: str = "1B", *, fp8_size_filter: bool = Fals
         config.training.disable_cuda_graphs = False  # TorchTitan's own default
     if "compile" in steps:
         config.compile.enable = True
+    if fp8_uncompiled:
+        # Rowwise FP8 on a rung below the compiled one: the conversions then run as plain kernels, layer by layer.
+        assert not steps or "compile" not in steps
+        steps = (*steps, "fp8")
     if "fp8" in steps:
         # Rebuild the model with its linear layers converted. The converter has to know whether the model is compiled.
         attn = kwargs.get("attn_backend", "flex")
@@ -166,6 +171,34 @@ def llama1b_fp8_head() -> TimedTrainer.Config:
 def llama1b_fp8_small() -> TimedTrainer.Config:
     """Rowwise FP8 on exactly the 48 layers the size filter would leave in BF16 (the filtered recipe's complement)."""
     return ladder("fp8", fp8_skip=("feed_forward.w1", "feed_forward.w3", "lm_head"))
+
+
+# The head compiled or not, and the blocks compiled or not (experiment T10, runs/s8.sh). On Dec 28 FP8 on the head
+# alone cost 60.8 ms a step and the head is both the largest layer and the only one TorchTitan leaves uncompiled.
+def llama1b_compile_chead() -> TimedTrainer.Config:
+    """Compiled BF16 with the output head compiled as well (no FP8): what compiling the head does by itself."""
+    config = ladder("compile")
+    config.compile_head = True
+    return config
+
+
+def llama1b_fp8_head_chead() -> TimedTrainer.Config:
+    """Rowwise FP8 on the output head alone, with the head compiled."""
+    config = ladder("fp8", fp8_skip=("layers.",))
+    config.compile_head = True
+    return config
+
+
+def llama1b_fp8_chead() -> TimedTrainer.Config:
+    """Rowwise FP8 on all 81 linear layers, with the head compiled as well as the blocks."""
+    config = ladder("fp8")
+    config.compile_head = True
+    return config
+
+
+def llama1b_fp8_blocks_eager() -> TimedTrainer.Config:
+    """Nothing compiled (the fused-optimizer rung): rowwise FP8 on the 80 layers inside the blocks, the head in BF16."""
+    return ladder("fused", fp8_skip=("lm_head",), fp8_uncompiled=True)
 
 
 def llama1b_compile_casts() -> TimedTrainer.Config:

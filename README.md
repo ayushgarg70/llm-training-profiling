@@ -1,6 +1,6 @@
 # Where does training time go?
 
-I profiled short Llama 3 pretraining runs on 1 to 32 H100 SXMs with PyTorch and TorchTitan. Before each experiment I wrote down what I expected to happen. This repository contains the forecasts, 310 recorded runs, profile breakdowns, and the code to check the results.
+I profiled short Llama 3 pretraining runs on 1 to 32 H100 SXMs with PyTorch and TorchTitan. Before each experiment I wrote down what I expected to happen. This repository contains the forecasts, 335 recorded runs, profile breakdowns, and the code to check the results.
 
 ![Step times on eight, sixteen and thirty-two H100s, including the single-card control](figures/01-scaling.png)
 
@@ -11,7 +11,7 @@ At 4,096 tokens per GPU the 1B step went from **115.2 ms on eight GPUs to 120.8 
 | Question | Result on this stack | Follow the evidence |
 |---|---|---|
 | Where does training time go? | Two large transfers stayed exposed. Even overlapped transfers slowed the matrix multiplications sharing the GPU. | [Eight GPUs](notes/NODE.md) · [Collectives](notes/NODE_COMM.md) · [Two nodes](notes/CLUSTER.md) · [Four nodes](notes/WIDE.md) · [Contention](notes/CONTENTION.md) |
-| Why did rowwise FP8 lose on one H100? | Throughput fell 20.3% on the original run. On a second card, the output head alone reproduced 60.8 ms of a 75.7 ms penalty. | [Layer controls](notes/FP8_CONTROLS.md) · [Throughput](notes/RESULTS.md) · [Profiles](notes/TRACES.md) · [Layer sizes and conversion model](notes/FP8.md) |
+| When did rowwise FP8 win on one H100? | Throughput fell 20.3% on the original run. Compiling the output head and using FP8 only there gave a **2.5% shorter step** than the fastest BF16 control on the same card. | [Layer controls](notes/FP8_CONTROLS.md) · [Compiling the head](notes/FP8_HEAD.md) · [Throughput](notes/RESULTS.md) · [Profiles](notes/TRACES.md) · [Conversion model](notes/FP8.md) |
 | How should I split the 8B across 16 GPUs? | For the same 65,536 tokens, full sharding took 516.9 ms. Eight-way tensor parallelism with two shards took 692.6 ms. | [Five layouts, pipelines, sequence length and loss](notes/LAYOUTS.md) · [Follow-up analysis](notes/QUESTIONS.md) |
 
 Start with the [claim-by-claim guide](CLAIMS.md) and [data dictionary](DATA.md). The [prediction log](notes/PREDICTIONS.md) retains the dated hypotheses, corrections and scorecards. It was carried over from the experiment workspace. The publication history begins at export, so its timestamps cannot independently date those forecasts. Read the later measurements alongside early forecasts.
@@ -22,7 +22,17 @@ Start with the [claim-by-claim guide](CLAIMS.md) and [data dictionary](DATA.md).
 
 The [Dec 28 controls](notes/FP8_CONTROLS.md) repeated the original comparison on another H100, with four 4,096-token sequences per step. Compiled BF16 took 305.6 ms. FP8 on all 81 linear layers took 381.3 ms. Keeping only the 33 layers selected by torchao’s size rule took **385.7 ms**. That rule kept the output head. The [recipe](configs/recipes.py) applied the filter directly because TorchTitan 0.3.0’s built-in switch silently converted zero layers.
 
-The head was the largest linear layer and the only one outside the compiled blocks. These runs leave those two effects confounded. With the head in BF16, the step still took 4.7% longer than compiled BF16, though peak allocated memory fell by 6 GiB. The increases in the chart come from separate experiments against the same control. The final 0.7 ms is the difference between their sum and the measured all-layer increase, calculated before rounding.
+Converting the head alone accounted for 60.8 ms of the 75.7 ms slowdown. The chart compares separate runs against the same control. The final 0.7 ms is the difference between the sum of the two increases and the measured all-layer increase, calculated before rounding.
+
+## What changed when I compiled the head?
+
+The head was the largest linear layer and the only one outside the compiled blocks. On a third H100 I kept its dimensions fixed and added [one compile call](harness/trainer.py). With FP8 on the head alone, the step fell from **368.3 to 300.4 ms**. Compiling the head in BF16 moved the step from 308.0 to 308.8 ms.
+
+![Head-only FP8 on card 3 went from 60.4 ms slower to 7.6 ms faster than compiled BF16. All-layer FP8 still took 8.2 ms longer with the head compiled.](figures/02-compiled.png)
+
+In the [profiles](notes/FP8_HEAD.md), the head’s three multiplies took 32.5 ms per step in BF16 and 18.0 ms in FP8. The three separate FP8 copies disappeared. The winning recipe used 47 GiB, effectively level with BF16. Converting all 81 layers took 316.1 ms and used 41 GiB.
+
+The head-only recipe finished 0.91% above the unoptimized baseline on my 400-step loss check. It cleared my 1% cutoff on one seed. Longer training and the size filter with a compiled head remain untested.
 
 ## Check the results on a laptop
 
@@ -35,6 +45,7 @@ uv run --frozen python -m analysis.node_forecast --calibrate data/nvlink
 uv run --frozen python -m analysis.contend_report
 uv run --frozen python -m analysis.fp8_cost
 uv run --frozen python -m analysis.fp8_controls
+uv run --frozen python -m analysis.fp8_head
 uv run --frozen python -m analysis.figures --out outputs/figures
 ```
 
@@ -54,7 +65,7 @@ mkdir -p outputs logs
 B=4 TP_ATTN=flex CSV=outputs/repeat.csv RECORD_ARGS="--provider local" runs/s1.sh t1
 ```
 
-The t1 block includes warm-ups and repeats. See [the run list](runs/s1.sh) before starting. The reported ladder uses batch four with `TP_ATTN=flex`. To run the next block, keep the same environment variables and replace `t1` with `ladder`. Existing IDs in the selected CSV are skipped. Use a scratch clone for profiling and bandwidth experiments since some blocks write to fixed paths. The [T9 reproduction notes](DATA.md#fp8-controls-on-one-h100) cover the separate follow-up run list and its data requirements.
+The t1 block includes warm-ups and repeats. See [the run list](runs/s1.sh) before starting. The reported ladder uses batch four with `TP_ATTN=flex`. To run the next block, keep the same environment variables and replace `t1` with `ladder`. Existing IDs in the selected CSV are skipped. Use a scratch clone for profiling and bandwidth experiments since some blocks write to fixed paths. The [T9 layer controls](DATA.md#fp8-controls-on-one-h100) and [T10 compilation tests](DATA.md#compiling-the-output-head) use separate run lists and a smaller input shard.
 
 3. For a focused eight-H100 test independent of the training corpus, run the paused benchmark on an idle node. It launches a distributed job and times the operations with CUDA events.
 

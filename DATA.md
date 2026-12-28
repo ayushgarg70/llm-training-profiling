@@ -2,7 +2,7 @@
 
 ## Run table
 
-[Each row](data/runs.csv) is a recorded run or one independent process in a solo control. The 310 rows include warm-up checks, calibration probes, repeats and loss runs. Profiles live separately. The [recorder](bench/record.py) defines the schema.
+[Each row](data/runs.csv) is a recorded run or one independent process in a solo control. The 335 rows include warm-up checks, calibration probes, repeats and loss runs. Profiles live separately. The [recorder](bench/record.py) defines the schema.
 
 | Fields | Interpretation |
 |---|---|
@@ -18,7 +18,7 @@
 | `data_wait_ms_median`, `log_freq`, `clock` | Median batch wait in ms, logging interval and timing source. |
 | `final_loss`, `parity_baseline`, `parity_ok` | Separate loss comparisons. A blank field means no recorded value. See the initialization control in [LAYOUTS](notes/LAYOUTS.md). |
 | `provider`, `preemptible`, `gpu`, `driver`, `cuda`, `nccl`, `torch`, `torchtitan`, `torchao` | Machine class, scheduling and software context. The sessions used Nebius and Together. Comparisons use same-machine controls. |
-| `git_sha`, `bus_bw_gbps`, `notes` | The revision field is empty on the original runs. Read the network sweeps for bandwidth in GB/s. The notes field includes card counts and control flags. T9 rows also record the number of converted layers and the precision-cast setting reported by the model. |
+| `git_sha`, `bus_bw_gbps`, `notes` | The revision field is empty on the original runs. Read the network sweeps for bandwidth in GB/s. The notes field includes card counts and control flags. T9 and T10 record the number of converted layers and the precision-cast setting reported by the model. T10 also records `head_compiled`. |
 
 Two step counts in the original notes need clarification. The 8B loss runs used 400 steps. The recorder retained 380 for timing after dropping 20, then averaged the final 20 loss values. The historical prediction log calls this 380 steps. For the four-node performance runs, 60 of 80 steps determined each median. The public LAYOUTS and WIDE reports use these counts. The prediction log and CSV are unchanged.
 
@@ -31,6 +31,7 @@ Run `python -m analysis.MODULE` from the root inside the pinned environment. The
 | `predict`, `memory`, `node_forecast --calibrate data/nvlink` | Arithmetic and calibration. The original forecasts are in [PREDICTIONS](notes/PREDICTIONS.md). A new forecast may see later controls. |
 | `pilot_report`, `fp8_cost` | RESULTS and FP8 from the CSV, calibration, memory diagnostics and aligned one-GPU summaries. |
 | `fp8_controls` | FP8_CONTROLS from the 26 T9 rows, earlier controls, aligned profiles, calibrations and the compact kernel totals. All nine sections regenerate without raw traces. |
+| `fp8_head` | [FP8_HEAD](notes/FP8_HEAD.md) from 25 T10 rows, earlier controls and the [kernel totals and longest calls](data/fp8_head_kernels.json). Includes the forecast scorecard. |
 | `node_report`, `node_comm` | NODE and NODE_COMM from timings, NVLink measurements and the per-rank and per-collective summaries. |
 | `cluster_report`, `wide_report`, `layout_report` | CLUSTER, WIDE and LAYOUTS from measured rates, timings, profiles and forecasts. |
 | `contend_report` | CONTENTION. Without full traces, the release reads numeric per-call samples under `data/calls`. |
@@ -51,6 +52,16 @@ The [run list](runs/s7.sh) and [report](notes/FP8_CONTROLS.md) cover 21 timing r
 To regenerate the file on a machine holding all eight original traces, run `python -m analysis.fp8_controls --extract-kernels outputs/fp8-new.json` with a fresh destination under an existing directory. The extractor aligns launches to the step windows before grouping them. The standard report reads the checked-in aggregates.
 
 To repeat the timings, use a dedicated scratch checkout with the pinned Linux GPU environment and a single H100. Place just the first 64 MiB of the reference `00000.bin` in `data/shards/pilot.bin`. The verifier checks the reference digest. Keep the full corpus elsewhere. Run `runs/s7.sh setup` and set `CSV` to a fresh file under `outputs` and `RECORD_ARGS` to your own provider flags. Run the `anchors`, `filter`, `casts` and `where` blocks for the seven recipes, then `loss` for the five loss checks. The `trace` and `t0a` blocks check for existing results, so use clean destinations for new profiles and calibration. Only the first two of the three extra layer splits have profiles. None of the three has a loss run.
+
+## Compiling the output head
+
+The [T10 run list](runs/s8.sh) covers seven recipes with three timing runs each, four loss runs and five separate [aligned profiles](data/breakdowns/aligned/). Each run uses one H100 and 16,384 tokens per step. In the CSV, `compile` describes the blocks. Read `head_compiled=yes` or `head_compiled=no` in `notes` for the output head. The [recorder](bench/record.py) checks those settings against the model.
+
+[The T10 aggregate](data/fp8_head_kernels.json) includes all five T10 profiles and three T9 references. Each entry has three steps. The `kernel_totals` entries group calls by category and shortened kernel name. The `longest_matmul_calls` list retains the twelve longest individual matrix calls across those steps, in descending order. In the two profiles compared in section 3, the first nine calls are the head’s three multiplies per step. Divide their summed durations by 3,000 for milliseconds per step. Kernel sums count overlapping calls separately, while the aligned breakdowns apportion overlapping compute time across categories.
+
+To repeat T10, use the same 64 MiB pilot shard and single-H100 setup as T9 in a fresh scratch checkout. Set `CSV` to a new file and `RECORD_ARGS` to your provider flags. Run `runs/s8.sh setup`, then the `anchors`, `head`, `eager`, `trace` and `loss` blocks in order. The trace block writes standard summaries. To rebuild an aligned summary separately, run `python -m analysis.breakdown "$TRACE" --run-id "$RUN_ID" --expected-steps 3 --align-gpu --out outputs/aligned` with the trace path and its run ID.
+
+The report reads the released aggregates directly. To re-extract them with all eight original traces present, run `python -m analysis.fp8_head --extract-kernels outputs/head-new.json`. Use a fresh destination in an existing directory.
 
 ## Cluster runs
 

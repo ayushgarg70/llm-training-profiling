@@ -140,7 +140,8 @@ def append_row(csv_path: Path, row: dict) -> None:
         writer.writerow({c: row.get(c, "") for c in COLUMNS})
 
 
-def what_ran(r0: dict, float8_layers: int | None, precision_casts: str | None) -> str:
+def what_ran(r0: dict, float8_layers: int | None, precision_casts: str | None, head_compiled: str | None = None,
+             needs_head: bool = False) -> str:
     """A run's own account of which layers were FP8 and of one compiler setting, checked against what was meant.
 
     The FP8 controls (T9) differ only in these two things and neither shows in a row's other columns.
@@ -151,7 +152,16 @@ def what_ran(r0: dict, float8_layers: int | None, precision_casts: str | None) -
     if seen != (float8_layers, precision_casts):
         raise ValueError(f"The run had {seen[0]} FP8 layers of {r0['linear_layers']} and precision casts {seen[1]}; "
                          f"expected {float8_layers} and {precision_casts}")
-    return f"float8_layers={seen[0]}/{r0['linear_layers']} precision_casts={seen[1]}"
+    described = f"float8_layers={seen[0]}/{r0['linear_layers']} precision_casts={seen[1]}"
+    if head_compiled is None and not needs_head:
+        return described
+    # The head runs (T10) also differ in whether the output head went through torch.compile.
+    if head_compiled is None:
+        raise ValueError("State whether the output head was compiled (--head-compiled)")
+    head = "yes" if r0["head_compiled"] else "no"
+    if head != head_compiled:
+        raise ValueError(f"The run's output head was compiled: {head}; expected {head_compiled}")
+    return f"{described} head_compiled={head}"
 
 
 def main(argv: list[str] | None = None) -> dict:
@@ -171,9 +181,10 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--notes", default="")
     ap.add_argument("--float8-layers", type=int, help="T9: how many linear layers the run must have had in FP8")
     ap.add_argument("--precision-casts", choices=("on", "off"), help="T9: the compiler's emulate_precision_casts during the run")
+    ap.add_argument("--head-compiled", choices=("yes", "no"), help="T10: whether the output head ran through torch.compile")
     args = ap.parse_args(argv)
     if args.what_ran:
-        print(args.what_ran.name + ":", what_ran(json.loads(args.what_ran.read_text()), args.float8_layers, args.precision_casts))
+        print(args.what_ran.name + ":", what_ran(json.loads(args.what_ran.read_text()), args.float8_layers, args.precision_casts, args.head_compiled))
         return {}
     if not args.run_id or not args.experiment:
         ap.error("--run-id and --experiment are required")
@@ -198,10 +209,12 @@ def main(argv: list[str] | None = None) -> dict:
         if any("loss_this_rank" in r and (len(r["loss_this_rank"]) != len(r["step_ms"])
                                          or not np.isfinite(r["loss_this_rank"]).all()) for r in ranks):
             raise ValueError("Invalid Stage 2 loss data")
-    if args.experiment == "T9":
+    if args.experiment in ("T9", "T10"):
         if row["gpus"] != 1 or row["clock"] != "cuda_event" or row["data"] != "shards" or args.nodes != 1:
             raise ValueError("Expected one GPU on CUDA reading the token shards")
-        described = what_ran(ranks[0], args.float8_layers, args.precision_casts)
+        if args.experiment == "T9" and args.head_compiled is not None:
+            raise ValueError("--head-compiled belongs to T10")
+        described = what_ran(ranks[0], args.float8_layers, args.precision_casts, args.head_compiled, needs_head=args.experiment == "T10")
         args.notes = f"{args.notes}; {described}" if args.notes else described
     row.update(run_id=args.run_id, date=datetime.date.today().isoformat(), experiment=args.experiment, nodes=args.nodes,
                provider=args.provider, preemptible=args.preemptible, bus_bw_gbps=args.bus_bw_gbps, notes=args.notes)
