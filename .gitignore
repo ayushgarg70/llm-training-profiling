@@ -1,4 +1,5 @@
 .venv/
+.venv-reports/
 .venv-flash/
 .venv-fa3/
 __pycache__/

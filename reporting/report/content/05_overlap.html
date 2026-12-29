@@ -1,0 +1,26 @@
+<h2 id="overlap">The cost of overlapping transfers</h2>
+<p>The exposure metric counts a millisecond with simultaneous communication and computation as compute time. Would the same computation finish earlier if the transfer were absent?</p>
+
+<h3>Separating activity on other GPUs from work on the same GPU</h3>
+<p>On a single node we ran the 1B model three ways. First, one GPU trained alone. Then all eight ran independent copies of the same job, each with its own optimizer and no communication between jobs. Finally, the eight GPUs trained one sharded model. Each GPU saw the same local batch shape across the three configurations.</p>
+<p>In the unprofiled runs at 4,096 and 16,384 tokens per GPU, the median across the eight independent jobs was within about 1% of the single job. Activity on the rest of the node had little effect on these timings.</p>
+
+<h3>Matching matrix multiplications during training</h3>
+<p>The single-GPU and sharded models execute the same 243 matrix multiplications in the same order. We matched them by position across twelve profiled steps per configuration. For each call in the sharded run, we measured how much of its duration coincided with communication and compared its duration with the same call on one GPU.</p>
+{{fig:matched}}
+<p>At 4,096 tokens per GPU, matrix calls with little overlap ran within 2% of their single-GPU durations. Those with extensive overlap took 59% longer. The two groups can contain different kinds of operations. Restricting the comparison to positions observed both ways in the sharded run gave a similar slowdown of 56%.</p>
+<div class="box res"><span class="tag">Effect on the full step</span>
+<p>At 16,384 tokens per GPU, transfers overlapped computation for 72 ms and were exposed for another 11 ms per step. The matched matrix kernels took <strong>about 16 ms longer</strong> in total than on one GPU. The extra matrix time was larger than the exposed communication time.</p></div>
+<p>Across these two batches, the increase in matrix time corresponded to 22–24% of the overlapped communication time, or 5–7% of the profiled step. That time is already included in the step. The comparison covers matrix kernels only, and removing communication could also change the rest of the schedule.</p>
+
+<h3>Isolating the effect without a profiler</h3>
+<p>We replayed the matrix operations of a transformer block with the same shapes used in training. Each GPU executed a sequence of 84 multiplications. We compared the sequence running alone with the same operations during a collective or a device memory copy on a second stream. A separate control had only the other seven GPUs communicate.</p>
+{{fig:contention}}
+<p>Communication confined to the other GPUs had little effect. On the measured GPU, a local copy slowed the multiplies as much as or more than an all-gather for both models at 4,096 tokens. The copy used no network bandwidth. The interference ran in both directions. With the larger 1B batch, for example, matrix work also lengthened the all-gathers by 29%.</p>
+<p>To check whether the effect persisted, we stopped the transfers partway through the sequence. For the smaller 1B batch, multiplications running during the all-gathers took 64% longer. Operations starting after the last gather finished ran within 2% of their usual time. This narrows the effect to concurrent work in that test. The experiments do not distinguish memory bandwidth, cache pressure and competition for execution resources.</p>
+<p>Consequently, the <a href="#fig-exposure">5% criterion</a> limits the time communication runs alone. It places no upper bound on how much a transfer can slow the computation running alongside it.</p>
+<details class="aside"><summary>Why each benchmark trial starts with an idle interval</summary>
+<p>In back-to-back trials, one GPU had just finished a long burst of matrix operations while the others had been idle. Its next burst could take 7–10% longer than those on the rested GPUs, even when no transfer ran alongside it. After 200 ms of idle time before each trial, that difference fell below 1% for the longer bursts.</p>
+<p>The chart uses the paused trials and compares each position with its own baseline. For the test in which transfers stop partway through, calls that straddle the end of a transfer sequence are excluded. The training runs themselves proceed continuously.</p>
+</details>
+<p class="source"><a href="notes/CONTENTION.md">Matched calls, controls and repetitions</a> · <a href="bench/contend.py">Benchmark code</a></p>

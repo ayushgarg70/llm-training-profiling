@@ -1,0 +1,25 @@
+<h2 id="method">Workload and measurement</h2>
+<p>We trained randomly initialized Llama 3 models on tokenized FineWeb-Edu data using TorchTitan 0.3.0 and PyTorch 2.14. The baseline uses bfloat16 (BF16) for matrix products and 32-bit floating point (FP32) for parameter updates. The 1B model fits on one H100 SXM with 80 GB of memory, which provides a single-GPU control for distributed runs. The 8B model requires a distributed training layout with the optimizer used here.</p>
+
+<h3>Counting work</h3>
+<p>One step includes a forward pass, a backward pass and an AdamW update. Let <var>Q</var> be the number of distinct input token positions in that step. In data parallel training, each of <var>n</var> GPUs processes a different batch of <var>b</var> sequences of length <var>s</var>. This gives <var>T</var> = <var>b s</var> tokens per GPU and <var>Q</var> = <var>n T</var>. When multiple GPUs cooperate on a sequence, it counts once.</p>
+<p>For a dense transformer with <var>L</var> layers of width <var>d</var>, the training work per token is approximately</p>
+<div class="eq"><var>F</var> ≈ 6 <var>N</var><sub>active</sub> + 12 <var>L d s</var>
+<span class="why">The first term counts forward and backward matrix products for the active parameters. The second counts attention over a full square of positions, following TorchTitan’s convention. Causal masking can reduce the work actually executed.</span></div>
+<p>We report throughput in tokens per second and <strong>model FLOPs utilization (MFU)</strong>, the fraction of theoretical peak throughput represented by this model work. For a step taking <var>t</var><sub>step</sub> seconds and a per-GPU peak <var>P</var>,</p>
+<div class="eq">MFU = <span class="frac"><span><var>Q F</var></span><span><var>n P t</var><sub>step</sub></span></span>
+<span class="why">All comparisons use the same dense BF16 reference of 989 TFLOP/s per H100. Extra operations such as casting and recomputation add time without increasing the numerator.</span></div>
+<details class="aside"><summary>Parameter counting for the two models</summary>
+<p>The 1B model has 16 blocks of width 2,048 and about 1.24 billion parameters. The input embedding and the output projection share a weight matrix. It contributes once to the parameter count and participates in a matrix multiply at the output.</p>
+<p>The 8B model has 32 blocks of width 4,096. Its input and output tables are separate. The input lookup contributes to storage but is excluded from the dense matrix arithmetic, leaving about 7.5 billion active parameters. See the <a href="analysis/predict.py">counting code</a>.</p>
+</details>
+
+<h3>Timing a step and attributing its cost</h3>
+<p><strong>Timing runs.</strong> CUDA events mark successive optimizer updates. Reading the events at the end avoids synchronizing the CPU and GPU at every step. Each distributed training process, or rank, controls one GPU. We take the median time across ranks for each step. In a standard 80-step run we discard the first 20 steps and report the median of the remaining 60. The one-GPU optimization comparisons use the middle of three run medians. Some distributed configurations have only one or two runs. We use a local BF16 control for each FP8 comparison and identify the reference machines for scaling tests.</p>
+<p><strong>Profile runs.</strong> Tracing can change the schedule, so the throughput figures come from separate runs without a profiler. We associate GPU kernels with their CPU launches and partition the step into compute, communication with no concurrent compute, and idle time. This accounts for each interval once. We also inspect concurrent kernels separately to measure overlap.</p>
+<details class="aside"><summary>How kernels were assigned to steps</summary>
+<p>The CPU can launch the next step while the GPU is finishing the previous one. In the single-GPU baseline, the GPU started work on a step about 200 ms after its CPU marker on average. The GPU could be busy throughout that delay. Cutting a GPU trace at the CPU timestamps would assign some of the preceding step’s work to the wrong step.</p>
+<p>For the single-GPU profiles we used the launch associated with each GPU event to identify the step. We also checked the operator behind the kernel names. All 729 launches in the baseline matrix kernel family across three steps mapped to PyTorch’s <code>aten::mm</code>. A compiled graph replay can launch many kernels at once, so the classification there also relies on kernel names and call counts.</p>
+</details>
+<p><strong>Loss checks.</strong> For selected configurations we ran 400 steps with matched data order and global batch size. The acceptance criterion was a mean loss over the last 20 steps within 1% of the baseline. These checks can detect an early divergence. They cannot establish convergence over a full training run.</p>
+<p class="source"><a href="bench/record.py">Timing code</a> · <a href="notes/TRACES.md">Profile alignment</a> · <a href="DATA.md">Measurement definitions</a></p>

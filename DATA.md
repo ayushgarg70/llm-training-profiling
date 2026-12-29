@@ -22,6 +22,14 @@
 
 Two step counts in the original notes need clarification. The 8B loss runs used 400 steps. The recorder retained 380 for timing after dropping 20, then averaged the final 20 loss values. The historical prediction log calls this 380 steps. For the four-node performance runs, 60 of 80 steps determined each median. The public LAYOUTS and WIDE reports use these counts. The prediction log and CSV are unchanged.
 
+## Evidence for the HTML reports
+
+[docs/index.html](docs/index.html) opens the two editions. Both use this run table. The thematic report links to the measurement revision it was checked against. The chronological report adds the [experiment tables](notes/EXPERIMENT_TABLES.md), including the original model estimates, capacity diagnostics, repeats and negative results. The failed batch-six warm-up has no timing row.
+
+[step_times.json](data/step_times.json) maps 11 exact run IDs to 60 consecutive rank-zero step durations in milliseconds per run, after discarding the first 20 steps. These are the points for the lab report’s small-batch figure (`#fig-levels`). Use the full values for statistics. The display caps its horizontal scale at 150 ms. Unlike these rank-zero samples, the CSV uses the median across ranks at each step before computing summary statistics, so medians may differ slightly. These samples cover only the selected runs.
+
+For single-GPU kernels use [the aligned summaries](data/breakdowns/aligned/). The five historical top-level `data/breakdowns/s1-*.rank0_trace.json` files predate the H100 classifier correction. They place matrix work in `other_ms` and show zero `matmul_ms`. Do not pool those five files with their corrected counterparts. The lab index counts 91 top-level summary files, including the historical versions, once each.
+
 ## What you can regenerate
 
 Run `python -m analysis.MODULE` from the root inside the pinned environment. The report commands below print Markdown. Keep comparisons in scratch files so the original tables stay available.
@@ -41,7 +49,7 @@ Run `python -m analysis.MODULE` from the root inside the pinned environment. The
 
 `data/calls` records step index, matrix position, integer kernel identity, duration in microseconds and fraction overlapping NCCL. The integer identity is assigned to identical kernel names within this extraction. [Extractor](analysis/call_samples.py) · [comparisons](analysis/contend_report.py). Use the benchmark files containing `pause200` when checking the isolated slowdown. Those repetitions began after an idle interval. The benchmark uses separate query, key and value multiplies while training combines them.
 
-Full profiler traces and per-step host logs are omitted. Keep the supplied QUESTIONS and TRACES reports. Without the original inputs, running `analysis.open_questions` can succeed with missing sections. Redirecting it over `notes/QUESTIONS.md` would erase those sections. Use a new scratch file for any partial regeneration. [TRACES](notes/TRACES.md) and [QUESTIONS](notes/QUESTIONS.md) preserve the original results. Regenerating the launch correlations, small-step timing distributions and every individual kernel analysis requires those original inputs. You can still check the main conclusions against the included breakdowns, numeric samples and tests. The later QUESTIONS analysis supersedes the early interpretation of the four-node forecast.
+Full profiler traces and per-step host logs are omitted. Keep the supplied QUESTIONS and TRACES reports. Without the original inputs, running `analysis.open_questions` can succeed with missing sections. Redirecting it over `notes/QUESTIONS.md` would erase those sections. Use a new scratch file for any partial regeneration. [TRACES](notes/TRACES.md) and [QUESTIONS](notes/QUESTIONS.md) preserve the original results. The selected small-step distributions are available in `data/step_times.json`. Recomputing launch correlations and every individual kernel analysis requires the original inputs. You can still check the main conclusions against the included breakdowns, numeric samples and tests. The later QUESTIONS analysis supersedes the early interpretation of the four-node forecast.
 
 ## FP8 controls on one H100
 

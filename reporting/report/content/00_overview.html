@@ -1,0 +1,21 @@
+<header>
+<p class="kicker">Training systems <span> / </span> Experimental report</p>
+<h1 id="overview">Where does training time go?</h1>
+<p class="lede">Profiling Llama 3 pretraining on 1 to 32 NVIDIA H100 GPUs</p>
+</header>
+<p>We estimated training step time from the model’s arithmetic, GPU throughput and interconnect bandwidth. We then tested those estimates in short runs with the 1B and 8B models. The <a href="data/runs.csv">335 run records</a> include benchmark runs, repeats, controls and loss checks. Separate GPU profiles show which operations accounted for the differences.</p>
+
+{{fig:scaling}}
+
+<p>Moving from one node to four increased step time by <strong>5%</strong> while processing four times as many tokens. Restricting the same four nodes to one network adapter each <strong>more than doubled</strong> step time. The <a href="#network">network experiments</a> isolate which transfers delayed the next operation.</p>
+
+<h3>Findings by experiment</h3>
+<dl class="findings">
+<dt><a href="#single">One GPU</a></dt><dd>Doubling the local batch from one to two 1,024-token sequences added only 1.3 ms. The <a href="#floor">step-time floor</a> limits utilization before any communication takes place.</dd>
+<dt><a href="#fp8">Rowwise FP8</a></dt><dd>Converting every linear layer initially made steps about 25% longer. Compiling the output layer and using FP8 only there gave a 2.5% shorter step than the fastest BF16 control.</dd>
+<dt><a href="#sharding">One node</a></dt><dd>On eight GPUs, communication ran alone for less than 5% of the step on every GPU at 12,288 tokens per GPU. <a href="#overlap">Transfers that overlapped computation</a> still slowed matrix products.</dd>
+<dt><a href="#context">Sequence length</a></dt><dd>At fixed tokens per GPU, longer sequences increased attention time while leaving peak memory nearly unchanged.</dd>
+<dt><a href="#network">Multiple nodes</a></dt><dd>Most of the extra transfer time on 32 GPUs overlapped computation. With one adapter per node, <a href="#replicas">keeping a replica on each node</a> saved time on two nodes and cost time on four.</dd>
+<dt><a href="#layouts">8B model</a></dt><dd>Sharding over all 16 GPUs gave the highest throughput at fixed batch size. <a href="#pipeline">Pipeline performance</a> also depended on how much work each stage did while active.</dd>
+</dl>
+<p class="small">Each figure includes its data. The <a href="#method">measurement method</a> applies throughout. The final sections cover the <a href="#validation">8B validation runs</a>, <a href="#forecasts">forecast accuracy</a> and <a href="#data">supporting data</a>.</p>

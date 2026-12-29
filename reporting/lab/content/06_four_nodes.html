@@ -1,0 +1,28 @@
+<h2 id="t4b">T4 extension · Four nodes, 32 GPUs</h2>
+<div class="box q"><span class="tag">Question</span>The same 1B model on 32 GPUs: 32 shards, or four replicas of 8. What does doubling the GPUs again cost per step, and does the 5% line move?</div>
+<div class="box pred"><span class="tag">Forecast · Dec 25, 10:55 UTC</span>
+<p>Reducing adapter count on two nodes increased isolated collective time by factors of 1.43, 2.44 and 4.78. Exposed time grew by factors of 1.52, 2.69 and 5.40. The four-node forecast assumed a proportional increase would also apply to a change in rank count.</p>
+<p>For a ring across P ranks, startup scales with P−1 and the bandwidth term with (P−1)/P. The startup ratio is 31/15 and the bandwidth ratio is (31/32)/(15/16) ≈ 1.03. Weighted by message size, the predicted ratios were 1.34 with eight adapters and 1.04 with one for the 1B, and 1.10 for the 8B.</p>
+<p>At 4,096, 8,192 and 16,384 tokens per GPU the 32-shard step should take 1.13, 1.04 and 1.01 times the 16-shard step. Predicted maximum exposure was 52%, 20% and 6.2%. With one adapter the difference in step time should stay within 4%. Four replicas should be slower than 32 shards with eight adapters and faster with one. The 8B step should change little.</p></div>
+{{fig:scale32}}
+<div class="box res"><span class="tag">Result</span>
+<p><strong>Step time increased by 3.5%, 0.7% and 0.5%.</strong> 32 shards against 16 on the same cluster: 1.035, 1.007 and 1.005 times the step. At 16,384 tokens per GPU each of 32 GPUs runs at 97.9% of the throughput it has inside a single node: 1.65 million tokens per second in all, 40.9% MFU.</p></div>
+{{tab:WIDE|32 shards, 8 cards|0}}
+<h3>Isolated and exposed communication</h3>
+{{tab:WIDE|collectives timed alone|0}}
+<p><span class="chip held">held</span> Timed alone, a step's collectives take 1.32 times as long among 32 GPUs as among 16 on the same machines. The ring model said 1.34.</p>
+{{fig:exposed32}}
+<p><span class="chip missed">missed</span> The forecast then assumed exposed time would grow by that factor. It did not: the most exposed GPU waits 29.1%, 12.8% and 5.7% of the step, against 30.3%, 10.5% and 5.1% on 16 GPUs of the same cluster. Mean exposed time went 0.98, 1.27 and 1.09 times, compared with a forecast of 1.34.</p>
+<p><strong>5% criterion.</strong> At 16,384 tokens the most exposed rank still measured 5.7% on 32 GPUs. No measured point crossed the threshold. The two 16-GPU sweeps gave 4.7% and 5.1% at the same endpoint.</p>
+{{fig:errors4}}
+<p><span class="chip held">held</span> <strong>Bandwidth-limited runs.</strong> One card per node: 258.9, 267.7, 371.5 ms against 259, 264, 369 forecast (16 GPUs: 250.1, 261.1, 367.9). The 8B on 32 GPUs, whose messages are large: 518.9, 559.8, 692.4, 824.1 ms in four layouts, all within 1.3% of forecast and within 2.3% of the same layout on 16 GPUs.</p>
+
+<h3>Shards or replicas</h3>
+{{fig:replicas}}
+<p>Four replicas of 8 shards cost 21.6, 20.2 and 19.1 ms more than one node (two replicas: 14.9, 13.4, 10.7) and stay behind 32 shards at every size on 8 cards: 136.8 against 120.8 ms at 4,096 tokens. Two replicas of 16 shards land in between (127.6).</p>
+<p><span class="chip missed">missed</span> On one card at 8,192 tokens the forecast said replicas would win, as they had on 16 GPUs. The measured times were 282.3 ms against 267.7. Replicas on one card were underestimated on 16 GPUs too (222.7 measured, 198 forecast).</p>
+<h3>Matched 16-GPU control</h3>
+<p>At the two smaller batches the first 32-GPU profiles had less exposed time than the Dec 24 profiles on 16 GPUs. To remove the change of cluster, a follow-up forecast at 11:49 UTC specified 16 shards on the first two nodes. Mean exposure should agree with Dec 24 within 10%, about 49, 26 and 13 ms. The stated rejection bound at 4,096 tokens was 42 ms or less.</p>
+<p><span class="chip missed">missed</span> The control measured 39.4, 17.8 and 14.7 ms. The <a href="#after">rank-level analysis</a> below examines how late launches affected these profiles.</p>
+<h3>Scorecard</h3>
+{{tab:PREDICTIONS|Scorecard for the Stage 4|0}}

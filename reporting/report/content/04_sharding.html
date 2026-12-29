@@ -1,0 +1,50 @@
+<h2 id="sharding">How much computation covers communication?</h2>
+<p>On one node, eight H100s exchange data over NVLink. We use the 1B BF16 baseline, fix sequence length at 1,024 and vary the number of sequences per GPU. This changes the compute time while keeping the number of parameters transferred per step fixed.</p>
+<p>With <strong>fully sharded data parallelism (FSDP)</strong>, each GPU holds a fraction of the model state. An <em>all-gather</em> collects the weights needed for a layer. After the forward pass this configuration releases those weights, so the backward pass gathers them again. A <em>reduce-scatter</em> sums the gradients and sends each GPU the portion it will update.</p>
+
+<h3>Prediction from compute and bandwidth</h3>
+<p>Two BF16 gathers account for four bytes per parameter in total. One FP32 gradient reduction adds four more. Each GPU already holds its own fraction of the data. With measured bus bandwidths <var>B</var><sub>g</sub> and <var>B</var><sub>r</sub> for the two operations, the estimated transfer time is</p>
+<div class="eq"><var>t</var><sub>comm</sub> ≈ <span class="frac"><span><var>n</var> − 1</span><span><var>n</var></span></span> · <span class="nowrap">( <span class="frac"><span>4 <var>N</var></span><span><var>B</var><sub>g</sub></span></span> + <span class="frac"><span>4 <var>N</var></span><span><var>B</var><sub>r</sub></span></span> )</span>
+<span class="why">The eight-GPU NVLink calibration gave 300 GB/s for all-gathers and 328 GB/s for reduce-scatters. This estimate omits per-operation startup time and differences in when the GPUs arrive.</span></div>
+<p>If computation can overlap freely with communication, it can cover the transfers when its duration is at least as long. Let <var>u</var> be the assumed MFU for the computation in isolation. We use a large-batch rate here because the <a href="#floor">small-batch floor</a> includes work, such as the optimizer update, that cannot necessarily overlap the transfers.</p>
+<div class="eq paired"><span><var>t</var><sub>compute</sub> = <span class="frac"><span><var>T F</var></span><span><var>u P</var></span></span> ≥ <var>t</var><sub>comm</sub></span>
+<span>⇒ &nbsp; <var>T</var> ≥ <span class="frac"><span><var>u P t</var><sub>comm</sub></span><span><var>F</var></span></span></span></div>
+<div class="box pred"><span class="tag">Prediction</span>
+<p>At 40% MFU and 7.82 GFLOPs per token, one GPU processes about 50,600 tokens/s. The calibrated transfers take 27.6 ms. Multiplying the two gives <strong>about 1,400 tokens per GPU</strong> for equal compute and transfer time.</p></div>
+
+<h3>Measuring what remains exposed</h3>
+<p>We measure <strong>exposed communication</strong> as time when an NVIDIA Collective Communications Library (NCCL) kernel runs without a concurrent compute kernel. For each rank we divide mean exposed time by mean profiled step time, then take the highest share across ranks.</p>
+<p>The experimental criterion is at most 5% exposed on the most exposed rank, at that batch size and all larger sizes tested. The inequality estimates how much computation is available. The profile tests how effectively the schedule uses it.</p>
+{{fig:exposure}}
+<div class="box res"><span class="tag">Measurement</span>
+<p>At 8,192 tokens per GPU the most exposed rank still spent 6.15% of the step on communication alone. A follow-up measurement at 12,288 tokens reached 4.91%, the first tested point below 5%. That brackets the crossing on this grid. Each point is a three-step profile, and the follow-up used another node of the same type.</p></div>
+
+<h3>How long do the transfers take during training?</h3>
+<p>The 27.6 ms estimate uses bandwidth from large, isolated transfers. The model actually issues 53 collectives per step, many of them small. A GPU that arrives early at a collective may spend part of its time inside NCCL waiting for other ranks.</p>
+<p>We matched each collective across the eight ranks, took its shortest observed duration and summed those durations. Even this estimate amounted to <strong>35–43 ms</strong> across the sweep at sequence length 1,024. Taking the shortest duration reduces the effect of waiting, although some waiting can remain. It also counts time that coincides with computation.</p>
+<p>Replacing the isolated estimate with these longer durations still gives an equal-time point below 2,200 tokens at the assumed compute rate. The much larger measured crossing requires looking at when each transfer can run.</p>
+
+<h3>Where the overlap is possible</h3>
+<p>The first gather has no preceding block to overlap with. At the other end, the optimizer needs the final reduced gradient. Between these points, increasing the batch gives the intermediate transfers more time to complete while the GPU computes.</p>
+{{fig:timeline}}
+<p>At 4,096 tokens per GPU, most forward gathers in this step were exposed for more than half their duration. At 16,384 tokens, the first gather and last reduce-scatter were the only large transfers still mostly exposed.</p>
+<p>We repeated the calculation using only the <em>exposed</em> part of each collective. For each operation we took the smallest exposed duration across ranks, then summed these minima. Different ranks can supply different minima, so the sum can be smaller than the exposure on any individual GPU.</p>
+<p>At 8,192 tokens per GPU, the sum of minima was 4.92% of the profiled step. The most exposed rank recorded 6.15%. A rule based on the sum would already have passed at this point. The criterion was set before the runs and uses the rank with the highest share. A rank can have the highest share because it arrived early and waited for the others.</p>
+<p>At 16,384 tokens per GPU, the first gather and last reduce-scatter accounted for <strong>7.85 of 8.60 ms</strong> by this measure. The other 51 collectives contributed just 0.75 ms together. For the 1B model, TorchTitan places the tied embedding and output weights in the same FSDP group. We infer from the grouping and timing that these operations fetch the shared table and return its gradient. The same table is gathered again for backward, where its transfer can overlap computation. The traces identify the collectives but do not label the weights.</p>
+<div class="eq">Minimum step duration for a 5% share ≈ <span class="nowrap"><span class="frac"><span>7.85 ms</span><span>0.05</span></span> = 157 ms</span>
+<span class="why">This lower bound assumes the two end transfers remain unchanged. A step this long can still miss the criterion because other transfers and waiting also contribute.</span></div>
+
+<h3 id="node-controls">How the training configuration changes overlap</h3>
+<p>At 4,096 tokens per GPU, we compared two ways to reduce step time. Keeping the gathered weights in memory eliminates the second gather for each of 17 groups. The compiled BF16 configuration instead keeps the baseline communication schedule and changes the computation alongside it.</p>
+{{fig:node_controls}}
+<p><strong>Keeping weights</strong> reduced the collective count from 53 to 36 and the timed step from 111 to 103 ms, while peak allocation rose from 13.3 to 16.1 GiB. The sum of exposure minima fell by only 0.2 ms. Most of the removed communication could already overlap with computation.</p>
+<p><strong>Compiled BF16</strong> produced a 90 ms step with all 53 collectives. Outside the two end transfers, exposure fell from 5.7 to 1.0 ms. Across all three configurations the two ends still contributed close to 8 ms. The most exposed rank’s share fell from 20% to 11%, but we tested the compiled configuration at only this batch size. The 12,288-token result applies to the uncompiled sweep.</p>
+
+<h3>Why throughput per GPU can rise with sharding</h3>
+<p>At 4,096 tokens per GPU, the original one-GPU control and a repeat on the eight-GPU node both took 133 ms. Eight GPUs holding full replicas took 151 ms per step. Each replica had to synchronize gradients and still update every parameter. With eight shards the optimizer updated only one eighth of the parameters per GPU. Its profiled duration fell from about 34 to 4 ms, enough to offset the added communication in the 111 ms sharded step.</p>
+<p>At 1,024 tokens per GPU, the effect was even larger. The step fell from 114 ms on the original single-GPU machine to 81 ms with eight shards, giving 41% higher per-GPU throughput. The optimizer saving is large compared with the <a href="#floor">small-batch floor</a>, so a throughput ratio above 100% is possible even with communication.</p>
+<p>We estimated how much of this advantage the optimizer could explain. With equal tokens per GPU, the throughput ratio is the one-GPU step time divided by the eight-GPU step time. For the second curve, we subtract the profiled optimizer saving from the one-GPU time before taking the ratio.</p>
+{{fig:optimizer}}
+<p>From 4,096 tokens per GPU upward, the measured ratio was 105–120%. The adjustment reduced it to <strong>93–96%</strong>. This calculation assumes the one-GPU optimizer takes the same time at each batch size. The remaining difference includes both communication and changes in the speed of computation.</p>
+<p class="small">The four eight-GPU configurations at 4,096 tokens per GPU passed the matched loss check. Their mean losses over the final 20 steps differed by less than 0.05%.</p>
+<p class="source"><a href="notes/NODE.md">Calibration and batch sweep</a> · <a href="notes/NODE_COMM.md">Per-collective measurements</a></p>

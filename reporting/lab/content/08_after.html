@@ -1,0 +1,60 @@
+<h2 id="after">Dec 25 · Analysis of the recorded traces</h2>
+<p>Five comparisons use the preceding runs. The multi-node analysis uses per-collective timings from the two- and four-node profiles. The association between concurrent communication and matrix duration motivated <a href="#direct">T8</a>.</p>
+<h3>1 · Exposure at 16 and 32 GPUs</h3>
+{{fig:hidden32}}
+<p>With 8 cards the transfers take 8.9 to 16.5 ms longer per step among 32 GPUs, and the time NCCL runs <em>beside</em> compute grows by 12.8 to 29.6 ms. Exposed time, with waiting left out, moved by 0.8 to 3.0 ms.</p>
+{{tab:QUESTIONS|1. Where the extra|0}}
+<p>From 8,192 tokens up, 81 to 87% of the exposed time on 16 GPUs is the same two collectives as on one node: the first gather and the last scatter. They are the largest messages of the step, so bandwidth sets how long they take, and the bandwidth-bound part of a ring grows by (31/32) / (15/16) = 1.03 from 16 to 32 GPUs.
+Measured: they take 0.96 to 1.03 times as long. What gets slower with more GPUs is the fixed cost per collective, which dominates the small per-layer messages, and those run beside compute.</p>
+<div class="box wrong"><span class="tag">Forecast error</span>The factor of 1.32 for all collectives included startup overhead on small messages. The large transfers at the two ends of the step accounted for most exposure. Reducing bandwidth slowed those transfers substantially. Doubling rank count at full bandwidth changed their duration little.</div>
+<h3>2 · Matrix duration during communication</h3>
+<p>A step makes the same matrix-multiply calls in the same order on every GPU and in every step, so the n-th call is the same operation on the same shapes each time. Whether an NCCL kernel happens to run beside it varies between GPUs and steps.
+For every call position seen at least three times fully beside an NCCL kernel and at least three times alone, compare the two.</p>
+{{fig:slowdown}}
+{{tab:QUESTIONS|4. Why pipelines|1}}
+<div class="box res"><span class="tag">Matched calls</span>The same multiply took 1.25–1.36× as long during concurrent NCCL work. The comparison covers both models and 8, 16 and 32 GPUs. Grouping by kernel name alone gave ratios of 0.16–3.35 because the same kernel can execute several matrix shapes.</div>
+<p>Per sequence through the full model, the pipeline comparison gave the following totals.</p>
+{{tab:QUESTIONS|4. Why pipelines|0}}
+<p>The same multiplies take 242 to 256 ms in a pipeline and 288 to 295 ms in the sharded layouts. A pipeline's stages share weights inside one node and have 63 to 99 ms of NCCL beside their compute per sequence; the 16-shard step they were scored against has 302 ms.
+This difference in concurrent work is consistent with the measured throughput exceeding the bubble estimate.</p>
+<p>At 4,096 tokens, the one-GPU profile from the same node used the same 243 multiplies and spent 38.1 ms executing them. Each eight-GPU call can therefore be compared with its single-GPU counterpart.</p>
+{{tab:QUESTIONS|4. Why pipelines|2}}
+<p>With no concurrent NCCL work, times agreed within about 1%. Concurrent multiplies took about 1.5× as long, accounting for nearly all of the 8 ms difference. Approximately 34 ms of communication overlapped compute. Applying the multi-node ratio of 1.3 to the concurrent 47% of multiply time instead would have estimated 41–42 ms for the single-GPU work.</p>
+<h3>3 · Rank delays across profiles</h3>
+{{fig:laggard}}
+{{tab:QUESTIONS|2. Why profiles|0}}
+<p>The GPU that idles most is the one whose process fell behind; the others wait for it inside NCCL kernels, and the breakdown counts that waiting as exposed communication. How far one process falls behind differs from profile to profile, and it was furthest behind in the Dec 24 profile (37.4 ms idle against 18.7 and 18.1).
+The <em>least</em> exposed GPU, which waits least, shows the same exposure on both 16-GPU clusters and on 32 GPUs: 29.7, 30.1 and 29.5 ms at 4,096 tokens; 12.2, 12.2 and 12.8 at 16,384.</p>
+<p>Below 16,384 tokens the least-exposed rank provides a check on the effect of waiting. The minimum, mean and maximum answer different questions. The forecasts above retain their original metric.</p>
+<h3>4 · Small batches: the step has two levels</h3>
+{{fig:levels}}
+<p>At 2,048 tokens per GPU and below, a pinned run settles a little above 90 ms or near 100 ms and mostly keeps the level it starts on; a few switch. Both levels occur on one node, on 16 GPUs and on 32, and on every cluster.
+The 10% difference between 16-GPU clusters and the 8 ms gap between two 32-GPU runs at 1,024 tokens are consistent with this variation. Data-loader waits were below 1 ms.</p>
+<div class="box open"><span class="tag">Unresolved</span>There is no matched profile of both levels. The +3.5 and +3.9 ms two-node differences at 1,024 and 2,048 tokens cannot be attributed entirely to InfiniBand.</div>
+<h3>5 · Attention's fixed part</h3>
+{{tab:QUESTIONS|5. Attention|0}}
+<p>Covered with <a href="#t6">sequence length</a>: about 137 of the forward kernel's 341 µs per call at length 1,024 do not depend on length, and the backward kernel also gets cheaper per unit of length as sequences grow. A third kernel is constant at 44 to 48 µs.</p>
+<h2 id="direct">T8 · Concurrent work on one node</h2>
+<p>The 14:15 UTC forecast specified a test without profiling, controls for work on neighboring GPUs, and a new single-GPU profile at 16,384 tokens. Of twelve initial predictions and four follow-ups, fifteen held.</p>
+<h3>Eight independent jobs</h3>
+<p>Eight single-GPU jobs ran simultaneously without sharding or communication. Their step times were compared with a single job on the same node.</p>
+{{fig:solo8}}
+{{tab:CONTENTION|2. Timed training|0}}
+<h3>Unprofiled matrix benchmark</h3>
+<p>Each GPU runs a burst of 84 matrix multiplies: the seven linear layers of a decoder block, forward and both gradients, four blocks' worth, on the shapes of a real step. A CUDA event between every two gives each multiply's time on the GPU's own clock.
+The burst runs with nothing beside it, then beside a train of all-gathers of one block's parameters, of reduce-scatters of its gradients, and of plain copies of the same bytes inside the GPU; and once on a GPU that is not communicating while its seven neighbours all-gather among themselves.</p>
+{{fig:contend}}
+{{tab:CONTENTION|1. The benchmark|0}}
+<div class="box res"><span class="tag">Result</span><strong>Matrix duration ratios.</strong> 1.58 times beside all-gathers at the 1B's 4,096-token shapes, 1.25 at 16,384, 1.38 for the 8B. It is confined to the GPU that communicates (a GPU whose neighbours communicate is unaffected) and the collectives are slowed in turn, 1.12 to 1.38 times.</div>
+<p><strong>Does the cost outlast the overlap?</strong> With trains cut short so that they end about halfway through the burst, the multiplies that start after the train has ended are back to normal:</p>
+{{tab:CONTENTION|1. The benchmark|1}}
+<div class="box wrong"><span class="tag">Copy control</span>The forecast assumed that a plain copy would cause less than half the slowdown of an all-gather. The copies gave ratios of 1.71, 1.82 and 1.18 against 1.58, 1.38 and 1.25 for all-gathers. The effect also occurs without NCCL. The test does not distinguish scheduler, memory bandwidth or power limits.</div>
+<div class="box wrong"><span class="tag">Spacing between repetitions</span>The first short-train test showed a 14–16% slowdown on GPU 0 during communication on neighboring GPUs. Bursts on that GPU were back to back. A 30 ms burst slowed the next burst by 7–10%. With 200 ms idle before each repetition, the apparent effect of neighboring GPUs disappeared. The comparisons above use the spaced repetitions.</div>
+{{tab:CONTENTION|1. The benchmark|3}}
+<h3>Twelve-step training profiles</h3>
+<p>Profiles of twelve steps on this machine: one GPU alone, eight independent GPUs, eight shards, at 4,096 tokens per GPU; and one GPU alone and eight shards at 16,384, where no one-GPU profile had existed. Each multiply of an eight-GPU step is compared with the same call on one GPU alone.</p>
+{{tab:CONTENTION|3. Profiles|0}}
+{{fig:hiding_cost}}
+{{tab:CONTENTION|3. Profiles|1}}
+<div class="box res"><span class="tag">Result</span>The extra multiply time was 22–25% of the overlapped communication time on two machines and at two sizes, or 5–7% of step time. Multiplies without concurrent communication and those from eight independent jobs agreed with the single-GPU reference within 2–3%. At 16,384 tokens per GPU, 11 ms was exposed and 72 ms overlapped compute. The multiplies took about 16 ms longer.</div>
+<div class="box open"><span class="tag">Caveats</span>Only matrix multiplies are compared. The one-GPU step orders its other kernels differently, so attention, normalisation and the rest have no call-by-call counterpart, and the cost above is a lower bound. All of it is the 1B on one node; the benchmark covers the 8B's shapes, the profiles do not. The mechanism is not known. Within one run, only call positions seen both ways are compared (the 1.25 to 1.36 times in the trace comparison): the calls that are <em>always</em> beside NCCL, 210 ms of the 8B's multiplies per step, were never seen alone, so for the 8B and for multi-node layouts the cost per step is still not measured.</div>

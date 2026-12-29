@@ -1,0 +1,60 @@
+<h2 id="network">Scaling across nodes</h2>
+<p>Each node has eight H100s connected by NVLink and eight InfiniBand adapters for traffic between nodes. We repeated the 1B BF16 sharding experiment with one, two and four nodes. In this <strong>weak scaling</strong> test, each GPU gets the same local batch as the GPU count grows. Perfect scaling would leave step time unchanged.</p>
+
+<h3>Controlling CPU placement</h3>
+<p>To isolate the effect of the network, we first repeated the one-node measurement on a two-node cluster. At 4,096 tokens per GPU, three repeats took 138–143 ms. Host processes submit work to the GPUs, so a delay on the CPU can also delay a collective.</p>
+<p>Binding each process to its own set of 16 CPU cores on the socket local to its GPU reduced the one-node time to about 115 ms. We then used this placement throughout the scaling test on a separate four-node cluster. The <a href="#fig-scaling">opening figure</a> uses that cluster’s own one-node measurement of 115.2 ms as its reference.</p>
+
+<details class="aside"><summary>Repeated small batches still fell into two timing ranges</summary>
+<p>At 1,024 tokens per GPU, two runs with the same CPU placement on the same 32 GPUs had median steps of 91 and 99 ms. The difference persisted through most of each run. In one, 95% of the retained steps on rank zero finished below 96 ms. In the other, just 2% did. The longest recorded wait for training data was under a millisecond in both.</p>
+<p>Similar timing ranges occurred at smaller GPU counts. A difference of a few milliseconds between two short runs could therefore come from which range the run occupied. We do not have profiles of both states that identify the cause. This observation is separate from the <a href="#floor">single-GPU floor</a>.</p>
+</details>
+
+<h3>Bandwidth depends on message size</h3>
+<p>With eight adapters available per node, the measured bus bandwidth of a 512 MiB all-gather across 16 GPUs was 308 GB/s. That is comparable to the large-message rate on a single node. At 64 MiB the two-node rate was only about half the one-node rate. A single bandwidth number cannot describe both the large embedding table and the smaller transformer blocks.</p>
+<p>In the pinned two-node tests at 4,096 to 16,384 tokens per GPU, a step took about 2–3 ms longer than on one node. To check whether that held at a larger scale, we also measured one, two and four nodes within the same four-node cluster.</p>
+
+<h3>Adding GPUs</h3>
+<p>The forecast estimated the duration of each collective from its startup cost and the bytes transferred. It then applied the increase in total collective time to the portion exposed in training. At 4,096 tokens per GPU this predicted a 13% increase in step time from 16 to 32 GPUs.</p>
+<div class="box res"><span class="tag">Measurement</span>
+<p>The isolated collectives took 32% longer, close to the forecast of 34%. The training step took only <strong>3.5% longer</strong>. At the largest tested local batch, 16,384 tokens, the four-node run sustained 1.65 million tokens/s across 32 GPUs.</p></div>
+<p>The profiles explain the difference. Most of the extra transfer time coincided with computation. At the two larger batch sizes, the first gather and the final reduce-scatter contributed over four fifths of the sum of per-collective exposure minima on 16 GPUs. Both are large messages. At 16,384 tokens per GPU, their combined exposure by this measure changed from 9.3 to 9.6 ms as the GPU count doubled. The bandwidth term for a ring collective predicts a change of this size.</p>
+<div class="eq"><span class="frac"><span>(32 − 1) / 32</span><span>(16 − 1) / 16</span></span> ≈ 1.03
+<span class="why">With fixed bandwidth and message size, each GPU transfers about 3% more data. In the same model, the number of hops grows from 15 to 31. The extra startup cost matters more for the smaller messages between blocks, which have more opportunity to overlap.</span></div>
+
+<h3 id="scaling-efficiency">Scaling efficiency and communication exposure</h3>
+<p>At fixed tokens per GPU, the per-GPU throughput retained on four nodes equals the one-node step time divided by the four-node step time. The reference already includes communication among eight GPUs. A high ratio means that adding nodes had a small incremental cost.</p>
+{{table:scaling}}
+<p>At the largest batch, the 32-GPU run retained 98% of one node’s per-GPU throughput, even though the most exposed rank still exceeded the 5% criterion. At the smallest batch in the table, scaling efficiency was also high while MFU was only 27%. The three metrics answer different questions about the same run.</p>
+
+<p>The <a href="#fig-exposure">one-node sweep</a> first met the 5% criterion at 12,288 tokens per GPU. On two nodes the answer was less clear. At 16,384 tokens per GPU the most exposed rank recorded 4.7% on one cluster and 5.1% on another. On four nodes, <strong>no tested batch met the criterion</strong>. These short profiles establish how close each run came to the threshold.</p>
+
+<details class="aside"><summary>How a late process can change the profile</summary>
+<p>Consider two 16-GPU runs at 4,096 tokens per GPU, one on each cluster. With tracing off, their median step times differed by about 2 ms. With tracing on, the most exposed rank recorded 52 ms of communication alone in one profile and 42 ms in the other. The least exposed ranks both recorded about 30 ms.</p>
+<p>A GPU that reaches a collective early waits inside NCCL. A late GPU may spend that same interval idle while waiting for its CPU process to submit work. The GPU with the most idle time averaged 37 ms idle per step in the first profile and 19 ms in the second. During the four-node cluster’s 16-GPU comparison, enabling the profiler itself increased step time from 117 to 140 ms. A share of profiled time should therefore be interpreted using the profiled duration. Multiplying it by the unprofiled step time would mix two different schedules.</p>
+<p>The <a href="#fig-adapters">adapter comparison</a> below uses the first cluster’s full-bandwidth reference at 16,384 tokens per GPU.</p>
+</details>
+
+<h3 id="bandwidth">Predicting the effect of fewer network adapters</h3>
+<p>We used the one-node profiles to construct a second forecast for two nodes. It estimates the exposed portion of a large-batch step using just the first gather and last reduce-scatter. Let <var>t</var><sub>ends</sub> be their combined duration estimated from the message sizes and measured collective bandwidths.</p>
+<div class="eq"><var>t</var><sub>exposed</sub> ≈ 1.94 <var>t</var><sub>ends</sub> + 3.08 ms
+<span class="why">At 8,192 tokens per GPU and above, the two transfers during training took 1.94 times their estimated isolated duration on one node. The most exposed GPU recorded an average of 3.08 ms more than the sum of the exposure minima. Both coefficients come from that calibration.</span></div>
+<p>To test the forecast, we limited the InfiniBand adapters available to NCCL and held the batch at 16,384 tokens per GPU. The model tracked the increase in exposure but underestimated it at every adapter count.</p>
+{{fig:adapters}}
+<p>With one adapter per node, measured bus bandwidth for a 512 MiB all-gather fell from 308 to 48 GB/s. The change in bandwidth affected even the largest transfers. In the two-node profiles, the first gather and last reduce-scatter together contributed 9.3 ms to the sum of exposure minima with eight adapters and 61.5 ms with one.</p>
+<details class="aside"><summary>How closely did the two transfers follow bandwidth?</summary>
+<p>From four adapters to two, then from two to one, the measured bandwidth roughly halved at each step. The combined exposure of the two operations approximately doubled each time.</p>
+{{table:ends}}
+<p class="small">The bandwidths come from isolated 512 MiB all-gathers and 1 GiB reduce-scatters used in the forecast. The last column uses the <a href="data/breakdowns/comm">training intervals</a> at 16,384 tokens per GPU. For each step we add the minimum exposure across ranks for each of the two operations, then average over three steps.</p>
+</details>
+<p>The estimate was less reliable at smaller batches. With all adapters and 8,192 tokens per GPU on two nodes, it predicted 7.1% exposure against 14.3% observed in the first profile. The model assumes the intervening transfers can overlap and uses a fixed allowance for waiting. Both assumptions become less reliable when a step contains less computation.</p>
+
+<h3 id="replicas">When does one replica per node help?</h3>
+<p>Full sharding gathers weights across nodes. <strong>Hybrid sharding</strong> keeps one replica on each node, split across its eight GPUs. Weight gathers stay local, but matching shards on different nodes must synchronize their gradients with an all-reduce. In the two-node profiles, this added 17 all-reduces to the original 53 collectives. The trade-off depends on the cost of that exchange.</p>
+<p>We compared the two layouts at 8,192 tokens per GPU, first using all adapters and then restricting each node to one. Within each pair, the model, global batch and number of GPUs were unchanged.</p>
+{{fig:replicas}}
+<p>With the full network, full sharding gave the shorter step at both node counts. With one adapter on two nodes, local weight gathers paid off. Hybrid sharding saved 38 ms per step. On four nodes the ranking reversed again. Hybrid sharding took 15 ms longer than full sharding.</p>
+<div class="box open"><span class="tag">Limit of the forecast</span>
+<p>We expected the two-node advantage to persist after scaling the replica synchronization cost by the time of an isolated all-reduce. That underestimated the four-replica step. We have no profile of the restricted four-replica run to locate the extra time. The two-node result alone is insufficient to choose the four-node layout.</p></div>
+<p class="small">A separate 400-step check held the global batch at 128 sequences. Loss was 0.60% higher with four replicas and 0.52% higher with 16 shards than with 32 shards. The initial weights differed across layouts, a limitation we tested directly with the <a href="#loss-controls">8B controls</a>.</p>
+<p class="source"><a href="notes/CLUSTER.md">CPU placement and adapter sweep</a> · <a href="analysis/cluster_forecast.py">Exposure model</a> · <a href="notes/WIDE.md">Four-node runs</a> · <a href="notes/QUESTIONS.md">Message sizes and overlap</a></p>

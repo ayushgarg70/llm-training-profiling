@@ -1,0 +1,15 @@
+<h2 id="context">Sequence length and activation memory</h2>
+<p>The batch sweep increased tokens per GPU by adding sequences. The same token count can also describe a different workload. On eight GPUs we fixed the 1B batch at 16,384 tokens per GPU and varied the split from sixteen short sequences to one long sequence.</p>
+<h3>Attention at a fixed token count</h3>
+<p>Each sequence has an attention matrix with <var>s</var>² entries. There are <var>T</var>/<var>s</var> sequences, so at fixed <var>T</var> the attention work grows linearly with <var>s</var>. The token-wise projections and feed-forward layers still see the same number of rows.</p>
+<div class="eq"><var>F</var><sub>attention per GPU</sub> ≈ <span class="nowrap"><span class="frac"><span><var>T</var></span><span><var>s</var></span></span> · 12 <var>L d s</var>²</span> = 12 <var>L d T s</var></div>
+<p>The forecast scaled the measured time of the shortest sequence in proportion to the attention FLOPs. That assumes all the kernel time scales with the number of pairs of positions.</p>
+{{fig:attention}}
+<p>With a 16-fold increase in sequence length, attention took roughly ten times as long. Total step time increased from 310 to 486 ms. The matrix multiplications outside attention took almost the same time across the sweep.</p>
+<p>The forward attention kernel took 341 microseconds per call at length 1,024 and 544 at 2,048. Doubling the number of attention pairs at fixed tokens added 203 microseconds. A straight line through those two points has an intercept of about 140 microseconds. Scaling the entire first measurement in proportion to length counts that apparent fixed work repeatedly. Reading and writing a fixed number of tokens could contribute, although the traces cannot isolate that cost.</p>
+<div class="box res"><span class="tag">Why MFU rose while throughput fell</span>
+<p>Over the same sweep, MFU rose from 42% to 47% while tokens per second fell by 36%. Longer sequences increased the FLOPs credited per token faster than they increased elapsed time. For a change in context length, report throughput and the sequence shape alongside MFU.</p></div>
+<h3>Recomputing activations</h3>
+<p>With this attention implementation, peak allocated memory stayed close to 48 GiB across the sweep. Full activation checkpointing saves fewer intermediate tensors and recomputes them during backward. At sequence length 16,384 it reduced peak allocation to <strong>26 GiB</strong> and increased step time by 24%.</p>
+<p>A single 32,768-token sequence per GPU also ran with checkpointing, using 51 GiB. This last measurement doubles the token count. We did not run the corresponding configuration without checkpointing, so it establishes feasibility only.</p>
+<p class="source"><a href="notes/LAYOUTS.md">Length sweep and checkpointing</a> · <a href="notes/QUESTIONS.md">Attention kernel timings</a></p>

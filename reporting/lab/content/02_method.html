@@ -1,0 +1,70 @@
+<h2 id="setup">Workload and measurement protocol</h2>
+{{tab:EXPERIMENT_TABLES|Setup|0}}
+<p>Training used random initial weights and packed sequences from FineWeb-Edu. All recorded runs report driver 580.196.07. The multi-node systems had two CPU sockets and 128 virtual CPUs per node. CPU placement became an experimental variable during <a href="#t4a">T4</a>.</p>
+<h3>Hardware by experiment</h3>
+<p>The experiment IDs (T0–T10) describe tests. The stage numbers in the source tables and the corresponding run prefixes identify measurement blocks. Stages 4 and 5 were prepared in one order and executed in the other. Comparisons within a row use the local controls unless indicated.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Date</th><th>Stage</th><th>Hardware</th><th>Tests and controls</th></tr></thead>
+<tbody>
+<tr><td>Dec 22–23</td><td>1</td><td>One H100</td><td>T0a, T1, T2 and small-batch controls</td></tr>
+<tr><td>Dec 23</td><td>2</td><td>One eight-GPU node at a time</td><td>T0b and T3. The initial sweep and the follow-up used different nodes of the same type.</td></tr>
+<tr><td>Dec 23</td><td>3 · calibration</td><td>Two nodes</td><td>First 12 bandwidth sweeps only</td></tr>
+<tr><td>Dec 24</td><td>3</td><td>Two nodes, 16 GPUs</td><td>T0c and T4. Full calibration, host controls and pinned repeats</td></tr>
+<tr><td>Dec 25</td><td>5</td><td>Another two-node cluster</td><td>T5, T7, T6 and additional pinned T4 comparisons</td></tr>
+<tr><td>Dec 25</td><td>4</td><td>Four nodes, 32 GPUs</td><td>T4 extension with local eight- and 16-GPU controls</td></tr>
+<tr><td>Dec 25</td><td>6</td><td>One eight-GPU node</td><td>T8 and independent single-GPU jobs</td></tr>
+<tr><td>Dec 28</td><td>7, 8</td><td>One H100 per test</td><td>T9 and T10 used separate GPUs, each with a new BF16 reference.</td></tr>
+</tbody></table></div>
+<h3>Definitions</h3>
+<dl class="gloss">
+<dt>Step</dt><dd>One forward pass, backward pass and AdamW update on a global batch. A pipeline divides the batch into microbatches before updating the weights.</dd>
+<dt>Local tokens</dt><dd>In data parallelism a process, or rank, handles one GPU and a local batch of <var>b</var> sequences of length <var>s</var>. Each rank handles <var>T</var> = <var>b s</var> tokens. The 1B scaling tests use length 1,024 unless stated. For tensor and pipeline parallelism we count each distinct token once and divide the global count by the number of GPUs.</dd>
+<dt>MFU</dt><dd>Model FLOPs utilization divides model work per second by peak throughput. All measurements use a common dense BF16 reference of 989 TFLOP/s per H100, including runs that use FP8.</dd>
+<dt>FSDP</dt><dd>Fully sharded data parallelism partitions model state among <var>n</var> GPUs. Each rank gathers a layer’s parameters before using them. After backward, a reduce-scatter combines the gradients and returns the portion each rank will update.</dd>
+<dt>Collective</dt><dd>An operation that coordinates a group of GPUs. The NVIDIA Collective Communications Library (NCCL) executes all-gathers, reduce-scatters and all-reduces here. A step of the 1B sharded baseline has 53 collectives.</dd>
+<dt>HSDP</dt><dd>Hybrid sharded data parallelism uses multiple replicas, each sharded internally. Corresponding shards synchronize gradients by all-reduce. Two replicas of eight shards can keep parameter gathers on one node each.</dd>
+<dt>Exposed time</dt><dd>Time with an NCCL kernel running on a GPU and no compute kernel on that GPU. It includes waiting for other ranks. During overlapped time, both kinds of kernel run concurrently.</dd>
+<dt>Most exposed rank</dt><dd>For each rank divide mean exposed time by mean profiled step time. The largest share determines the 5% criterion.</dd>
+<dt>Collective minima</dt><dd>The shortest duration of a collective across ranks reduces the contribution of waiting. The least-exposed sum instead adds each collective’s smallest <em>exposed</em> duration. Different ranks can supply the minima. Some waiting may remain.</dd>
+<dt>Network cards (adapters)</dt><dd>Eight InfiniBand adapters per node, each rated at 400 Gb/s. The bandwidth experiments restrict NCCL to eight, four, two or one adapter per node.</dd>
+<dt>Pinning</dt><dd>Binding each rank to its own 16 CPU cores on the socket local to its GPU.</dd>
+</dl>
+<h3>Recorded quantities and decision criteria</h3>
+<ul>
+<li><strong>Forecasts.</strong> The <a href="#app-predictions">dated prediction log</a> records assumptions, ranges and failure criteria. Additional controls have separate entries. The public repository was assembled after the experiments, so its commit dates cannot independently establish when the forecasts were made.</li>
+<li><strong>Timing.</strong> After a separate warm-up, CUDA events mark consecutive optimizer updates. The recorder reads events after the loop and takes the median across ranks at each step. A standard 80-step run discards 20 steps and reports the median, 10th and 90th percentiles of the remaining 60. The main comparisons required at least 50 retained steps. Short probes have different lengths.</li>
+<li><strong>Profiles.</strong> Separate processes record three steps per rank, extended to twelve in T8. Profiler overhead can change the schedule. Throughput uses the unprofiled runs.</li>
+<li><strong>Loss.</strong> Selected configurations ran for 400 steps using the same global batch, seed and data order. The criterion was mean loss over the last 20 steps within 1% of the baseline. A change in layout can change the initial weights despite a shared seed. The <a href="#loss">8B controls</a> measure this effect.</li>
+<li><strong>Exposure.</strong> The first tested batch at which the most exposed rank spends at most 5% of its step on communication alone must also meet that threshold at every larger tested batch.</li>
+</ul>
+<h3>Aligning kernels with steps</h3>
+<p>The CPU can submit step <var>k</var> + 1 while the GPU finishes step <var>k</var>. Launch associations link each GPU event to the step that submitted it. Each interval counts once towards compute, copies, optimizer work, exposed communication or idle time. We measure concurrent communication separately.</p>
+<p>GPUs within a node share a clock and typically record the end of a collective within about 0.1 ms of one another. Matching the 53 operations by type and position makes it possible to compare their durations across ranks without assuming a shared clock between nodes.</p>
+
+<h2 id="model">Initial estimates</h2>
+<p>On December 20 we derived three quantities from the model architecture and device specifications. They give reference values for the first H100 runs.</p>
+<h3>Computation</h3>
+<div class="eq"><var>F</var> ≈ 6 <var>N</var><sub>active</sub> + 12 <var>L d s</var>
+<span class="why">Training FLOPs per token. The first term counts forward and backward products for active parameters. The second counts attention in <var>L</var> layers of width <var>d</var> at sequence length <var>s</var>. TorchTitan counts the full square even when causal masking reduces executed work.</span></div>
+<div class="eq">MFU = <span class="frac"><span><var>Q F</var></span><span><var>n P t</var><sub>step</sub></span></span>
+&nbsp; <span class="nowrap">Tokens/s per GPU = <span class="frac"><span>MFU · <var>P</var></span><span><var>F</var></span></span></span>
+<span class="why"><var>Q</var> counts distinct tokens per step across <var>n</var> GPUs. Peak <var>P</var> is 989 TFLOP/s per GPU. The table uses 40% MFU to illustrate the implied throughput.</span></div>
+{{tab:EXPERIMENT_TABLES|Compute assumptions|0}}
+<p>The parameter counts and FLOPs per token agree with TorchTitan for both models at both lengths.</p>
+<h3>Memory</h3>
+<div class="eq">Peak bytes ≈ 16 <var>N</var> + <var>T a</var> + loss temporaries
+<span class="why">FP32 parameters, gradients and two AdamW moment buffers require 16 bytes per parameter. The initial estimate adds the tensors retained for backward, <var>a</var> bytes per token.</span></div>
+{{tab:EXPERIMENT_TABLES|Activation storage|0}}
+<p>On TorchTitan’s six-layer CPU test model, autograd retained 91,460 bytes per token, exactly the calculated amount. RMSNorm uses FP32 and accounts for 28% of a 1B layer’s saved tensors. The plain loss saves an FP32 log-softmax over 128,256 entries, or 513,024 bytes per token. This accounts for 21% of retained storage in the 1B and 7% in the 8B.</p>
+<p>Total retained storage is 2.41 MB per token for the 1B and 7.52 MB for the 8B. At sequence length 4,096 these are 9.18 GiB and 28.69 GiB. The initial 1B estimate below includes a 1.0 GiB BF16 working copy.</p>
+{{tab:EXPERIMENT_TABLES|Projected peak|0}}
+<h3>Communication</h3>
+<p>When weights are released after forward, each step gathers BF16 weights twice and reduces FP32 gradients once. The traffic per parameter is 2 + 2 + 4 = 8 bytes, multiplied by (<var>n</var> − 1)/<var>n</var> because each rank already holds its own shard.</p>
+<div class="eq"><var>t</var><sub>comm</sub> ≈ <span class="frac"><span>8 <var>N</var> (<var>n</var> − 1)</span><span><var>n B</var></span></span>
+&nbsp; <span class="nowrap"><var>t</var><sub>compute</sub> ≈ <span class="frac"><span><var>T F</var></span><span>MFU · <var>P</var></span></span></span>
+<span class="why"><var>B</var> is collective bus bandwidth in bytes/s. This estimate uses a single rate for gather and scatter.</span></div>
+<div class="eq"><var>t</var><sub>compute</sub> ≥ <var>t</var><sub>comm</sub> &nbsp; ⇒ &nbsp; <span class="nowrap"><var>T</var> ≥ <span class="frac"><span>8 <var>N</var> (<var>n</var> − 1) · MFU · <var>P</var></span><span><var>n F B</var></span></span></span></div>
+<p>For 32 GPUs at 40% MFU, this gives the following token counts per GPU for equal compute and communication durations.</p>
+{{tab:EXPERIMENT_TABLES|Equal compute|0}}
+<p>The model sizes differ by less than 15% in this calculation because both traffic and FLOPs scale with parameter count. The assumed bandwidth has a larger effect. A single 400 Gb/s card supplies 50 GB/s, giving about 10,000 tokens. At 320 GB/s across the node the estimate falls to about 1,500.</p>
+<div class="box pred"><span class="tag">Assumption to test</span>The inequality assumes that all computation in a step is available to overlap transfers. The <a href="#t3">T3 profiles</a> test this premise by measuring the exposed share and the positions of individual collectives.</div>

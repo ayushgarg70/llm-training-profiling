@@ -1,0 +1,169 @@
+<h2 id="fp8a">FP8 · Conversion model and layer selection</h2>
+<p>On Dec 28 the <a href="#t2">original FP8 result</a> was reexamined at the level of individual layers.
+The original profile showed faster matrix multiplies and more than a threefold increase in the remaining GPU work. The tests below separate conversion time, layer selection and compiler coverage.</p>
+
+<div class="box q"><span class="tag">Question</span>The Dec 22 step increased from 304.8 to 382.6 ms, about 78 ms or 25.5% longer at fixed batch size. That corresponds to 20.3% lower throughput. How much of the difference could a conversion model predict, and which layers contributed?</div>
+
+<h3>What a rowwise FP8 layer does every step</h3>
+<p>A linear layer does three matrix multiplies a step: one forward and two backward (the gradient of its input, the gradient of its weight). Each multiply has two operands. In torchao's <em>rowwise</em> recipe
+each operand gets one scale per row, and which rows matter differs from one multiply to the next. Following the calls in torchao's source: every layer converts its input twice, its weight twice and its output's gradient twice.
+<strong>Six conversions per layer per step.</strong> A conversion finds the largest absolute value in each row, turns it into a scale, rounds the scale down to a power of two, multiplies, clamps, and stores the result as FP8.
+A multiply is arithmetic. A conversion is memory traffic.</p>
+<p>The 1B has 81 linear layers: five in each of 16 blocks (the fused query-key-value projection, the attention output, and the feed-forward's w1, w3 and w2) and the output head, 2,048 → 128,256.</p>
+{{tab:FP8|1. The layers|0}}
+
+<h3>The multiplies: predictable to 4%</h3>
+<p>The 81 layers' three multiplies add up to 121.5 TFLOP a step at 16,384 tokens. At the bare rates measured in <a href="#t0">T0</a> (762 TFLOP/s in BF16, 1,396 with FP8 inputs):</p>
+{{tab:FP8|2. What the multiplies should save|0}}
+<p>So the isolated test reproduces the multiplies inside training within 4% in both formats, and a saving of 72.4 ms against 70.2 measured. This arithmetic was done after the runs. It shows that the Dec 20 forecast was right to expect faster multiplies. It is not itself a forecast.</p>
+
+<h3>The conversions: a two-pass estimate, and how far off it is</h3>
+<p>The conversions touch 27.7 billion elements a step. Assume each makes two passes over its tensor and moves five bytes per element (read the BF16 value to find the row's largest, read it again to scale it, write one FP8 byte),
+at the 2.98 TB/s a plain copy reaches on this card, and that nothing else costs time:</p>
+{{tab:FP8|3. A two-pass estimate|0}}
+<p>The estimate says FP8 should have <em>won</em> by about 26 ms. The measured increase in other GPU work is 3.4 times the estimate. The two are not the same quantity: the added kernels work partly in FP32, and some of them also do normalization and activations.
+Buried in the estimate is an assumption that mattered later: <strong>a billion elements cost the same to convert wherever they are in the model.</strong></p>
+
+<h3>torchao's size filter, and the 48 layers it would have skipped</h3>
+<p>torchao has a function, <code>_auto_filter_for_rowwise</code>, with thresholds from its authors' benchmarks on H100s: below certain widths, "dims below these thresholds may result in worse performance", leave the layer in BF16.
+On the 1B (width 2,048) it would skip the query-key-value projection, the attention output and w2 in every block: <strong>48 of 81 layers</strong>. It keeps w1, w3 and the head: 33 layers. On the 8B it skips none.
+The ladder had converted all 81. That looked like the explanation.</p>
+
+<div class="box wrong"><span class="tag">What went wrong · found before any run</span>
+<p><strong>TorchTitan's switch for that filter converts no layer at all, and says nothing.</strong> Setting <code>filter_fqns=["auto_filter_small_kn"]</code> in TorchTitan v0.3.0 and counting the FP8 layers of the model it builds gives zero of 81.
+The log says the swap ran. The converter hands torchao a layer <em>configuration</em>. torchao 0.18's function begins <code>if not isinstance(mod, nn.Linear): return False</code>, so every layer fails the check and stays in BF16.
+A timing run with that switch would have measured compiled BF16 under the name "filtered FP8", and it would have looked like a large win.</p>
+<p>Two changes followed. <code>configs/recipes.py</code> applies torchao's function itself to layers of the right dimensions and passes TorchTitan the names to skip (33 layers converted, counted). And every run now writes
+how many of its linear layers are FP8 ones into its timing file. <code>bench/record.py</code> refuses a row whose count is not the one its name means.</p></div>
+
+<h2 id="t9">T9 · FP8 by layer subset</h2>
+<div class="box q"><span class="tag">Question</span>Is FP8 slow here because the ladder converted layers that are too small, or because of the compiler setting TorchTitan switches on with it (<code>emulate_precision_casts</code>)?</div>
+
+<h3>Configurations</h3>
+<p>One H100, a different card from the ladder's, on Dec 28 from 09:32 UTC: 26 recorded runs and 6 profiles. The model, batch and method are those of the <a href="#t2">ladder</a>: the 1B at four sequences of 4,096 tokens, three timed runs per recipe (60 steps after 20 discarded, the middle run's median reported), profiles in separate runs.
+Every row was recorded only after the run itself reported the number of FP8 layers and the compiler setting its name means.</p>
+
+<div class="box pred"><span class="tag">Prediction · Dec 28, 09:25 UTC, before the session</span>
+<p>The Dec 22 pair repeats on a different card. <strong>With the size filter (33 layers in FP8) the step is about 351 ms</strong>, between compiled BF16 and all-layer FP8: the 33 layers hold about 60% of the elements converted, so 60% of the extra work.
+The compiler setting alone costs 0 to 3%. Filtered FP8 peaks at 51 to 55 GiB. Its loss is at least as close to the baseline as all-layer FP8's. The profile shows 99 FP8 multiplies of 243.</p></div>
+
+{{fig:fp8_layers}}
+{{tab:FP8_CONTROLS|1. Timed runs|0}}
+
+<div class="box res"><span class="tag">Result</span>
+<p><span class="chip held">held</span> The pair repeats: 304.8 → 305.6 ms compiled BF16 and 382.6 → 381.3 ms all-layer FP8 on a different card six days apart. The gap to explain is <strong>75.7 ms</strong>.<br>
+<span class="chip held">held</span> The compiler setting alone: +0.5 ms (0.2%). Not the cause.<br>
+<span class="chip missed">wrong</span> The size filter: <strong>385.7 ms, slower than all 81 layers</strong>, where the forecast said 351. Taking 48 layers out of FP8 made the step 4.4 ms longer and peak memory 5 GiB higher (62.0 against 57.0; forecast 51 to 55).
+The profile confirms the run was what it claimed: 144 BF16 and 99 FP8 multiplies a step.</p></div>
+
+<h3>Three follow-up controls</h3>
+<p>Thirty-two of the filter's 33 layers are two projections repeated in sixteen blocks. The thirty-third occurs once: the output head. Its output is 16,384 tokens × 128,256 scores, 2.1 billion elements, and the rowwise recipe converts that gradient twice.
+And one detail of TorchTitan's <code>apply_compile</code> had gone unnoticed: it calls <code>torch.compile</code> on each transformer block. The head is outside the blocks.</p>
+<div class="box pred"><span class="tag">Prediction · Dec 28, 09:53 UTC, mid-session, before the three runs</span>
+<p>FP8 on the head alone: 40 to 75 ms slower than compiled BF16. FP8 on the 80 block layers with the head in BF16: at most 30 ms slower. FP8 on only the 48 small layers: 296 to 310 ms, near compiled BF16. Head plus blocks add up to the all-layer penalty (60 to 90 ms).</p></div>
+{{tab:FP8_CONTROLS|3. Where the difference comes from|0}}
+<div class="box res"><span class="tag">Result</span>
+<p><span class="chip held">held</span> <strong>The head alone: +60.8 ms</strong> (366.3 ms). FP8 on one layer of 81 reproduces 80% of the all-layer gap.<br>
+<span class="chip held">held</span> The 80 block layers: +14.3 ms (319.8 ms), with 6 GiB <em>less</em> peak memory than compiled BF16 (41.0 against 47.0).<br>
+<span class="chip held">held</span> The 48 small layers: +4.2 ms (309.8 ms).<br>
+<span class="chip held">held</span> Head plus blocks: 75.0 ms against 75.7 measured. The 0.7 ms left over is inside the 0.9 ms spread of the head-only repeats.</p>
+<p>These are separate comparisons against one BF16 control, not a decomposition of a single run, and adding does not work in general. The filter's mix by subtraction (blocks minus small layers, plus the head) comes to 70.8 ms. It measured 80.2. Separate runs do not price an arbitrary combination of layers.</p></div>
+
+<h3>What the head-only profile shows</h3>
+{{tab:FP8_CONTROLS|8. The head against the blocks|0}}
+<p>With FP8 on the head alone the multiplies save 15.4 ms and <em>plain PyTorch kernels</em> grow by 80.6 ms: an FP32 multiply (+17.9 ms), three copies of an FP8 tensor (17.4 ms, three calls a step), a copy (+15.2), an FP32 clamp (+12.6),
+the FP32-to-FP8 conversion (+7.7), an absolute value in BF16 (+6.3). These are the conversion's steps running one at a time, each a full pass over a tensor of billions of elements, partly in FP32.
+The three FP8 copies are a fingerprint: they appear with the head in FP8 (17.37 ms alone, 17.21 ms with all 81) and vanish when the head stays in BF16.</p>
+<p>Inside the blocks the picture is different: multiplies save 58.5 ms and <em>compiler-generated</em> kernels grow by 78.4 ms. Their names carry several operations at once (the absolute value, the maximum, the scaling):
+the compiler fused the conversion into a few passes. Per billion elements converted, the head pays 16.8 ms and the blocks 3.4. These are sums of kernel durations, in which overlapping kernels are both counted, so they are indirect measures. They are still five times apart, against the assumption that a billion elements cost the same wherever they are.</p>
+
+<h3>Loss and calibration</h3>
+{{tab:FP8_CONTROLS|4. Loss|0}}
+<p>Only these five recipes had loss runs. The three splits were timed and (two of them) profiled only. The baseline's loss is identical to Dec 22's to five decimals, on a different card. The bare multiply on this card: 747 TFLOP/s in BF16 and 1,353 in FP8 (Dec 22: 762 and 1,396), the copy rate 2.97 TB/s (2.98).</p>
+
+<h3>Forecast checks</h3>
+{{tab:FP8_CONTROLS|7. Scorecard|0}}
+{{tab:FP8_CONTROLS|9. Scorecard|0}}
+
+<div class="box wrong"><span class="tag">What went wrong</span>
+<ul>
+<li><strong>The 351 ms forecast.</strong> It priced conversions per element. The filter keeps the head <em>because it is large</em>, and here the head is the one layer that should have been left in BF16.</li>
+<li><strong>Peak memory and loss with the filter</strong> both missed their ranges (62.0 GiB against 51 to 55; +0.92% against all-layer FP8's +0.90%).</li>
+<li><strong>The bare FP8 multiply</strong> was 3.1% below Dec 22's on this card, a tenth of a point outside the 3% the forecast allowed for the difference between cards.</li>
+<li><strong>The split recipes first named the head <code>output</code>.</strong> It is <code>lm_head</code>. The first version would have converted all 81 layers under the name "blocks only". A count on the CPU caught it before anything ran, and the recorder would have refused the row.</li>
+</ul></div>
+
+<div class="box open"><span class="tag">Open, at the end of this session</span>The head differs from the block layers in two ways at once: it is the largest layer, and it is the only one that is not compiled. These runs cannot say which of the two makes FP8 expensive there.
+No FP8 recipe beat compiled BF16. The best, the 80 block layers, was 4.7% slower.</div>
+
+<h2 id="t10">T10 · Compiling the output projection</h2>
+<div class="box q"><span class="tag">Question</span>Size, or not being compiled? Change each on its own: compile the head, and separately run FP8 on the block layers with nothing compiled.</div>
+
+<h3>What was built and run</h3>
+<p>TorchTitan has no setting to compile the head, so <code>harness/trainer.py</code> gained one option, <code>compile_head</code>: it makes on <code>lm_head</code> the call <code>apply_compile</code> makes on each block
+(<code>module.compile(backend=…, fullgraph=True)</code>). On the CPU, with the tiny model, the option changes nothing in the losses, as it should. Every run reports whether its head ran compiled and the recorder checks it, as it checks the FP8 layer count.
+Four new recipes: the head compiled with no FP8, with FP8 on the head alone, with FP8 on all 81 layers; and FP8 on the 80 block layers with <em>nothing</em> compiled (the fused-optimizer rung of the ladder).</p>
+<p>A third H100, later the same day: 25 recorded runs and 5 profiles. Two anchors from the earlier session were repeated first on this card, so that every timed comparison is within one machine.</p>
+
+<div class="box pred"><span class="tag">Prediction · Dec 28, 10:44 UTC, before the session</span>
+<p>The reading, as the log states it, "so it can be wrong: it is the compilation, not the size." The anchors repeat (the head alone, uncompiled, 55 to 66 ms slower). Compiling the head with no FP8 changes nothing (within 1%).
+<strong>FP8 on the head alone with the head compiled: between 5 ms faster and 20 ms slower than compiled BF16</strong> (wrong if more than 40 ms slower). FP8 on all 81 with the head compiled: 8 to 36 ms slower, "still no win", peak memory 40 to 50 GiB.
+Nothing compiled: FP8 on the block layers 230 to 420 ms slower than uncompiled BF16. In the profile the FP8 copies are gone. The result will be read as a two-by-two of ms per billion elements converted:
+if the head compiled lands near 3 to 5 and the blocks uncompiled near 13 to 21, the cost follows compilation.</p></div>
+
+{{fig:fp8_head_steps}}
+{{tab:FP8_HEAD|1. Timed runs|0}}
+<p class="small">The table compares each FP8 run with the BF16 run compiled the same way (so −8.4 and +7.4 ms for the two with the head compiled, against BF16 with the head compiled, 308.8 ms).
+The chart and the text below compare with plain compiled BF16 (308.0 ms), as the predictions were written: −7.6 and +8.2 ms.</p>
+
+<div class="box res"><span class="tag">Result</span>
+<p><span class="chip held">held</span> Anchors: compiled BF16 308.0 ms, FP8 on the uncompiled head 368.3 ms, <strong>+60.4</strong> (60.8 on the earlier card).<br>
+<span class="chip held">held</span> Compiling the head with no FP8: +0.8 ms, and the same loss to five decimals. Compilation alone is not a speed-up for this layer.<br>
+<span class="chip partial">too timid</span> <strong>FP8 on the head alone, head compiled: 300.4 ms, 7.6 ms <em>faster</em> than compiled BF16</strong> (three runs: 300.4, 300.1, 300.7), at the same peak memory (47.00 against 47.03 GiB). The forecast allowed at most 5 ms faster. The same layer, conversion and card took 60.4 ms longer than BF16 with the head left uncompiled.<br>
+<span class="chip held">held, at the edge</span> FP8 on all 81, head compiled: 316.1 ms, +8.2 ms, with 6 GiB less memory (41.0). Still no win. The earlier card's all-layer gap, with the head uncompiled, was 75.7 ms.<br>
+<span class="chip held">held</span> Nothing compiled: BF16 343.7 ms, FP8 on the block layers <strong>715.2 ms</strong>. Uncompiled, FP8 more than doubles the step.</p></div>
+
+<h3>Compilation and layer group</h3>
+{{fig:fp8_rate}}
+{{tab:FP8_HEAD|2. What the conversions cost|0}}
+<p>The strongest evidence is the matched pair in the timed table: the same head, the same conversion and the same card took 368.3 ms uncompiled and 300.4 ms compiled, a swing of 67.9 ms, while compiling the head moved BF16 by 0.8 ms. The per-billion figures above point the same way, five to seven times between compiled and not, but they are proxies (differences of summed kernel time between two profiles), two of the four rows come from the earlier session's card, and the uncompiled block run sits on a different rung of the ladder. They show the head was expensive because it was left out of compilation. They do not show that size never matters.</p>
+
+<h3>What replaced the plain kernels</h3>
+{{tab:FP8_HEAD|3. The head compiled|0}}
+<p>With the head compiled, three BF16 multiplies disappear from the profile and three FP8 ones appear. Measured call by call, the head's three BF16 multiplies are the three longest matrix calls of every step, 32.5 ms together. The three FP8 calls take 18.0 ms, 1.8 times as fast. The three kernel families those calls belong to fell by 34.5 ms in total. That larger figure is not the head's share: 2.1 ms of it is the block layers' own calls running slightly faster in this profile. Beside the multiplies, a few compiler-generated kernels whose names string together
+the absolute value, the maximum, the clamp and the scaling: 11.0 ms in all. No plain kernel grows, and the three copies of an FP8 tensor are gone.</p>
+<p>And the mirror image, the blocks with nothing compiled: 866 FP32 multiplies, 240 copies of an FP8 tensor and 480 FP32-to-FP8 conversions a step, 424 ms of plain kernels in all.</p>
+{{tab:FP8_HEAD|4. The blocks not compiled|0}}
+
+<h3>Why the head wins and the blocks still lose</h3>
+<p>Compiled, the head's three multiplies save 17.3 ms for 4.8 billion elements converted, at a conversion cost of 11.0 ms. The blocks' 240 multiplies save 58.5 ms for 22.9 billion elements, at a cost of 77.7 ms.
+The head does the most multiplying per element it has to convert (the per-token table under <a href="#fp8a">the arithmetic</a> says the same: 939 ns saved per token against 60 for a feed-forward layer). At this width the block layers do not multiply enough to pay for their own conversions, even fused.</p>
+
+<h3>Loss</h3>
+{{tab:FP8_HEAD|5. Loss|0}}
+<p>FP8 on the head alone turned out faster than compiled BF16, which the plan had not expected, so it got a loss run the plan did not have, with its prediction (0.1 to 0.9% above the baseline) written first.
+It finished <strong>+0.91%</strong>: inside the study's 1% rule, a hundredth of a point outside the predicted range. Compiled BF16 is +0.16% and all 81 layers +0.94%. These are distances from the unoptimized baseline and do not isolate any one layer's share.
+One seed, 400 steps: the recipe counts by the rule. It is not shown to be free.</p>
+
+<h3>Forecast checks</h3>
+{{tab:FP8_HEAD|6. Scorecard|0}}
+
+<div class="box wrong"><span class="tag">What went wrong</span>
+<ul>
+<li><strong>The forecast for the head-alone run was too timid,</strong> and no line predicted that any FP8 recipe would beat compiled BF16. "Still no win" was written for all 81 layers and held. The win was one row up.</li>
+<li><strong>The recorder refused a correct run.</strong> The run list declared the compiler setting "off" for the uncompiled FP8 recipe. TorchTitan switches it on for every rowwise model, compiled or not (with nothing compiled it does nothing).
+The run was what its name says. The declaration was wrong. It was corrected and the row recorded from the unchanged timing file. Nothing was rerun.</li>
+</ul></div>
+
+<div class="box lesson"><span class="tag">Lesson</span>
+<p><strong>"Compile" was a single switch set to on, and it covered 80 of 81 linear layers.</strong> With the head left uncompiled, all-layer FP8 was 75.7 ms slower than compiled BF16. With the head compiled, on another card, it was 8.2 ms slower. The two gaps come from different cards, so they are not one matched ablation. The matched evidence is the head-only pair on one card: 67.9 ms.
+One estimate made after the fact and two forecasts priced conversions per element (26 ms faster on paper, 351 ms for the filter, "between 5 faster and 20 slower" for the compiled head). Each was wrong in the direction of not asking <em>how</em> the conversion is executed.</p>
+<p><strong>Count what the framework did, not what the config says.</strong> Twice on one day a setting did something other than its name: the filter switch converted zero layers, and compilation skipped the largest one. Both were found by reading a count from the built model.</p></div>
+
+<div class="box open"><span class="tag">Open</span>
+<ul>
+<li>torchao's size filter with the head compiled (the head and the 32 widest block layers): not run.</li>
+<li>The loss margin: +0.91% on one seed against a 1% rule.</li>
+<li>Any other size. On the 8B the filter skips nothing, the layers are twice as wide, and the balance between multiplies saved and elements converted is different.</li>
+<li>Whether compiling the whole model, as TorchTitan's docstring mentions as an alternative, does the same as compiling the head.</li>
+</ul></div>

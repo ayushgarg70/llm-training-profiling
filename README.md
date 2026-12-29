@@ -1,6 +1,34 @@
 # Where does training time go?
 
-I profiled short Llama 3 pretraining runs on 1 to 32 H100 SXMs with PyTorch and TorchTitan. Before each experiment I wrote down what I expected to happen. This repository contains the forecasts, 335 recorded runs, profile breakdowns, and the code to check the results.
+Two reports on Llama 3 pretraining with PyTorch and TorchTitan, based on **335 recorded runs on 1 to 32 H100 SXMs**. The measurements cover one-GPU performance, FP8 conversion, communication overlap, network scaling and 8B layouts.
+
+## Read the reports
+
+| Edition | Where to start | Standalone HTML |
+|---|---|---|
+| **Technical report** · 20 figures | Findings by topic, with links to evidence | [Download](https://raw.githubusercontent.com/ayushgarg70/llm-training-profiling/main/docs/report/index.html) · [Source](reporting/report/content/) |
+| **Chronological lab report** · 34 figures | T0 through T10 in execution order, with forecasts, controls, run search and source tables | [Download](https://raw.githubusercontent.com/ayushgarg70/llm-training-profiling/main/docs/lab/index.html) · [Source](reporting/lab/content/) |
+
+Save either HTML file and open it locally. GitHub may display the HTML as text. In a clone, open [docs/index.html](docs/index.html) in a browser to choose an edition. The charts and tables work offline. See [reporting](reporting/README.md) for rebuild instructions.
+
+## Ask a follow-up question
+
+Open this repository in **Claude Code or Codex**. The [reader guide](GUIDE.md) maps questions to runs, profile summaries, source code and CPU checks. For example, ask
+
+> Why did the output projection reproduce 60.8 ms of the T9 penalty, yet improve on BF16 in T10? Compute both comparisons from the run table. Cite the run IDs and explain which baselines can be compared.
+
+The lookup tool needs only Python 3.11 or 3.12. Run it at the repository root.
+
+```bash
+python3 -m analysis.reader --list
+python3 -m analysis.reader --section report:overlap
+python3 -m analysis.reader --section lab:t10
+python3 -m analysis.reader --figure lab:fp8headsteps
+python3 -m analysis.reader --run s8-fp8-head-chead-flex-b4-r1
+python3 -m analysis.reader --search "60.8"
+```
+
+## Measurements at a glance
 
 ![Step times on eight, sixteen and thirty-two H100s, including the single-card control](figures/01-scaling.png)
 
@@ -16,15 +44,15 @@ At 4,096 tokens per GPU the 1B step went from **115.2 ms on eight GPUs to 120.8 
 
 Start with the [claim-by-claim guide](CLAIMS.md) and [data dictionary](DATA.md). The [prediction log](notes/PREDICTIONS.md) retains the dated hypotheses, corrections and scorecards. It was carried over from the experiment workspace. The publication history begins at export, so its timestamps cannot independently date those forecasts. Read the later measurements alongside early forecasts.
 
-## One layer, 80% of the slowdown
+## FP8 on the output projection
 
 ![The 80 block layers in FP8 added 14.3 ms. The output head alone added 60.8 ms. Both compare with compiled BF16.](figures/02-waterfall.png)
 
 The [Dec 28 controls](notes/FP8_CONTROLS.md) repeated the original comparison on another H100, with four 4,096-token sequences per step. Compiled BF16 took 305.6 ms. FP8 on all 81 linear layers took 381.3 ms. Keeping only the 33 layers selected by torchao’s size rule took **385.7 ms**. That rule kept the output head. The [recipe](configs/recipes.py) applied the filter directly because TorchTitan 0.3.0’s built-in switch silently converted zero layers.
 
-Converting the head alone accounted for 60.8 ms of the 75.7 ms slowdown. The chart compares separate runs against the same control. The final 0.7 ms is the difference between the sum of the two increases and the measured all-layer increase, calculated before rounding.
+A separate run converting the head alone reproduced 60.8 ms of the 75.7 ms slowdown. The chart compares separate runs against the same control. The final 0.7 ms is the difference between the sum of the two increases and the measured all-layer increase, calculated before rounding.
 
-## What changed when I compiled the head?
+## Compiling the output projection
 
 The head was the largest linear layer and the only one outside the compiled blocks. On a third H100 I kept its dimensions fixed and added [one compile call](harness/trainer.py). With FP8 on the head alone, the step fell from **368.3 to 300.4 ms**. Compiling the head in BF16 moved the step from 308.0 to 308.8 ms.
 

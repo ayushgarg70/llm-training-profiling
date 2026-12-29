@@ -1,0 +1,46 @@
+main {width:100%}
+nav.toc .brand {margin-bottom:16px}
+nav.toc .part {margin-top:15px}
+nav.toc li a {padding-block:4px}
+h2 {line-height:1.23}
+details.app, figure.chart {scroll-margin-top:12px}
+.register td:first-child {min-width:110px;color:var(--ink2)}
+.register td:nth-child(2) {min-width:175px}
+.register td:last-child {min-width:255px}
+.register :is(td,th) {padding:10px 12px;line-height:1.5}
+#register + p + .tablewrap {max-height:none}
+.tiles {grid-template-columns:repeat(4,minmax(0,1fr))}
+.tile .big {font-variant-numeric:tabular-nums;color:var(--link);font-size:clamp(23px,3vw,30px)}
+.tile .lab {font-weight:600}
+dt {font-weight:600}
+dd {margin:3px 0 14px}
+.app summary span,.app .md,code {overflow-wrap:anywhere}
+.app pre, .eq, .plot {max-width:100%;overflow:auto}
+.app pre {font-size:13px}
+.tablewrap:focus-visible,.plot:focus-visible {outline:2px solid var(--link)}
+.tablewrap :is(td,th) {min-width:65px}
+.tablewrap :is(td,th):first-child {min-width:106px}
+.tablewrap .runs :is(td,th) {white-space:nowrap}
+.tablewrap tbody tr:hover {background:var(--shade)}
+.two>* {min-width:0}
+.plot svg {display:block;width:100%;min-width:585px}
+.two .plot svg {min-width:350px}
+[hidden],html:not(.js) #runfilter {display:none!important}
+@media (max-width:1100px) { .tiles {grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:700px) {
+  .tiles {gap:8px}
+  .tile {padding:12px}
+  .tile .lab {font-size:12px}
+  .tile .sub {font-size:11px}
+  nav.toc li a {padding-block:8px}
+  details.app {padding:10px}
+  .tablewrap table:not(.runs) {width:max-content;min-width:100%;max-width:780px}
+  .tablewrap :is(td,th) {max-width:260px}
+}
+@media print {
+  .tablewrap,.plot,.eq,.app pre {max-height:none!important;overflow:visible}
+  #runfilter {display:none}
+  .tablewrap th {position:static}
+  .plot svg,.two .plot svg {min-width:0}
+  .register td:first-child,.register td:nth-child(2),.register td:last-child {min-width:0}
+}

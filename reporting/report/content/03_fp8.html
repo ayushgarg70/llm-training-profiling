@@ -1,0 +1,62 @@
+<h2 id="fp8">Rowwise FP8</h2>
+<p>In an isolated matrix multiplication on one H100, preconverted FP8 inputs gave 1.8 times the throughput of BF16. In training, the inputs change at each step and must be converted as part of the workload. We tested whether the faster matrix products would cover that conversion cost.</p>
+<p>We kept the 1B model and four sequences of 4,096 tokens. Each of the three experiments used a different H100, with its own BF16 control. All step-time differences are computed within an experiment before rounding.</p>
+
+<h3>Matrix time and conversion time</h3>
+<p>A linear layer with input width <var>K</var> and output width <var>D</var> performs three matrix products per step, one forward and two backward. The torchao 0.18.0 rowwise recipe uses the largest absolute value in each row to compute a scale, then casts the scaled values to FP8. It converts the input, weights and output gradient twice each, along a different axis each time.</p>
+<div class="box pred"><span class="tag">Prediction</span>The initial forecast was a 10–25% throughput increase over compiled BF16 when all 81 linear layers used FP8.</div>
+{{fig:fp8}}
+<p>In the profiles, FP8 reduced matrix time by 70 ms, close to the 72 ms saving calculated afterwards from the isolated rates. The category containing conversion and other GPU work grew by 156 ms. Some of those kernels also perform normalization or activation functions, so this increase cannot all be assigned to conversion.</p>
+<div class="box res"><span class="tag">Measurement</span><p>In the independent timing runs, FP8 increased step time from <strong>305 to 383 ms</strong>. At fixed batch size that translates to a 20% drop in throughput.</p></div>
+
+<details class="aside"><summary>Why an estimate based on memory traffic suggested a speedup</summary>
+<p>Across all layers, the forward and backward products require 27.7 billion element conversions per step. One model of a rowwise cast reads each BF16 value twice, once to find the scale and once to apply it, and writes one FP8 value. This amounts to five bytes per element. The measured device copy rate was 2.98 TB/s, counting reads and writes.</p>
+<div class="eq"><var>t</var><sub>cast</sub> ≈ <span class="frac"><span>27.7 × 10⁹ × 5 bytes</span><span>2.98 × 10¹² bytes/s</span></span> ≈ 46.5 ms</div>
+<p>Against the estimated matrix saving of 72 ms, this retrospective calculation suggests a net saving of about 26 ms. The estimate omits operations on the scales and assumes a copy’s bandwidth. Fusion, caching, intermediate precision and additional passes can change both the amount of traffic and the rate. The estimate is neither a bound nor a measurement of conversion time.</p>
+</details>
+
+<h3>Which layers account for the difference?</h3>
+<p>The model has 80 linear layers inside transformer blocks and one output projection, or <strong>head</strong>, mapping 2,048 hidden dimensions to 128,256 vocabulary logits. The torchao size filter keeps the head and 32 feed-forward layers in FP8. The retained layers account for about 60% of the elements converted. Assuming they would also retain 60% of the overhead gave an expected step time of 351 ms.</p>
+<p>We tested each subset and separately measured the compiler setting that TorchTitan enables with FP8. We checked the actual modules because the built-in filter switch in TorchTitan 0.3.0 silently converted zero layers. TorchTitan passed a configuration object to a filter that expected a linear module. We applied the rule directly to the modules and checked the resulting counts.</p>
+{{fig:fp8_layers}}
+<p>Converting the 80 block layers added 14.3 ms. <strong>The head alone reproduced 60.8 ms of the 75.7 ms increase</strong> with all layers in FP8. The size filter retained the head. The filtered step took 386 ms, 4.4 ms longer than converting every layer, and peak allocation rose from 57 to 62 GiB. The compiler setting by itself had little effect. These differences come from separate comparisons against a common BF16 reference.</p>
+
+<h3>Compiling the output head</h3>
+<p>TorchTitan compiled each transformer block. The output projection sat outside those blocks, making it both the largest linear layer and the only one running outside the compiler. With FP8 on the head alone, matrix kernels saved 15 ms in the profile while ordinary PyTorch kernels added 81 ms. Three copies of FP8 tensors alone took 17 ms, more than the matrix saving. We added a <a href="harness/trainer.py">separate compile call</a> for the head, keeping its dimensions fixed while changing how conversion ran.</p>
+<div class="box pred"><span class="tag">Prediction</span>With the head compiled, the head-only FP8 step would finish between 5 ms faster and 20 ms slower than the BF16 reference. All-layer FP8 would remain slower.</div>
+{{fig:fp8_head_steps}}
+<div class="box res"><span class="tag">Measurement</span><p>With FP8 only on the head, compiling it reduced step time from <strong>368.3 to 300.4 ms</strong>. Applying the same change in BF16 increased step time by 0.8 ms. The compiled FP8 head beat the fastest BF16 control by 7.6 ms, or <strong>2.5%</strong>.</p></div>
+<p>In profiles with the head compiled in both precisions, its three matrix multiplications took 32.5 ms in BF16 and 18.0 ms in FP8. The separate FP8 tensor copies seen with an uncompiled head disappeared.</p>
+<p>In the timing runs, the saving was 8.4 ms when both heads were compiled. The 7.6 ms figure above uses the faster of the two BF16 controls.</p>
+<p>With all 81 layers in FP8 and the head compiled, each step still took 8.2 ms longer than the fastest BF16 step. Peak allocation fell from 47 to 41 GiB. For the head-only FP8 configuration, compiling the head reduced peak allocation from 63 to 47 GiB.</p>
+
+<h3>When does conversion pay off?</h3>
+<p>We can estimate the break-even conversion cost by dividing the matrix time saved by the number of elements converted. This calculation uses the isolated multiplication rates. To approximate the actual cost, we summed the changes in ordinary and compiler-generated kernels that can include conversion work. These kernels can also perform other operations. The table compares both quantities in milliseconds per billion elements.</p>
+<table>
+<thead><tr><th>FP8 on</th><th>Break-even</th><th>Compiled</th><th>Uncompiled</th></tr></thead>
+<tbody>
+<tr><td>Output head</td><td>3.2</td><td><strong>2.3</strong></td><td>16.8</td></tr>
+<tr><td>80 block layers</td><td>2.5</td><td><strong>3.4</strong></td><td>18.5</td></tr>
+</tbody>
+</table>
+<p>Only the compiled head fell below its estimated break-even cost. That agrees with the shorter step for the compiled head and the longer step for the block layers. The table combines profiles from two GPUs with local BF16 controls. The isolated rates and the amount of work the compiler can fuse may change with layer dimensions.</p>
+<p class="small">The uncompiled block estimate comes from a reverse control. With compilation off throughout, converting only the block layers to FP8 more than doubled step time relative to BF16.</p>
+<details class="aside"><summary>Deriving the break-even cost for a linear layer</summary>
+<p>For <var>T</var> tokens, the three matrix products require <var>F</var><sub>layer</sub> FLOPs and the six conversions process <var>E</var> elements.</p>
+<div class="eq paired"><span><var>F</var><sub>layer</sub> = 6 <var>T K D</var></span><span><var>E</var> = 2 (<var>T K</var> + <var>K D</var> + <var>T D</var>)</span></div>
+<p>Using matrix rates <var>R</var><sub>16</sub> and <var>R</var><sub>8</sub>, the layer benefits if conversion costs less than <var>c</var>* seconds per element.</p>
+<div class="eq paired"><span><var>c</var> &lt; <var>c</var>* = <span class="frac"><span><var>F</var><sub>layer</sub></span><span><var>E</var></span></span> · (<span class="frac"><span>1</span><span><var>R</var><sub>16</sub></span></span> − <span class="frac"><span>1</span><span><var>R</var><sub>8</sub></span></span>)</span><span><span class="frac"><span><var>F</var><sub>layer</sub></span><span><var>E</var></span></span> = <span class="frac"><span>3</span><span>1/<var>T</var> + 1/<var>K</var> + 1/<var>D</var></span></span></span>
+<span class="why">The smallest of the three dimensions limits how much arithmetic each converted element represents.</span></div>
+<table>
+<thead><tr><th>Per step</th><th>Output head</th><th>80 block layers</th></tr></thead>
+<tbody>
+<tr><td>Matrix TFLOPs</td><td>25.8</td><td>95.7</td></tr>
+<tr><td>Elements converted, billions</td><td>4.8</td><td>22.9</td></tr>
+<tr><td>FLOPs per element</td><td>5,385</td><td>4,180</td></tr>
+<tr><td>Break-even <var>c</var>*, ms per billion</td><td>3.21</td><td>2.49</td></tr>
+</tbody>
+</table>
+<p class="small">The table uses 16,384 tokens per step. The two rates imply a saving of 0.596 ms per TFLOP. For the blocks, divide the sum of their FLOPs by the sum of their converted elements before multiplying by that saving. The <a href="notes/FP8.md">arithmetic analysis</a> gives the shapes and rates (762 TFLOP/s in BF16 and 1,396 in FP8).</p>
+</details>
+<div class="box open"><span class="tag">Loss and scope</span><p>With the head compiled, final loss after 400 steps was 0.16% above the unoptimized baseline in BF16, 0.91% above it with FP8 on the head alone, and 0.94% above it with FP8 on every linear layer. All three passed the 1% check on one seed. We did not test the size filter with a compiled head, FP8 on the 8B model or longer training. On the 8B shapes the same filter would keep all 161 linear layers, so it would select a different fraction of the model.</p></div>
+<p class="source"><a href="notes/TRACES.md">Kernel breakdown</a> · <a href="notes/FP8_CONTROLS.md">Layer controls</a> · <a href="notes/FP8_HEAD.md">Head compilation</a> · <a href="tests/test_fp8_controls.py">Filter checks</a></p>

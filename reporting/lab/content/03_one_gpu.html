@@ -1,0 +1,76 @@
+<h2 id="t0">T0 · Hardware calibration</h2>
+<div class="box q"><span class="tag">Question</span>Before any training: how fast are a bare matrix multiply, a memory copy, the data loader and the links between GPUs? These are ceilings to read everything else against.</div>
+{{tab:RESULTS|Calibration|0}}
+<p>A bare BF16 matrix multiply reaches 762 TFLOP/s, about three quarters of the 989 on the datasheet. With FP8 inputs already converted it reaches 1,396, so FP8 arithmetic is 1.8 times faster <em>in isolation</em>. That figure matters again in <a href="#t2">the ladder</a>.
+The loader delivers 270 million tokens per second from memory. Data is never the limit here: in the timed runs a step waits 0.15 to 0.36 ms for its batch.</p>
+<p>The link measurements came later, each on the machine that needed it: NVLink inside a node before T3, InfiniBand between nodes before T4. They are shown in those sections.</p>
+
+<h2 id="t1">T1 · Single-GPU BF16 baseline</h2>
+<div class="box q"><span class="tag">Question</span>The 1B model on one GPU with every optional optimization switched off: how much fits, and how fast is it?</div>
+<div class="box pred"><span class="tag">Prediction · Dec 20</span>
+<p>Four sequences of 4,096 tokens fit (peak 71.8 GiB); five would need 84.9 GiB and do not. Baseline MFU 25 to 35%, because nothing is fused and the element-wise work runs as many small kernels.</p></div>
+{{fig:memory}}
+<div class="box res"><span class="tag">Result</span>
+<p><span class="chip missed">missed</span> <strong>Five sequences fit</strong> (72.59 GiB allocated). Six failed in warm-up when an allocation requested 11.74 GiB with 11.29 GiB free. <span class="chip missed">missed</span> <strong>MFU was 41.5%</strong> at batch four, above the expected range: 45,477 tokens per second, 360 ms a step.</p>
+<p><strong>Throughput was lower at batch five</strong>. 31,477 tokens per second, 30.8% less, three runs each with a spread under 1%.</p></div>
+<p><strong>Why the memory model was high.</strong> Each extra sequence added 11.5 GiB of allocation (26.39 to 37.94 from batch one to two) where the model said 13.1. A separate probe that reads the allocator at each phase of a step found one cause:
+TorchTitan clears the gradients before the forward pass (allocation falls from 19.44 to 13.86 GiB at that moment), so gradients and saved activations are never alive together. The model had added them. Just before backward 45.39 GiB were allocated, and the 15.65 GiB from there to the peak
+matches the 15.7 GiB the model allows for the temporaries around the loss (3.9 GiB per sequence).</p>
+<p><strong>Allocator behavior at batch five.</strong> The same probe counted allocator retries: none per step at batch four, two per step at batch five. At five, reserved memory fell from 75.51 GiB before backward to 23.40 GiB after it and grew again the next step:
+the allocator was giving memory back and requesting it again every step. Each batch-five timing process logged 158 memory mapping warnings. The three batch-four processes logged none. The <a href="#app-experiment-tables">capacity table</a> separates these counts from the per-step retries.</p>
+<div class="box lesson"><span class="tag">Batch selection</span>The following tests use batch four, which had the highest throughput of the configurations compared here.</div>
+<div class="box open"><span class="tag">Open</span>The probe shows retries. It does not isolate how many of the lost milliseconds they cost. And not every difference between the CPU model's saved tensors and live CUDA allocations is accounted for.</div>
+
+<h2 id="t2">T2 · The optimization ladder</h2>
+<div class="box q"><span class="tag">Question</span>Switch the optimizations on one at a time, each keeping the ones before: fused AdamW, CUDA graphs, <code>torch.compile</code>, rowwise FP8. What does each buy, with the loss checked?</div>
+<div class="box pred"><span class="tag">Prediction · Dec 20</span>
+<p>Fused AdamW +1 to 3%. CUDA graphs under +3%. Compile the largest step, +10 to 25%, and lower peak memory. FP8 another +10 to 25% over compiled BF16, "well short of 2×". Attention backends within 10% of each other.</p></div>
+{{fig:ladder}}
+{{tab:RESULTS|What each change added|0}}
+<div class="box res"><span class="tag">Result</span>
+<p><span class="chip missed">missed</span> Fused AdamW: +6.0%, twice the top of the range. The profile shows why: the optimizer took 33.57 ms unfused and 11.83 fused.<br>
+<span class="chip held">held</span> CUDA graphs: −0.8%, and 5.6 GiB more memory.<br>
+<span class="chip held">held</span> Compile: +12.4%, and peak memory down from 61.0 to 47.0 GiB.<br>
+<span class="chip missed">missed</span> FP8: <strong>−20.3%</strong>. Wrong sign.<br>
+<span class="chip held">held</span> Attention backends: 45,492 to 47,661 tokens per second, within 5%. These are exploratory timings, two runs each, and only FlexAttention has a matched loss check.</p>
+<p>Best recipe: fused AdamW, CUDA graphs and compile in BF16, 53,756 tokens per second, 18.2% above the baseline, 49% MFU. Every recipe passed the 1% loss check after 400 steps. FP8 came closest to failing at 0.91%.</p></div>
+
+<h3>Why FP8 lost</h3>
+<div class="box lesson"><span class="tag">Updated Dec 28</span>What follows is the explanation as it stood on Dec 25, kept as written. It is incomplete in a way that matters. Two later one-GPU sessions, on other H100 cards, showed that
+FP8 on <em>one</em> layer, the output head, reproduces 60.8 ms of a 75.7 ms gap, and that the head is expensive because TorchTitan does not compile it. With the head compiled, FP8 on the head alone beats compiled BF16 by 7.6 ms and all-layer FP8 loses by 8.2 ms.
+<a href="#fp8a">→ FP8, taken apart</a></div>
+{{fig:fp8}}
+<p>Both things are true at once: FP8 makes the matrix multiplies faster and the step slower. Matrix kernels fell from 154.36 to 84.13 ms. Everything else rose from 62.38 to 218.22 ms. In training, unlike <a href="#t0">the isolated test</a>,
+the inputs have to be converted every time and a scale computed for every row. Kernels with <code>float8</code> in their name account for 24.88 ms per step, and fused kernels with both <code>clamp</code> and <code>exp2</code> in their name for another 82.25 ms.
+Those names point at scaling work, but the same fused kernels also do normalization and activations, and their durations can overlap, so not all of it can be assigned to conversion.</p>
+<div class="box open"><span class="tag">Caveat</span>This is one FP8 recipe (rowwise scaling) on one model size where linear layers are small. It says FP8 is not a free win at 1B on an H100. It does not say FP8 never pays.
+Since Dec 28: it does pay on one layer here, once that layer is compiled (<a href="#t10">T10</a>).</div>
+
+<h3>Batch size and the floor under small steps</h3>
+{{tab:RESULTS|Compiled BF16 by batch size|0}}
+<p>Throughput rises with batch size and the gains shrink: 36,194 tokens per second at one sequence, 53,756 at four. Batches one to three have a single timing run each. The reason shows more sharply at sequence length 1,024:</p>
+{{fig:one_gpu_floor}}
+<p>From 512 to 2,048 tokens per step the step time hardly changes: 107, 114, 115 ms. Doubling the work from one sequence to two cost 1.3 ms. Whatever sets the step at this size is not the GPU's arithmetic. The measurements do not identify it. The candidates are costs that do not depend on the batch, such as launching
+a couple of thousand small kernels and the optimizer's pass over 1.2 billion parameters (33.6 ms unfused).</p>
+<div class="box lesson"><span class="tag">Why this matters later</span>A distributed run with few tokens on each GPU has poor utilization even if all its communication is hidden. So every distributed result below is compared with one GPU doing the same local work, not with an ideal.</div>
+<p>Two forecasts of these points exist. The Dec 20 one assumed 30% of peak at every size and missed the floor entirely (13 ms forecast, 107 measured, at 512 tokens). The second, built from the first two measured points, came closer at three of four new points
+and was worse at 8,192, where it missed by 38 ms.</p>
+{{tab:RESULTS|Testing the single-GPU predictions|0}}
+
+<div class="box wrong"><span class="tag">What went wrong on one GPU</span>
+<ul>
+<li><strong>The first breakdown said the GPU spent zero time on matrix multiplies.</strong> The kernel-name rules had been guesses written before any real trace. The H100's kernels are called <code>nvjet_sm90_…</code> and matched nothing. Fixed, and then checked directly:
+729 of 729 such kernels in the baseline trace link back to PyTorch's <code>aten::mm</code>.</li>
+<li><strong>Step windows were misaligned.</strong> The CPU-side step markers included GPU work launched before profiling began. Events are now tied to their step through the launch that produced them. Every event inside the three measured steps is accounted for
+(1,798 to 2,720 per step, none unmatched).</li>
+<li><strong>Two optional attention backends would not start</strong> (a missing CuTe package, then a missing FlashAttention 3 wheel, then a missing <code>ninja</code>). Each got its own environment so the baseline's package list stayed untouched.</li>
+<li><strong>On a CPU-only machine, before any GPU run:</strong> a placeholder <code>triton</code> package broke PyTorch itself; <code>torchrun</code> hung on a hostname lookup; of the four attention backends only <code>sdpa</code> has a CPU backward pass; a fresh install pulled a <code>tokenizers</code> release whose API TorchTitan does not use.</li>
+</ul></div>
+<details><summary>Things learned from reading TorchTitan before the first GPU run</summary>
+<ul>
+<li>CUDA graphs are on by default for forward and backward, so a "plain" baseline has to switch them off.</li>
+<li>The default attention is FlexAttention, a compiled kernel even when the model is not compiled.</li>
+<li>FSDP is applied even on one GPU, only to install the precision policy: FP32 weights cast to BF16 for the forward pass. There is no autocast.</li>
+<li>RMSNorm runs in FP32. The plain loss is expensive in memory. The stock recipes compute it in chunks for that reason.</li>
+<li>Peak-memory counters are reset at every log line, so a run's peak has to be tracked separately.</li>
+</ul></details>

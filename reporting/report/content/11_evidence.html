@@ -1,0 +1,15 @@
+<h2 id="evidence">Forecast accuracy and scope</h2>
+<p>The measurements cover short pretraining runs on H100 SXM GPUs with this implementation of Llama 3. The results depend on matrix shapes, compilation boundaries, the communication schedule and the available network bandwidth. They do not estimate time to a target loss.</p>
+<p>For predicting a new configuration, separate the model’s arithmetic from the operations needed to execute it. For FP8 that means timing conversion at the relevant layer shape. For distributed training it means identifying which transfers must finish before the next operation starts, then measuring what concurrent transfers do to compute time.</p>
+
+{{forecast_summary}}
+
+<h3 id="data">Supporting data</h3>
+<p>The <a href="REPOSITORY">companion repository</a> contains the code and measurements for these experiments. The links below refer to the same revision as the figures in this report.</p>
+<dl class="findings">
+<dt>Measurements</dt><dd>The <a href="CLAIMS.md">results guide</a> maps comparisons to <a href="data/runs.csv">run records</a>, including calibration, repeat runs and loss checks. The <a href="DATA.md">data dictionary</a> explains the fields and timing conventions.</dd>
+<dt>Forecasts</dt><dd>The <a href="notes/PREDICTIONS.md">prediction log</a> preserves the original estimates and subsequent corrections. It predates the repository export, so the public commit history cannot independently establish the timing of each forecast.</dd>
+<dt>Profiles</dt><dd>The <a href="data/breakdowns">profile summaries</a> and <a href="notes/QUESTIONS.md">follow-up analyses</a> contain the interval counts and matched-call comparisons. Full traces are omitted, which limits independent reconstruction of individual launch timings.</dd>
+<dt>Verification</dt><dd>The <a href="tests/test_article_claims.py">numerical checks</a> and <a href="analysis">analysis scripts</a> operate on the released data. The <a href="README.md">repository instructions</a> list the checks that can run without GPUs.</dd>
+</dl>
+<footer><a href="#overview">Back to overview ↑</a><a href="REPOSITORY">llm-training-profiling · 49d33e4</a></footer>

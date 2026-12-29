@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Where does training time go? · Two reports</title>
+<style>
+:root{--paper:#f8f9fb;--ink:#172335;--soft:#526175;--rule:#dce2e9;--accent:#175ea9;--tile:#fff}
+@media(prefers-color-scheme:dark){:root{--paper:#10151e;--ink:#edf1f6;--soft:#adbbcf;--rule:#303c4e;--accent:#8bbfff;--tile:#171f2b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1020px;padding:clamp(50px,10vh,130px) clamp(20px,5vw,64px);margin:auto}
+h1,h2{line-height:1.12;letter-spacing:-.04em;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,64px);margin:.3em 0}
+h2{font-size:28px;margin:.65em 0 0}
+small{color:var(--accent);font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.13em}
+p{margin:0 0 1.6em;color:var(--soft);max-width:68ch}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:18px;margin:40px 0 32px}
+a{color:var(--accent);text-underline-offset:.2em}
+nav a{padding:clamp(20px,3vw,32px);border:1px solid var(--rule);border-radius:14px;background:var(--tile);color:var(--ink);text-decoration:none;display:flex;flex-direction:column}
+nav a:hover,nav a:focus-visible{border-color:var(--accent)}
+nav p{margin:1em 0 1.7em;font-size:16px}
+strong{margin-top:auto;font-size:16px;color:var(--accent)}
+footer{border-top:1px solid var(--rule);padding-top:20px;font-size:15px;color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+<small>Llama 3 · Training profiles</small>
+<h1>Where does training time go?</h1>
+<p>335 short pretraining runs on 1–32 H100 GPUs. Two views of the same measurements, from single-GPU matrix kernels to communication across four nodes.</p>
+<nav aria-label="Choose a report">
+<a href="report/index.html">
+<small>By topic · 20 figures</small>
+<h2>Technical report</h2>
+<p>Start with the main findings on step time, FP8 conversion, communication overlap and 8B parallelism. Each section links to the supporting evidence.</p>
+<strong>Read the technical report →</strong>
+</a>
+<a href="lab/index.html">
+<small>By experiment · 34 figures</small>
+<h2>Chronological lab report</h2>
+<p>Follow the forecasts, measurements and controls in execution order. Inspect the full run index, experiment tables, errors and open questions.</p>
+<strong>Read the lab report →</strong>
+</a>
+</nav>
+<footer>Both reports work offline. The <a href="https://github.com/ayushgarg70/llm-training-profiling">repository</a> includes the code and data. Use the <a href="https://github.com/ayushgarg70/llm-training-profiling/blob/main/GUIDE.md">reader guide</a> to trace a claim to a run or ask a follow-up with Claude Code or Codex.</footer>
+</main>
+</body>
+</html>

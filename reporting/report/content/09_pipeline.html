@@ -1,0 +1,17 @@
+<h2 id="pipeline">Pipeline parallelism</h2>
+<p>Pipeline parallelism assigns successive groups of layers to different stages. Splitting a batch into microbatches lets one stage start a new forward pass while another stage processes the preceding microbatch. We tested two and four stages on 16 GPUs, sharding within each stage and alternating one forward with one backward pass once the pipeline filled.</p>
+<h3>What the scheduling model predicts</h3>
+<p>For <var>p</var> balanced stages and <var>m</var> microbatches, the simplest schedule model allows <var>m</var> units of useful work and <var>p</var> − 1 units for filling and draining. The latter are often called the pipeline bubble.</p>
+<div class="eq">Ideal busy fraction = <span class="frac"><span><var>m</var></span><span><var>m</var> + <var>p</var> − 1</span></span>
+<span class="why">This also estimates relative throughput if the active stages process each unit of work at the same rate as the reference run.</span></div>
+<p>One microbatch contains one sequence per data-parallel worker. With two stages, eight workers per stage and eight microbatches, a step processes 8 × 8 × 4,096 = 262,144 tokens. This is four times the reference batch. We compare tokens per second per GPU relative to the 16-shard run, which has no pipeline.</p>
+{{fig:pipeline}}
+<h3>Busy time and throughput</h3>
+<p>With two stages and eight microbatches, the ideal busy fraction is 89%. The profile showed 80% busy time, yet the run delivered <strong>96% of the reference throughput</strong>. The pipeline processed more tokens per second of active computation.</p>
+<p>In this pipeline the matrix kernels took about 256 ms per sequence, compared with 289 ms in the fully sharded reference. The reference also had more simultaneous communication. Within that reference we could compare 76 of 483 matrix calls both with and without concurrent communication. Summing the median durations at those positions gave about 30% more matrix time with overlap.</p>
+<p>These measurements support contention as one contributor to the difference. The sample covers only some matrix calls, and changing the layout also changes the work assigned to each stage. The data cannot attribute the entire difference to overlap.</p>
+
+<h3>Why the stages spend time waiting</h3>
+<p>Even a two-stage split with 16 transformer blocks on each side divides the work unevenly. The first stage contains the embedding lookup and the last computes the output scores. With eight microbatches, the stages averaged 199 and 231 ms of GPU work per microbatch. The slower stage limits how frequently the pipeline can accept new work.</p>
+<p>A stage that is ready for the next microbatch can wait inside an NCCL receive. The profiler counts that wait as exposed communication, so the reported interval includes time lost to the pipeline schedule. Treating the whole interval as a network transfer would overstate the benefit of a faster link.</p>
+<p class="source"><a href="notes/LAYOUTS.md">Schedules and stage timings</a> · <a href="notes/QUESTIONS.md">Per-sequence profiles</a></p>

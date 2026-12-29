@@ -1,0 +1,24 @@
+<header>
+<p class="kicker">Lab report <span>/</span> 20–28 December 2026</p>
+<h1 id="start">Where does training time go?</h1>
+<p class="lede">Llama 3 pretraining on 1 to 32 H100 GPUs</p>
+</header>
+<p>We estimated the time, memory and communication required for a training step, then tested the estimates with the 1B and 8B models. Each entry records the forecast available at that point, the measurements and any change to the next experiment.</p>
+{{fig:kpis}}
+<h2 id="register">Experiment log</h2>
+<p>Dates and times use UTC. Test IDs identify the original experiments. Their execution order differs from their numbering. In particular, the 16-GPU layout tests preceded the four-node extension of T4. The analysis of those runs determined the controls in T8.</p>
+<div class="tablewrap"><table class="register">
+<thead><tr><th>Date</th><th>Test and hardware</th><th>Measurements</th></tr></thead><tbody>
+<tr><td>Dec 20</td><td><a href="#model">Model and CPU checks</a></td><td>Parameter counts, FLOPs, saved tensors, sequence order and collective traffic. First estimates of throughput and memory.</td></tr>
+<tr><td>Dec 22</td><td><a href="#t0">T0a</a> · <a href="#t1">T1</a> · <a href="#t2">T2</a><br>1 H100</td><td>Compute and copy rates, memory capacity, BF16 controls and successive optimization tests. 36 run records.</td></tr>
+<tr><td>Dec 23</td><td><a href="#t2">T2 controls</a><br>1 H100</td><td>22 additional runs and 5 profiles. Four more small-batch controls, compiled batch sweep and four attention backends.</td></tr>
+<tr><td>Dec 23</td><td><a href="#t3">T0b · T3</a><br>8 H100s</td><td>NVLink, FSDP, full replication and compilation. Initial 10 runs and 6 profile groups, then 23 runs and 5 profile groups including the 12,288-token midpoint. 91 cumulative records.</td></tr>
+<tr><td>Dec 23–24</td><td><a href="#t4a">T0c · T4</a><br>16 H100s</td><td>Initial 12 bandwidth sweeps and a complete calibration on the training cluster. Two-node scaling, CPU affinity and gradient synchronization. 73 runs and 33 profile groups on Dec 24.</td></tr>
+<tr><td>Dec 25<br>06:17 forecast</td><td><a href="#t5">T5</a> · <a href="#t7">T7</a> · <a href="#t6">T6</a><br>8–16 H100s</td><td>Five 8B layouts, five pipeline schedules and five sequence lengths for the 1B, followed by activation checkpointing, loss and repeat controls. 53 runs and 24 profile groups.</td></tr>
+<tr><td>Dec 25<br>10:55 forecast</td><td><a href="#t4b">T4 extension</a><br>8–32 H100s</td><td>Four-node scaling with 32 shards, two or four replicas, restricted bandwidth and 8B repeats. 37 runs and 13 profile groups.</td></tr>
+<tr><td>Dec 25</td><td><a href="#after">Trace review</a></td><td>Per-collective exposure, matched matrix calls, rank delays, small batches and attention kernel times.</td></tr>
+<tr><td>Dec 25<br>14:15 forecast</td><td><a href="#direct">T8</a><br>8 H100s</td><td>Concurrent communication and matrix work, eight independent jobs and twelve-step profiles. 30 runs, 5 profile groups and 15 benchmark files.</td></tr>
+<tr><td>Dec 28<br>09:25 forecast</td><td><a href="#fp8a">FP8 analysis</a> · <a href="#t9">T9</a><br>1 H100</td><td>Layer filters, compiler setting, output projection and transformer blocks. 26 runs and 6 profiles.</td></tr>
+<tr><td>Dec 28<br>10:44 forecast</td><td><a href="#t10">T10</a><br>1 H100</td><td>Compiled output projection and an uncompiled block control. 25 runs and 5 profiles.</td></tr>
+</tbody></table></div>
+<p class="small">For a specific result, use the <a href="#scorecard">forecast comparison</a> or <a href="#appendix">source tables</a>. The <a href="#app-runs">run index</a> filters by test, model, batch and run ID. Each figure includes its underlying values. All charts and tables work offline.</p>

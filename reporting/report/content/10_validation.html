@@ -1,0 +1,23 @@
+<h2 id="validation">Checking the 8B results</h2>
+<p>We made two sets of forecasts for the 8B model. The first estimated the cost of training a larger model from the 1B profiles. The second used measured 8B runs to estimate the cost of doubling the GPU count. The second comparison held many more properties of the workload fixed.</p>
+
+<h3>From 1B to 8B parameters</h3>
+<p>On 16 GPUs, we fit the time for each kind of GPU work to the 1B profiles at 8,192 and 16,384 tokens per GPU. We then estimated how each term would change for the 8B model at 4,096 tokens per GPU. Matrix work per token scaled with the active parameter count. Attention scaled with layers, width and sequence length. For the remaining work, the model distinguished operations on activations from the cost of moving parameters.</p>
+<p>For full sharding, the forecast was 566 ms per step. The timed runs averaged 517 ms, about 9% below the forecast. The profile shows where the estimates differed.</p>
+{{table:costs}}
+<p class="small">Selected components of the 16-GPU step, averaged across ranks. The table omits the optimizer and exposed communication. The profile and the timing runs were collected separately.</p>
+<p>Matrix products took 24 ms longer than forecast, while attention took 21 ms less. The two errors nearly canceled. The largest remaining error was the 48 ms overestimate of other GPU work, which includes operations on activations and copies associated with sharding.</p>
+
+<h3>From 16 to 32 GPUs</h3>
+<p>For the next test we kept the model, sequence length and tokens per GPU fixed. Doubling the GPU count doubled the global batch. With full sharding, the forecast allowed for more exposed communication and half as many parameters to update on each GPU. For hybrid sharding we allowed extra time to synchronize the additional replicas. For eight-way TP and the four-stage pipeline we simply reused the 16-GPU step times. The TP group exchanging activations and the GPUs sharding each pipeline stage still fit within a node.</p>
+{{table:transfer}}
+<p class="small">Step times with 4,096 tokens per GPU and eight adapters per node. The pipeline uses four stages and four microbatches. The 16-GPU column averages two runs. Each 32-GPU result comes from one timing run.</p>
+<p>Across all four layouts, the largest difference between a forecast and the measured step was about 1.3%. The ordering held, with full sharding fastest at both scales. Under full sharding, the most exposed rank’s communication share rose from 4.7% to 6.0%, while timed steps differed by just 2 ms.</p>
+
+<h3 id="loss-controls">How much did initialization affect loss?</h3>
+<p>For the loss comparison, all layouts ran on 16 GPUs with the same 65,536 tokens per step in the same order. We tested whether each layout finished within 1% of full sharding. An exact repeat of the baseline reproduced the final loss to five decimal places. We then changed only the initial weights in two more baseline runs.</p>
+{{fig:loss}}
+<p>Three of the four alternative layouts fell outside the 1% tolerance. Both changes of initial weights also exceeded it. Hybrid sharding finished below the reference loss, while eight-way TP finished above it.</p>
+<div class="box open"><span class="tag">Limit on the comparison</span>
+<p>Here the layout can change the initial weights even when the seed stays fixed. The timing data establish a throughput ranking. To isolate the effect of a layout on loss, each run would need to load the same saved weights and use the same data and global batch.</p></div>
+<p class="source"><a href="analysis/layout_forecast.py">Scaling from the 1B profiles</a> · <a href="notes/LAYOUTS.md">16-GPU profiles and loss controls</a> · <a href="analysis/wide_forecast.py">32-GPU model</a> · <a href="notes/WIDE.md">32-GPU measurements</a></p>

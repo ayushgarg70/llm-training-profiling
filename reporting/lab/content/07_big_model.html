@@ -1,0 +1,54 @@
+<h2 id="t5">T5 · The 8B model in five layouts</h2>
+<div class="box q"><span class="tag">Question</span>
+<p>Llama-3 8B on 16 GPUs, one 4,096-token sequence per data-parallel rank. Five ways to spread it: 16 shards; 2 replicas of 8 shards; and tensor parallelism 2, 4 or 8 wide with FSDP across the groups.
+Tensor parallelism splits every weight matrix across the GPUs of a group, so each layer needs its activations gathered before attention and before the feed-forward block and scattered after. Which layout is fastest, and why?</p></div>
+<div class="box pred"><span class="tag">Forecast · Dec 25, 06:17 UTC, before any 8B run</span>
+<p>16 shards: 566 ms a step, about 21 ms of exposed communication. Tensor parallelism adds 260 collectives a step that sit between a layer's own operations, on the critical path: 43 ms at 2-way (a tie with 16 shards), 91 ms at 4-way, 188 ms at 8-way.
+<strong>8-way is the slowest layout (668 ms), although its messages use NVLink and FSDP's cross InfiniBand.</strong> Two replicas: 639 ms.</p></div>
+<p><strong>CPU checks.</strong> The throughput counter originally treated every rank as reading a separate batch. Tensor and pipeline ranks in a group share a batch. With the corrected denominator a two-GPU pipeline measured 192.2 tokens/s per GPU, compared with 390.8 in the initial run. First-step losses were 8.10946 on one rank, 8.11329 with two-way tensor parallelism and 8.10884 with two pipeline stages. The <a href="#loss">initialization controls</a> below test the effect of the difference.</p>
+{{fig:layouts8b}}
+{{tab:LAYOUTS|The 8B on 16 GPUs|0}}
+<div class="box res"><span class="tag">Result</span>
+<p><span class="chip held">held</span> Eight-way tensor parallelism had the lowest per-GPU throughput, 25% below full sharding. In the 16-shard profile, 302 ms of collective work overlapped compute and 21 ms was exposed on average. With eight-way tensor parallelism, 205 ms was exposed on average and 210 ms on the most exposed rank, against a 201 ms forecast.</p>
+<p><span class="chip partial">partly</span> <strong>Throughput penalties.</strong> 2-way and 4-way came in 7.5% and 16% behind (forecast: 0% and 4%). Two replicas cost 5.5% (forecast 11%).</p>
+<p><span class="chip held">held</span> 16 shards: 516.9 ms, 9% under forecast, 41.2% MFU. With two sequences per GPU it reaches 48.4% MFU and still fits (58.7 GiB allocated).</p>
+<p><span class="chip held">held</span> With one adapter per node, the step took 1,302 ms. The forecast for communication alone was 1,253 ms.</p></div>
+<h3>Component errors</h3>
+{{tab:LAYOUTS|How the 8B's compute scaled|0}}
+<p>For 16 shards the total was within 9% of the forecast. The individual errors partly cancelled. Matrix multiplies took 9% longer than predicted, attention 26% less time and the remaining work 28% less. The estimate scaled the token-independent FSDP copies (13.6 ms on the 1B) by the parameter ratio of 6.5. The error also affected comparisons derived from the component estimates.</p>
+
+<h2 id="t7">T7 · Pipeline utilization</h2>
+<div class="box q"><span class="tag">Test</span>Split the 8B into two or four stages of eight or four GPUs each, with 2, 4 or 8 microbatches. Under a one-forward, one-backward schedule (1F1B), equal stages would be busy for a fraction <strong>m/(m+p−1)</strong> of the schedule, with m microbatches and p stages.</div>
+<div class="box pred"><span class="tag">Forecast · Dec 25, 06:17 UTC</span>Predicted per-GPU throughput relative to 16 shards was 0.68, 0.82 and 0.92 for two stages with 2, 4 and 8 microbatches, then 0.57 and 0.72 for four stages with 4 and 8. Each prediction was within three percentage points of the formula. The forecast allowed six points of error and specified rejection beyond ten.</div>
+{{fig:pipes}}
+{{tab:LAYOUTS|Pipelines of the 8B|0}}
+<div class="box res"><span class="tag">Result</span>
+<p><span class="chip partial">partly</span> Every pipeline beat the formula by 3 to 7 points and the forecast by 2 to 6: 0.70, 0.85, 0.96, 0.62, 0.78. The share of the step a GPU is busy matched the forecast (0.61, 0.72, 0.80, 0.52, 0.65 against 0.62, 0.75, 0.84, 0.52, 0.66).
+Per-stage GPU work was lower than a proportional share of the unpipelined step. Two stages used 203 and 233 ms per microbatch, compared with 473 ms for the full model in the 16-shard profile.</p></div>
+{{tab:LAYOUTS|Pipelines of the 8B|1}}
+<p>A GPU waiting for its next micro-batch sits in a receive, so the pipeline's idle time shows up in the profile as NCCL time with nothing else running.</p>
+<p>The <a href="#after">matched-kernel analysis</a> compares the same multiplies with different amounts of concurrent communication.</p>
+
+<h2 id="t6">T6 · Sequence length on the 1B</h2>
+<div class="box q"><span class="tag">Question</span>Hold a GPU's work at 16,384 tokens per step and cut it into sequences of 1,024 up to 16,384 tokens. Only attention's work depends on the cut. How does its cost grow?</div>
+<div class="box pred"><span class="tag">Forecast · Dec 25, 06:17 UTC</span>In proportion to length: attention's kernels take 20 ms at 1,024, so 321 ms at 16,384, more than half the step, and above its share of the FLOPs at every length. Memory does not change. One 32,768-token sequence fits only with full activation checkpointing.</div>
+{{fig:seqlen}}
+{{tab:LAYOUTS|Sequence length|0}}
+<div class="box res"><span class="tag">Result</span>
+<p><span class="chip held">held</span> Only attention changes, and memory does not move (47.97 to 48.03 GiB).</p>
+<p><span class="chip missed">missed</span> Attention's kernel time is not proportional to length: 20, 33, 59, 107, 198 ms. Sixteen times the length costs under ten times the time. The step at 16,384 is 486 ms against a forecast of 610 ms. Attention's share of the step falls <em>below</em> its share of FLOPs from 4,096 on (40.8% against 46.5% at 16,384), and MFU rises with length, 41.8% to 47.2%.</p>
+<p>Full activation checkpointing at 16,384 costs 24% of the step and saves 45% of the memory (26.4 against 48.0 GiB). With it one 32,768-token sequence trains at 1.6 s a step in 51 GiB.</p></div>
+{{fig:attention_kernels}}
+<p>The forecast extrapolated through zero. In the traces the forward kernel added 203 µs per extra 1,024 tokens of sequence length, leaving a fitted intercept of about 137 µs of the 341 µs at length 1,024 (40%). The extrapolation counted that fixed component sixteen times. With a fixed total token count, input and output traffic could contribute a length-independent term. The trace alone does not identify its source.</p>
+
+<h2 id="loss">Loss checks across layouts</h2>
+<p>Loss comparisons used the same seed, data order and global batch. The single-GPU checks ended within 1% of the baseline (largest difference 0.91% for FP8). The four eight-GPU modes finished within 0.05% of each other.</p>
+<p>The 8B checks covered 400 steps, with 380 retained for timing.</p>
+{{tab:LAYOUTS|Loss after 400 steps|0}}
+<div class="box wrong"><span class="tag">Initialization confound</span>
+<p>Two replicas ended 1.24% below the 16-shard baseline and 8-way tensor parallelism 1.12% above: two of three outside the 1% rule. The runs read identical batches, but their <em>first-step</em> losses already differed (12.2495, 12.2737, 12.2501, 12.2387).
+Each layout builds its model differently and so draws different initial weights from the same seed.</p></div>
+<div class="box pred"><span class="tag">Control forecast · 08:53 UTC</span>
+<p>A repeat with 16 shards should finish within 0.2%. Two other initializations should finish at least 0.5% away. If both finish within 0.3%, the initial weights alone are an insufficient explanation for the layout differences.</p></div>
+<p><span class="chip held">held</span> The repeat again ended at 5.43565. The two other seeds finished 3.11% and 1.05% away. The largest observed layout difference (2.03%) falls within the observed variation across initializations. The 32-GPU comparisons made later also started from different weights and differed by 0.52% and 0.60%.</p>
+<div class="box open"><span class="tag">Limit</span>The 1% criterion cannot isolate a layout effect under these conditions. A parity test would load one saved initialization in every layout.</div>

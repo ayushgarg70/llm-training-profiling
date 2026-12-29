@@ -1,0 +1,28 @@
+<h2 id="layouts">Partitioning the 8B model</h2>
+<p>For 8 billion parameters, FP32 weights, gradients and two optimizer buffers require about 120 GiB. The model state alone exceeds the capacity of one H100. We compared five ways to distribute it across 16 GPUs on two nodes, with all network adapters available.</p>
+<h3>Holding the global batch fixed</h3>
+<p>Each step uses sixteen different sequences of 4,096 tokens, or 65,536 tokens in total. The comparison holds the model, precision and number of tokens fixed while changing how the GPUs cooperate.</p>
+<ul class="compact">
+<li><strong>Full sharding.</strong> Each rank gathers the weights of a layer, then processes its own sequence. The state is partitioned across all 16 GPUs.</li>
+<li><strong>Hybrid sharding.</strong> Each node holds a replica sharded over its eight GPUs. Weight gathers stay on the node. Matching shards on different nodes synchronize their gradients.</li>
+<li><strong>Tensor parallelism (TP).</strong> A group of <var>k</var> GPUs on one node partitions each matrix product. The group works together on <var>k</var> sequences. FSDP shards the state across groups. We tested groups of two, four and eight.</li>
+</ul>
+<div class="eq"><var>Q</var> = <span class="frac"><span>16</span><span><var>k</var></span></span> groups × <var>k</var> sequences per group × 4,096 tokens
+<span class="why">For eight-way TP there are two groups, each processing eight sequences. Counting a group’s tokens separately for every rank would overstate throughput eightfold.</span></div>
+{{fig:layouts}}
+<p>Full sharding gave the shortest step at 517 ms. Eight-way TP delivered <strong>25% fewer tokens per second</strong> and raised peak allocated memory from 32 to 49 GiB per GPU. The forecast had put two-way TP level with full sharding and four-way TP only 4% behind. Measured throughput was 7.5% and 16% lower, respectively.</p>
+
+<h3>Communication within a layer</h3>
+<p>Full sharding can fetch the next block’s weights before the current block finishes. A tensor-parallel exchange carries an intermediate result of the current block, so its consumer must wait. The difference is visible when we separate NCCL time into overlapping and exposed intervals.</p>
+{{fig:layout_comm}}
+<p>On average, the eight-way TP layout added 37 ms of total NCCL activity per GPU but <strong>184 ms of exposed communication</strong>. Much less of that activity coincided with computation. The forecast for the most exposed rank was 201 ms, close to the observed 210 ms.</p>
+<details class="aside"><summary>Why the forecast counts 260 tensor-parallel collectives</summary>
+<p>With sequence parallelism, each rank holds part of the sequence between matrix products. An all-gather assembles activations before attention. A reduce-scatter combines partial results after the output projection and splits them again. The feed-forward sublayer uses the same pair.</p>
+<p>Each block therefore has four collectives in forward and four in backward. Across 32 blocks this gives 256, plus four at the embedding and output boundaries. These operations are additional to the FSDP transfers. The <a href="analysis/layout_forecast.py">layout model</a> prices each using the measured bandwidth and the activation size.</p>
+</details>
+<p>The ranking is specific to the network tested. Restricting full sharding to one adapter per node increased the 8B step from 517 ms to 1.30 seconds. At that bandwidth, the estimated time for the collectives alone was 1.25 seconds. We did not repeat all five layouts under this restriction.</p>
+
+<h3>Increasing the batch under full sharding</h3>
+<p>The fastest layout also left the most memory available. We used that capacity for a second 4,096-token sequence per GPU. Peak allocation rose from 32 to 59 GiB and throughput increased from 7,924 to 9,297 tokens/s per GPU, a <strong>17% gain</strong>. MFU rose from 41% to 48%.</p>
+<p>This additional run changed the global batch from 65,536 to 131,072 tokens per update. It measures the benefit of processing more tokens per step when the training setup permits a larger batch. The fixed-batch comparison above isolates the choice of layout.</p>
+<p class="source"><a href="notes/LAYOUTS.md">16-GPU comparison</a> · <a href="notes/WIDE.md">32-GPU repeats</a></p>

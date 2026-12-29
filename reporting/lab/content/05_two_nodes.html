@@ -1,0 +1,37 @@
+<h2 id="t4a">T4 · Two nodes and the InfiniBand sweep</h2>
+<div class="box q"><span class="tag">Dec 23–24 · Hypothesis</span>
+<p>With 16 shards, each FSDP gather and scatter crosses a node boundary. If the first gather and last scatter account for most of the exposed time, reducing the number of active network adapters per node should increase exposure approximately in proportion to inverse bandwidth.</p></div>
+<h3>The network, measured first</h3>
+{{fig:ib_cards}}
+<div class="box pred"><span class="tag">Prediction · Dec 23, 11:04 UTC</span>Gather and scatter across 16 GPUs: 250 to 380 GB/s with 8 cards; 120 to 200, 60 to 100 and 30 to 50 with 4, 2 and 1. An all-reduce between one GPU on each node: the same with 1 card as with 8, within 15%.</div>
+<p><span class="chip held">held</span> 308 to 324 GB/s with eight cards; 186 to 192, 96 and 48 with four, two and one. The two-node calibration sweeps of Dec 23 and Dec 24 agreed within 2% at matched settings. <span class="chip missed">missed</span> The single-pair all-reduce with one card: 15.6 GB/s, 39% of the eight-card value.</p>
+<p>With these rates the end-collective forecast was frozen at 18:51 UTC, before the first two-node training run: exposed communication on the most exposed GPU of 3.9%, 5.7%, 10.0% and 17.5% of the step at 16,384 tokens per GPU with 8, 4, 2 and 1 cards.</p>
+<h3>One-node control and CPU affinity</h3>
+<p>The 4,096-token one-node control took <strong>137.7 ms</strong> on one node of the Dec 24 cluster, compared with 111.1 ms for T3 on Dec 23. With 16 GPUs the step stayed between 136 and 139 ms from 512 through 4,096 tokens per GPU. The discrepancy was already present before any traffic crossed InfiniBand.</p>
+<ol>
+<li><strong>GPU work.</strong> Rank 0 spent 46.0 vs 43.6 ms in matrix multiplies. The 53 collectives summed to 38.1 vs 39.0 ms with similar first-gather and last-scatter durations (2.56 / 5.17 vs 2.55 / 5.16 ms). The remaining difference included idle intervals and collectives waiting for peers.</li>
+<li><strong>Host work.</strong> PyTorch bookkeeping took 1.2–1.3× as long across ranks. The CPU time for <code>aten::mm</code> rose from 21.1 to 25.6 µs and the FSDP copy from 215 to 269 µs. Kernel launch time was similar. The host overhead alone appeared insufficient to explain the increase from 81 to 137 ms at small batches.</li>
+<li><strong>Process count.</strong> Single-GPU controls took 117.0, 138.6 and 325.5 ms against 114.0, 133.0 and 325.3 ms on the single-GPU reference from Stage 1, a difference of 0–4%. With eight processes on one node, the sweep from 512 to 16,384 tokens gave 135.6, 93.9, 93.7, 137.7, 184.4 and 310.6 ms. A repeat at 1,024 tokens took 139.8 ms after the initial 93.9 ms.</li>
+<li><strong>Affinity control.</strong> Each node exposed two sockets of 64 virtual cores. GPUs 0–3 were local to the first socket and 4–7 to the second. With <code>TP_PIN=16</code> each process used <code>os.sched_setaffinity</code> to restrict itself to 16 cores on its GPU’s socket. One node took <strong>115.2 ms</strong> at 4,096 tokens and 92.1 ms at 512 (unpinned repeats at 512 took 135.6, 137.0 and 138.2 ms).</li>
+</ol>
+{{fig:pinning}}
+{{tab:CLUSTER|Every rank pinned|0}}
+<div class="box res"><span class="tag">Selection of runs</span>
+<p>Affinity eliminated the roughly 45 ms penalty observed in the slower state. Pinned runs matched the T3 reference from 8,192 tokens upward and took 4–12 ms longer below it. The first 40 runs and 27 profiles were unpinned. The scaling comparisons below use the pinned repeats, including the four- and two-adapter profiles repeated at 16,384 tokens on Dec 25. The exact cause of the two unpinned states remains unresolved.</p></div>
+<h3>Two-node scaling after pinning</h3>
+<p>With all eight adapters, the two-node step differed from the one-node step by 0–4 ms. The +3.5 and +3.9 ms differences at 1,024 and 2,048 tokens include a shift between <a href="#after">two step durations</a> observed even on one node. Per-GPU throughput at 4,096 and 16,384 tokens was 98.0% and 99.2% of the one-node reference.</p>
+{{fig:cards_step}}
+<p><strong>Reducing bandwidth increased step time.</strong> At 4,096 tokens per GPU: 118.8 ms with 8 cards, 126.0 with 4, 145.0 with 2, 250.1 with 1, against about 115 on one node. With one card the step is communication-bound at every batch that fits: 250.1, 261.1 and 367.9 ms at 4,096, 8,192 and 16,384 tokens.</p>
+{{fig:cards_exposed}}
+<p><span class="chip held">held</span> <strong>Exposed communication follows 1 / bandwidth.</strong> At 16,384 tokens per GPU, the most reliable profile size, the most exposed GPU spends 4.7%, 6.6%, 10.9% and 20.0% of the step exposed with 8, 4, 2 and 1 cards (forecast 3.9%, 5.7%, 10.0%, 17.5%).
+The forecast is low by a few milliseconds everywhere and right about the shape. The two collectives it is built on take 3.3 and 5.9 ms with 8 cards and 20.1 and 40.7 ms with one: their duration scales approximately with inverse bandwidth.</p>
+<p>The first full-bandwidth 16-GPU sweep crossed below 5% between 8,192 and 16,384 tokens. A later 16-GPU control measured 5.1% at the upper endpoint. With two adapters or one, exposure exceeded 5% at every tested size.</p>
+<p><strong>Full sharding was faster at full bandwidth.</strong> Two replicas of eight shards took 130.1 and 185.3 ms at 4,096 and 8,192 tokens against 118.8 and 174.0 for 16 shards: the per-layer gradient all-reduce between the nodes costs more than FSDP's gathers and scatters across them.
+A two-replica step has 70 collectives: FSDP's 53 plus 17 gradient all-reduces. With one card per node the order flips at 4,096 tokens (194.6 against 250.1 ms).</p>
+
+<p class="small">The 174.0 ms above is the Dec 24 measurement (174.009 ms). The Dec 25 repeat on the second two-node cluster took 173.848 ms. The technical report uses their mean, 173.9 ms.</p>
+<h3>Scored against the predictions</h3>
+{{tab:PREDICTIONS|Stage 3 results against|1}}
+{{tab:PREDICTIONS|Stage 3 results against|2}}
+<div class="box open"><span class="tag">Profile limitation</span>
+<p>Below 16,384 tokens per GPU, a profiled 16-GPU run could include 35–150 ms of idle time on a lagging rank. Its peers waited inside NCCL calls, which counted as exposed communication. Pinning reduced the delay but did not eliminate it. This affects the interpretation of the <a href="#t4b">four-node forecast</a>. Trace comparisons match collectives by type as well as position.</p></div>

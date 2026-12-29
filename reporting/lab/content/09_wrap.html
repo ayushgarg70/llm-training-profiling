@@ -1,0 +1,146 @@
+<h2 id="scorecard">Forecasts and measurements</h2>
+<p>The <a href="#app-predictions">forecast log</a> gives the thresholds and rejection criteria. Follow-up tests have separate timestamps. Each row retains the baseline used when the forecast was made.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Forecast</th><th>Written</th><th>What it got right</th><th>What it got wrong</th></tr></thead>
+<tbody>
+<tr><td>One GPU (Stage 1)</td><td>Dec 20, before any GPU</td><td>FLOPs and parameter counts exact; saved activations exact on the CPU; compile is the biggest step</td>
+<td>Baseline MFU (41.5%, expected 25 to 35%); FP8's sign; five sequences fit where it said four</td></tr>
+<tr><td>One node: the hide threshold</td><td>Dec 23, before NVLink was measured</td><td>Isolated communication time, within 1.25 to 1.56 times</td>
+<td>The threshold itself, by six to nine times: it assumed all compute can overlap all transfer</td></tr>
+<tr><td>One node: after reading the traces</td><td>Dec 23, 09:19 UTC</td><td>Ten of twelve, including the one-GPU control and the 12,288 midpoint</td><td>A collective count off by one</td></tr>
+<tr><td>Two nodes</td><td>Dec 23 and 24</td><td>Network bandwidth; the shape of exposure against card count; FSDP beats replicas</td>
+<td>Exposure low by a few ms everywhere; nothing asked whether processes keep their CPU cores</td></tr>
+<tr><td>The 8B, pipelines, sequence length</td><td>Dec 25, 06:17 UTC</td><td>Slowest layout; tensor parallelism's blocking communication (201 ms forecast, 205 ms mean, 210 ms maximum); memory fits</td>
+<td>Sizes at 2 and 4-way tensor parallelism; attention against length; pipelines too slow by 12 to 17%</td></tr>
+<tr><td>32 GPUs</td><td>Dec 25, 10:55 UTC</td><td>Isolated collective time (1.34 forecast, 1.32 measured); one card; the 8B within 1.3%</td>
+<td>Exposure grew less than isolated collective time</td></tr>
+<tr><td>Concurrent work (T8)</td><td>Dec 25, 14:15 UTC and follow-ups</td><td>15 of 16 including the independent jobs, neighboring GPUs and matched multiplies</td><td>The forecast allowed less than half the all-gather slowdown for a local copy. It equaled or exceeded that slowdown at two shapes.</td></tr>
+<tr><td>FP8 by subsets of layers</td><td>Dec 28, 09:25 and 09:53 UTC</td><td>Compiler setting alone changed step time by 0.2%. once the head was suspected, all four split predictions held</td>
+<td>The size filter: 351 ms forecast, 385.7 measured, slower than converting everything</td></tr>
+<tr><td>The head, compiled</td><td>Dec 28, 10:44 UTC</td><td>Conversion time tracked compilation; seven of nine lines</td>
+<td>Head-only FP8 improved step time by more than the predicted 5 ms</td></tr>
+</tbody></table></div>
+<h3>Individual tests</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Written</th><th>Prediction</th><th>Measured</th><th></th></tr></thead>
+<tbody>
+<tr><td rowspan="10">Dec 20<br>one GPU</td><td>Parameter counts and FLOPs per token</td><td>Equal to TorchTitan's own</td><td><span class="chip held">held</span></td></tr>
+<tr><td>Saved activations: 91,460 bytes per token on the test model</td><td>91,460 (autograd graph, on CPU)</td><td><span class="chip held">held</span></td></tr>
+<tr><td>Four 4,096-token sequences fit, five do not (84.9 GiB)</td><td>Five fit at 72.6 GiB, and train 31% slower</td><td><span class="chip missed">missed</span></td></tr>
+<tr><td>Baseline MFU 25 to 35%</td><td>41.5%</td><td><span class="chip missed">missed</span></td></tr>
+<tr><td>Fused AdamW +1 to 3%</td><td>+6.0%</td><td><span class="chip missed">missed</span></td></tr>
+<tr><td>CUDA graphs under +3%</td><td>−0.8%</td><td><span class="chip held">held</span></td></tr>
+<tr><td>Compile +10 to 25%, less memory</td><td>+12.4%, 61.0 → 47.0 GiB</td><td><span class="chip held">held</span></td></tr>
+<tr><td>FP8 +10 to 25% over compiled BF16</td><td>−20.3%</td><td><span class="chip missed">wrong sign</span></td></tr>
+<tr><td>Attention backends within 10%</td><td>Within 5%</td><td><span class="chip held">held</span></td></tr>
+<tr><td>Small one-GPU steps at 30% of peak</td><td>A floor near 107 to 115 ms below 2,048 tokens</td><td><span class="chip missed">missed</span></td></tr>
+<tr><td rowspan="4">Dec 23<br>one node</td><td>Communication hides from about 1,397 tokens per GPU</td><td>Between 8,192 and 12,288</td><td><span class="chip missed">6 to 9× off</span></td></tr>
+<tr><td>A step's communication takes 27.6 ms in isolation</td><td>34.4 to 42.9 ms</td><td><span class="chip partial">1.25 to 1.56×</span></td></tr>
+<tr><td>Twelve numbers after the trace review (control, midpoint, never-reshard, replicated, repeats)</td><td>Ten inside their ranges</td><td><span class="chip held">10 of 12</span></td></tr>
+<tr><td>Never-reshard runs 37 collectives</td><td>36</td><td><span class="chip missed">missed</span></td></tr>
+<tr><td rowspan="7">Dec 23–24<br>two nodes</td><td>InfiniBand bandwidth with 8, 4, 2, 1 cards</td><td>Inside every range, on two clusters</td><td><span class="chip held">held</span></td></tr>
+<tr><td>One-pair all-reduce the same with 1 card as with 8</td><td>39% of it</td><td><span class="chip missed">missed</span></td></tr>
+<tr><td>16-shard step at 8,192 and 16,384: 171 and 308 ms</td><td>174.0 and 311.8 pinned</td><td><span class="chip held">held</span></td></tr>
+<tr><td>Most exposed GPU at 16,384 with 8, 4, 2, 1 cards: 3.9, 5.7, 10.0, 17.5%</td><td>4.7, 6.6, 10.9, 20.0% pinned</td><td><span class="chip held">shape held, low</span></td></tr>
+<tr><td>Most exposed GPU at 8,192: 5.5 to 9.0%</td><td>14.3% pinned</td><td><span class="chip missed">missed</span></td></tr>
+<tr><td>Replicas no faster than shards with 8 cards; faster with 1</td><td>Observed in both cases</td><td><span class="chip held">held</span></td></tr>
+<tr><td><em>Not asked:</em> do eight processes per node keep their CPU cores?</td><td>No: 45 ms per step until pinned</td><td><span class="chip missed">not predicted</span></td></tr>
+<tr><td rowspan="9">Dec 25<br>8B, pipelines, length</td><td>8-way tensor parallelism is the slowest layout; 201 ms of its communication cannot hide</td><td>Slowest, 25% behind; 205 ms</td><td><span class="chip held">held</span></td></tr>
+<tr><td>2-way ties with 16 shards, 4-way 2 to 8% behind</td><td>7.5% and 16% behind</td><td><span class="chip partial">order only</span></td></tr>
+<tr><td>Two replicas 8 to 16% slower</td><td>5.5%</td><td><span class="chip missed">missed</span></td></tr>
+<tr><td>16 shards 566 ms within 15%</td><td>516.9 ms; pieces off by +9, −26, −28%</td><td><span class="chip held">held, by cancellation</span></td></tr>
+<tr><td>One card: about 1,630 ms</td><td>1,302 ms: 4% above the communication estimate</td><td><span class="chip held">held, at the edge</span></td></tr>
+<tr><td>Pipelines within 6 points of 0.68, 0.82, 0.92, 0.57, 0.72</td><td>All five above: 0.70, 0.85, 0.96, 0.62, 0.78</td><td><span class="chip partial">4 of 5, one-sided</span></td></tr>
+<tr><td>Attention grows in proportion to sequence length</td><td>16× the length, 9.7× the time</td><td><span class="chip missed">missed</span></td></tr>
+<tr><td>Memory independent of sequence length; 32,768 fits with checkpointing</td><td>48.0 GiB at every length; 51 GiB</td><td><span class="chip held">held</span></td></tr>
+<tr><td>Every layout's loss within 1% of 16 shards</td><td>−1.24%, +1.12%, +0.05%, +2.03%</td><td><span class="chip missed">missed as written</span></td></tr>
+<tr><td rowspan="7">Dec 25<br>32 GPUs</td><td>Collectives alone 1.34× slower among 32 than 16 (1.04× on one card)</td><td>1.32× and 1.04×</td><td><span class="chip held">held</span></td></tr>
+<tr><td>Step 1.13, 1.04, 1.01× the 16-shard step</td><td>1.035, 1.007, 1.005×</td><td><span class="chip partial">too pessimistic</span></td></tr>
+<tr><td>Exposed time grows by the same 1.34×</td><td>0.98, 1.27, 1.09×</td><td><span class="chip missed">missed</span></td></tr>
+<tr><td>5% line just missed at 16,384 (6.2%)</td><td>5.7%</td><td><span class="chip held">held</span></td></tr>
+<tr><td>One card: 259, 264, 369 ms</td><td>258.9, 267.7, 371.5</td><td><span class="chip held">held</span></td></tr>
+<tr><td>Four replicas beat 32 shards on one card</td><td>282 vs 268 ms</td><td><span class="chip missed">missed</span></td></tr>
+<tr><td>The 8B in four layouts</td><td>All within 1.3%</td><td><span class="chip held">held</span></td></tr>
+<tr><td rowspan="7">Dec 25<br>hidden communication</td><td>Eight independent one-GPU runs: the step within 2% of one GPU alone</td><td>1.003, 1.012, 0.995</td><td><span class="chip held">held</span></td></tr>
+<tr><td>Multiplies beside all-gathers: 1.35 to 1.65× (1B, 4,096 tokens), 1.2 to 1.45× (1B at 16,384; 8B)</td><td>1.58 to 1.59; 1.25 to 1.33; 1.38 to 1.44</td><td><span class="chip held">held</span></td></tr>
+<tr><td>A plain copy slows them less than half as much as an all-gather</td><td>As much or more at two shapes, 0.6 to 0.74 of it at the third</td><td><span class="chip missed">missed</span></td></tr>
+<tr><td>Neighbours' communication: no effect on a GPU that is not communicating</td><td>1.002 to 1.009</td><td><span class="chip held">held</span></td></tr>
+<tr><td>Nothing after the overlap ends (within 3%)</td><td>1.001 to 1.020</td><td><span class="chip held">held</span></td></tr>
+<tr><td>4,096 tokens: calls beside NCCL 1.35 to 1.65× one GPU alone, 6 to 10 ms extra a step</td><td>1.587; 9.4 ms</td><td><span class="chip held">held</span></td></tr>
+<tr><td>16,384 tokens: one GPU 152 to 162 ms of multiplies, eight shards 8 to 20 ms more, beside NCCL 1.2 to 1.45×</td><td>155.1 ms; 15.7 ms; 1.342</td><td><span class="chip held">held</span></td></tr>
+<tr><td rowspan="8">Dec 28<br>FP8 by layers</td><td>The Dec 22 pair repeats on another card</td><td>304.8 → 305.6 and 382.6 → 381.3 ms</td><td><span class="chip held">held</span></td></tr>
+<tr><td>With torchao's size filter (33 layers): about 351 ms</td><td>385.7 ms, slower than all 81 layers (381.3)</td><td><span class="chip missed">missed</span></td></tr>
+<tr><td>Compiler setting alone, 0–3%</td><td>+0.2%</td><td><span class="chip held">held</span></td></tr>
+<tr><td>Filtered FP8: 51 to 55 GiB; loss no worse than all-layer FP8</td><td>62.0 GiB; +0.92% against +0.90%</td><td><span class="chip missed">both missed</span></td></tr>
+<tr><td>FP8 on the head alone: 40 to 75 ms slower</td><td>+60.8 ms</td><td><span class="chip held">held</span></td></tr>
+<tr><td>FP8 on the 80 block layers: at most 30 ms slower</td><td>+14.3 ms</td><td><span class="chip held">held</span></td></tr>
+<tr><td>FP8 on the 48 small layers: near compiled BF16</td><td>+4.2 ms</td><td><span class="chip held">held</span></td></tr>
+<tr><td>Head plus blocks add up to all 81</td><td>75.0 against 75.7 ms</td><td><span class="chip held">held</span></td></tr>
+<tr><td rowspan="7">Dec 28<br>the head compiled</td><td>Compiling the head with no FP8 changes nothing</td><td>+0.8 ms, same loss</td><td><span class="chip held">held</span></td></tr>
+<tr><td>FP8 on the head alone, head compiled: 5 ms faster to 20 ms slower than compiled BF16</td><td>7.6 ms faster</td><td><span class="chip partial">too timid</span></td></tr>
+<tr><td>FP8 on all 81, head compiled: 8 to 36 ms slower, 40 to 50 GiB</td><td>+8.2 ms, 41.0 GiB</td><td><span class="chip held">held, at the edge</span></td></tr>
+<tr><td>Nothing compiled: FP8 on the block layers 230 to 420 ms slower</td><td>+371.4 ms</td><td><span class="chip held">held</span></td></tr>
+<tr><td>ms per billion elements converted: head compiled 3 to 5, blocks uncompiled 13 to 21</td><td>2.3 and 18.5</td><td><span class="chip held">reading held</span></td></tr>
+<tr><td>Loss of FP8 on the head alone (head compiled): +0.1 to +0.9%</td><td>+0.91%</td><td><span class="chip partial">by 0.01 of a point</span></td></tr>
+<tr><td><em>Not asked:</em> would any FP8 recipe beat compiled BF16?</td><td>The head alone, compiled, 2.5% faster</td><td><span class="chip missed">not predicted</span></td></tr>
+</tbody></table></div>
+{{fig:errors5}}
+<h2 id="wrong">Model and measurement errors</h2>
+<h3>Assumptions revised by the tests</h3>
+<div class="tablewrap"><table><thead><tr><th>What</th><th>How it was caught</th><th>What replaced it</th></tr></thead><tbody>
+<tr><td>The hide-threshold formula (1,397 tokens)</td><td>First eight-GPU sweep: 20% exposed at 4,096 tokens</td><td>End-collective model: two transfers that can never hide, <a href="#t3">one node</a></td></tr>
+<tr><td>Memory: gradients and saved activations counted as alive together</td><td>Batch 5 fit; an allocator probe by phase</td><td>Noted, <a href="#t1">not re-modelled</a></td></tr>
+<tr><td>FP8 as a speedup at this size</td><td>The ladder, then the profile</td><td>Conversion and scaling cost more than the multiplies save, <a href="#t2">ladder</a>. Itself replaced on Dec 28, next two rows</td></tr>
+<tr><td>"FP8 lost because we converted layers that are too small" (torchao's size filter as the fix)</td><td>The filtered run was slower than converting everything</td><td>One layer, the head, carries 60.8 of 75.7 ms, <a href="#t9">T9</a></td></tr>
+<tr><td>"A billion elements cost the same to convert wherever they are"; and the head is expensive because it is large</td><td>The head compiled; the blocks uncompiled</td><td>Cost follows compilation: 17 to 19 ms per billion uncompiled, 2 to 3.5 compiled, <a href="#t10">T10</a></td></tr>
+<tr><td>One-GPU throughput at a fixed share of peak</td><td>Controls at 512 to 2,048 tokens</td><td>A floor plus a marginal rate, <a href="#t2">ladder</a></td></tr>
+<tr><td>The 8B's "everything else" scaled by parameter count</td><td>The 8B profile, piece by piece</td><td>Not rebuilt, <a href="#t5">the 8B</a></td></tr>
+<tr><td>Attention time proportional to length</td><td>Five lengths profiled</td><td>A fixed part per call plus a growing part, <a href="#t6">sequence length</a></td></tr>
+<tr><td>The bubble formula as the pipeline's only loss</td><td>All five shapes above it</td><td>The yardstick was slowed by its own hidden communication, <a href="#after">afterwards</a></td></tr>
+<tr><td>Exposed time grows like isolated collective time</td><td>32 GPUs</td><td>Only bandwidth-bound collectives are exposed, <a href="#after">afterwards</a></td></tr>
+<tr><td>A 1% loss rule across layouts</td><td>Two of three 8B layouts outside it; a mid-session control</td><td>"No difference beyond initial weights", <a href="#loss">loss</a></td></tr>
+<tr><td>NCCL's kernels in particular slow the multiplies beside them</td><td>A plain copy inside the GPU in the same benchmark</td><td>Any second kernel on the GPU does it; what they compete for is open, <a href="#direct">follow-up</a></td></tr>
+</tbody></table></div>
+<h3>Measurement and analysis checks</h3>
+<div class="tablewrap"><table><thead><tr><th>What</th><th>How it was caught</th><th>Effect or correction</th></tr></thead><tbody>
+<tr><td>Breakdown reported zero matrix-multiply time</td><td>Read the first real trace: H100 kernels are named <code>nvjet_…</code></td><td>None published; rules rewritten and checked against <code>aten::mm</code> links (729 of 729)</td></tr>
+<tr><td>Step windows included work launched before profiling</td><td>Totals did not add up</td><td>Windows rebuilt from kernel launches</td></tr>
+<tr><td>"Most exposed GPU" read as "the GPU that holds the step up"</td><td>Per-collective review: it is the GPU that got ahead</td><td>Least-exposed sum reported beside it from then on</td></tr>
+<tr><td>Forty unpinned two-node runs</td><td>The one-node control was 26 ms slow</td><td>Pinned repeats used for the scaling comparison</td></tr>
+<tr><td>"The host's single thread paces the step"</td><td>Controls: one GPU alone was fine, repeats were bimodal</td><td>Pinning removed the slower state</td></tr>
+<tr><td>32-GPU forecast built on profiles the notes said not to use</td><td>Afterwards, from the per-GPU idle times</td><td>A forecast line wrong by 23 points at 4,096 tokens; a control that "failed" for the wrong reason</td></tr>
+<tr><td>"Exposure is not comparable between clusters"</td><td>Afterwards: the least exposed GPU agrees across clusters</td><td>Cross-cluster comparisons depend on rank skew</td></tr>
+<tr><td>Contention test grouped by kernel name</td><td>Ratios from 0.16 to 3.35</td><td>Replaced by matching the same call position</td></tr>
+<tr><td>Using a single slowdown ratio across configurations</td><td>The same-call ratio was 1.5 on the measured node versus the assumed 1.3</td><td>The matched control explained nearly the full difference</td></tr>
+<tr><td>Benchmark showed a GPU slowed 14 to 16% by its neighbours' communication</td><td>The control condition was slow in the same file: a GPU is slower right after a burst</td><td>Repeats used 200 ms of idle time between bursts</td></tr>
+<tr><td>Recorder double-counted tokens under tensor and pipeline parallelism</td><td>A CPU rehearsal before the session</td><td>None</td></tr>
+<tr><td>A hand calculation in a breakdown test double-counted two overlapping kernels</td><td>The test disagreed with the code; the code was right</td><td>None</td></tr>
+<tr><td>"The ladder's compile step compiles the model" (never checked what it covers)</td><td>Reading <code>apply_compile</code> on Dec 28: each block, not the head</td><td>The ladder's FP8 rung measured mostly an uncompiled layer; six days with the wrong explanation</td></tr>
+<tr><td>Split recipes named the head <code>output</code> (it is <code>lm_head</code>)</td><td>Counting FP8 layers on CPU before the run</td><td>None; the recorder's layer count would also have refused it</td></tr>
+<tr><td>Run list declared the wrong compiler setting for uncompiled FP8</td><td>The recorder refused the row</td><td>Declaration corrected, same timing file recorded</td></tr>
+<tr><td>Attributing 80% of the total FP8 penalty to one layer</td><td>Head-only and all-layer timings come from separate interventions</td><td>The head alone reproduced 60.8 of 75.7 ms. The components need not be additive.</td></tr>
+</tbody></table></div>
+<h2 id="open">Open questions and scope</h2>
+<h3>Unresolved mechanisms and untested configurations</h3>
+<ul>
+<li><strong>The two step levels at small batches</strong> (about 91 and 100 ms). A host-side hypothesis needs a profile of both states.</li>
+<li><strong>The unpinned slow state</strong> on the Dec 24 two-node cluster. Removed by pinning, never identified.</li>
+<li><strong>Why one process falls behind under the profiler,</strong> even pinned, below 16,384 tokens per GPU.</li>
+<li><strong>What two kernels on one GPU compete for.</strong> The cost of hidden communication is <a href="#direct">measured</a> (about a quarter of the hidden time, in the multiplies alone), and a plain copy does the same as NCCL; whether it is the scheduler, memory bandwidth or power is not known. Nor whether attention and the other kernels pay as well.</li>
+<li><strong>Why a GPU is 7 to 10% slower right after a 30 ms burst</strong> unless it idles first.</li>
+<li><strong>What attention's length-independent part is.</strong></li>
+<li><strong>How much of batch five's 31% slowdown</strong> the allocator retries account for.</li>
+<li><strong>Why replicas on one card cost more than every forecast</strong> (16 and 32 GPUs both).</li>
+<li><strong>torchao's size filter with the head compiled.</strong> It keeps the head and the 32 widest block layers; never run that way.</li>
+<li><strong>Why the filtered mix is not the sum of its parts</strong> (70.8 ms by subtraction, 80.2 measured, head uncompiled).</li>
+</ul>
+<h3>Limits of the comparisons</h3>
+<ul>
+<li><strong>Exposure.</strong> The scaling profiles cover three steps each. Both the 12,288-token result of 4.91% and the 32-GPU result of 5.7% are sensitive to rank timing. The eight-GPU sweep brackets the crossing between 8,192 and 16,384 tokens. At 16,384 the 16-GPU controls straddle 5%. No tested 32-GPU point was below 5%.</li>
+<li><strong>Profile skew.</strong> The original criterion uses maximum exposure. Below 16,384 tokens on 16 and 32 GPUs, check the minimum alongside it to estimate how much rank waiting affects the result.</li>
+<li><strong>One model family, one framework version, one GPU type,</strong> real tokenized text but short runs (60 to 80 timed steps, 380 to 400 loss steps). The 5% line is a convention chosen before the runs, not a law.</li>
+<li><strong>The 1B has tied embeddings,</strong> which is why one FSDP group carries the table both ways. A model with a different grouping has different end collectives.</li>
+<li><strong>Host placement.</strong> Early single-GPU and one-node results used the original host configuration. Multi-node comparisons use pinned processes and local controls.</li>
+<li><strong>Loss.</strong> Comparable one-GPU and one-node runs agreed within 1%. With different initial weights across 8B layouts, the observed differences remain within the measured seed variation.</li>
+<li><strong>FP8.</strong> The roughly 20% throughput regression applies to the original TorchTitan v0.3.0 configuration. The 2.5% gain over compiled BF16 required compiling the head and converting that layer alone. The final loss was 0.91% higher on one seed against a 1% criterion. Both findings concern a single 1B configuration.</li>
+</ul>

@@ -1,0 +1,32 @@
+<h2 id="t3">T3 · Eight GPUs on one node</h2>
+<div class="box q"><span class="tag">Dec 23 · Protocol</span>Shard the 1B model across eight H100s on NVLink. Vary local batch size at fixed sequence length 1,024, plus one shorter 512-token control. Measure the first batch meeting the 5% exposure criterion.</div>
+<h3>Measured link rates</h3>
+{{tab:NODE|NVLink calibration|0}}
+<p>Collective bus bandwidth ranged from 300 to 430 GB/s at these message sizes. Using the measured gather and scatter rates in place of the assumed 350 GB/s changed the equal-duration estimate from 1,251 to 1,397 tokens per GPU.</p>
+<div class="box pred"><span class="tag">Prediction · before the sweep</span>The isolated transfer estimate was 27.6 ms. At 40% MFU, 1,397 tokens per GPU should supply enough compute time to cover the transfers.</div>
+{{fig:exposure8}}
+<div class="box res"><span class="tag">Measurement</span><p>Exposure on the most exposed rank was 20.09% at 4,096 tokens, 6.15% at 8,192 and 3.84% at 16,384. The original sweep bracketed the 5% crossing between 8,192 and 16,384. The subsequent midpoint at 12,288 recorded <strong>4.91%</strong>, narrowing the bracket to more than 8,192 and at most 12,288.</p>
+<p>Those counts are six to nine times the equal-duration estimate. The two quantities use different criteria. The contrast tests whether aggregate compute time alone predicts overlap.</p></div>
+<h3>Analysis of the first 40 rank traces</h3>
+<p><strong>Transfer duration.</strong> Summing each collective’s shortest duration across ranks gives 34.4 ms at 512 tokens and 42.9 ms at 16,384, or 1.25 to 1.56 times the 27.6 ms forecast. This difference accounts for only part of the discrepancy.</p>
+<p><strong>Dependency order.</strong> The first all-gather has no earlier block to overlap with, and the optimizer needs the final reduced gradients.</p>
+{{fig:anatomy}}
+{{fig:ends}}
+<p>The 1B model ties its embedding and output weights. TorchTitan groups the embedding, final norm and output head together, with one additional group per decoder block, giving 17 groups. In the trace, a small all-reduce precedes the first gather. The inferred shared-table gather took 2.63 ms. The 16 blocks then gathered their weights. A second table gather at the start of backward took 4.03 ms and overlapped computation. The final large reduce-scatter took 5.17 ms. This identification uses operation order, duration and framework grouping. The trace does not label each weight.</p>
+<p>Below 8,192 tokens the forward gathers for the decoder blocks also showed about 0.35 ms of exposure each. Earlier computation frequently finished before the next gather completed.</p>
+<p><strong>Arrival times.</strong> On the median rank, 31–61% of NCCL kernel time exceeded the sum of minimum durations. At 4,096 tokens, exposure plus idle time was about 32 ms on each GPU, while exposure alone varied from about 14.8 to 24.7 ms. An early rank can spend that time waiting inside a collective.</p>
+<p>The least-exposed sum was 10.92% of profiled step time at 4,096 tokens, 4.92% at 8,192 and 2.76% at 16,384. The 8,192-token point passes under this diagnostic. The original rule still uses the highest rank share.</p>
+<div class="box pred"><span class="tag">Dec 23 · 09:19 UTC</span>After the trace review we recorded twelve additional predictions covering the one-GPU control, midpoint, 1,024-token point, weight retention, replication and repeats.</div>
+{{tab:PREDICTIONS|Results against the 09:19 UTC predictions|0}}
+<p>Ten of twelve predictions held. The 34 gathers divide into 17 forward and 17 backward, correcting an assumed 18 and 16. Keeping weights after forward therefore reduces the count to 36 collectives from 53. The forecast of 37 also affected the estimate of minimum gather time.</p>
+<h3>Step time and optimizer work</h3>
+{{fig:one_vs_eight}}
+<p>At 4,096 tokens per GPU a step took 111.1 ms on eight shards and 133.0 ms on one GPU. The same-node single-GPU control took 133.177 ms, within 0.2% of the earlier 132.974 ms.</p>
+{{fig:modes8}}
+<p>Updating one eighth of the parameters reduced optimizer time from about 33.6 ms to 4.15–4.24 ms per GPU. One eighth of the original 33.57 ms profile is 4.20 ms. In replicated training every GPU updated all the weights and synchronized gradients, lengthening the step by 18 ms relative to one GPU.</p>
+{{tab:NODE_COMM|Optimizer work per GPU|1}}
+<h3>Configuration controls</h3>
+<ul><li><strong>Retain weights.</strong> Eliminating 17 gathers shortened the step by 8 ms, from 111.1 to 103.0 ms. Exposure of the first gather and last scatter still totaled 7.74 ms. Peak allocation increased from 13.3 to 16.1 GiB.</li>
+<li><strong>Compile blocks.</strong> With the compiled BF16 recipe, exposure of the other 51 collectives fell from 5.71 to 0.98 ms. The two end transfers still contributed 7.82 ms. Step time fell to 90.1 ms. Only this batch was tested under compilation.</li>
+<li><strong>Loss.</strong> The four 400-step checks ended between 5.94131 and 5.94411, within 0.05% of one another.</li></ul>
+<div class="box open"><span class="tag">Measurement limit</span>Each point uses one three-step profile on all eight ranks. The 8,192 and 12,288 measurements used different nodes of the same type. The 4.91% result is close to the 5% threshold.</div>

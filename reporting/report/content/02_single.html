@@ -1,0 +1,48 @@
+<h2 id="single">Batch size and throughput on one GPU</h2>
+<p>Before adding communication, we measured how long one H100 takes to train the 1B model at several batch sizes. These timings establish the reference for a distributed run with the same amount of work per GPU.</p>
+
+<h3 id="floor">The step-time floor at small batches</h3>
+<p>Solving the MFU equation for the duration of a single-GPU step gives a simple forecast. If the GPU sustains a fixed fraction <var>u</var> of peak and sequence length stays constant, doubling the number of tokens should double the step time.</p>
+<div class="eq"><var>t</var><sub>step</sub> ≈ <span class="frac"><span><var>T F</var></span><span><var>u P</var></span></span>
+<span class="why">The initial reference used 30% MFU, the midpoint of the expected range for the unoptimized BF16 model.</span></div>
+<p>One 1,024-token sequence took 114.0 ms. Two such sequences took 115.3 ms. <strong>Doubling the work added just 1.3 ms.</strong> Throughput nearly doubled, and MFU rose from 7% to 14%. A separate control with one shorter sequence of 512 tokens took 107 ms against a forecast of 13 ms.</p>
+<p>At these batch sizes the step time was nearly constant. AdamW still updates the same parameters, and the CPU still has to submit the operations for every layer. Both can contribute to a floor. The timings do not identify which operations set its level.</p>
+
+<h3>Testing a forecast with a floor</h3>
+<p>We estimated the floor from the measurements at 1,024 and 2,048 tokens per step, and used the 41.5% MFU measured with four 4,096-token sequences for the compute rate. The revised forecast takes the larger of the two times. This assumes the extra computation can overlap the work that limits small batches.</p>
+<div class="eq"><var>t</var><sub>step</sub> ≈ max <span class="nowrap">(114.6 ms, <span class="frac"><span><var>T F</var></span><span>0.415 <var>P</var></span></span>)</span>
+<span class="why">The 114.6 ms estimate is specific to this model and implementation. It is the midpoint of the two measured step medians.</span></div>
+{{fig:floor}}
+<p>The revised forecast was closer at three of the four other batch sizes. At 8,192 tokens it predicted 156 ms against a measured 194 ms. The original 30% reference was closer there. Above the floor, utilization still rose with batch size.</p>
+<p>The 16,384-token point also tests whether the same compute rate applies across sequence lengths. The shorter sequences of 1,024 tokens sustained 39.8% MFU. Using 41.5% from the longer sequences gave 312 ms against a measured 325 ms. The <a href="#context">sequence-length sweep</a> isolates how the attention workload changes at fixed token count.</p>
+<div class="box res"><span class="tag">Implication for scaling</span><p>Low MFU at small batches can occur on a single GPU with no inter-GPU traffic. To estimate what distribution costs, compare with the measured single-GPU step at the same local batch and sequence length. The <a href="#node-controls">eight-GPU controls</a> also account for the change in optimizer work.</p></div>
+
+<h3>Memory capacity</h3>
+<p>For the optimization experiments we used longer sequences of 4,096 tokens. Increasing the batch now brings another limit into the comparison. Each additional sequence requires more memory for activations retained until backward.</p>
+<p>BF16 matrix operations still require storage for FP32 parameters, gradients and two AdamW moment buffers. At four bytes each, these account for 16 bytes per parameter. A first estimate of peak allocated memory adds the saved activations and the temporary buffers used to compute the loss.</p>
+<div class="eq"><var>M</var><sub>peak</sub> ≈ 16 <var>N</var> + <var>T a</var> + <var>M</var><sub>loss</sub>
+<span class="why"><var>N</var> is the total parameter count and <var>a</var> is the number of activation bytes saved per token. The estimate assumes that all three terms are live at the same time.</span></div>
+<p>The estimate allowed four sequences. <strong>Five fit</strong>, using 72.6 GiB against an estimate of 84.9 GiB. Clearing gradients before the forward pass means that some of the buffers included in the sum have different lifetimes.</p>
+<p>Throughput fell by 31% from four sequences to five. The allocator retried allocations at five sequences and recorded no retries at four. That association suggests memory pressure, but the experiment did not isolate its cost. We used four sequences for the optimization comparison.</p>
+
+<h3>Optimizations at fixed batch size</h3>
+<p>At four sequences of length 4,096, the BF16 baseline reached 41.5% MFU, above the expected 25–35%. We changed the optimizer implementation, then enabled CUDA graphs to replay GPU operations, then compiled the transformer blocks with <code>torch.compile</code>. Each configuration retains the earlier changes.</p>
+{{fig:ladder}}
+<p>Fusing AdamW increased throughput by 6%. CUDA graphs changed throughput by less than 1% and increased peak allocation by about 6 GiB. Compiling the blocks then increased throughput by 12%, bringing MFU to <strong>49%</strong> and peak allocation down to 47 GiB.</p>
+
+<h3 id="composition">Which parts of the step got faster?</h3>
+{{fig:step_profile}}
+<p>Fusing AdamW reduced optimizer time from 34 to 12 ms. The largest change after compilation was in the remaining GPU work outside matrix products, attention, the optimizer and copies. That category fell from 110 to 62 ms. Matrix time stayed near 154 ms across all four configurations.</p>
+<p>The isolated BF16 matrix benchmark reached 762 TFLOP/s, about 77% of the theoretical peak used to calculate MFU. At that rate, the linear layers’ 121.5 TFLOP per step would take about 159 ms. They took 154 ms in the compiled profile. The benchmark used a different matrix shape, so the comparison is approximate.</p>
+<div class="box res"><span class="tag">Interpreting 49% MFU</span>
+<p>The linear layers were already running close to the isolated benchmark rate, but they occupied only half the step. MFU averages model work over the entire step, including attention, the optimizer, memory operations and idle intervals. A low step-wide MFU alone cannot identify a slow matrix kernel.</p></div>
+<details class="aside"><summary>How much did increasing the compiled batch help?</summary>
+<p>At fixed sequence length 4,096, moving from one sequence to two increased throughput by 28%. Moving from three to four added under 5%. Peak allocation rose by roughly the same amount for each extra sequence.</p>
+{{table:compiled}}
+<p class="small">The first three batch sizes each have one timing run. The final point uses three runs.</p>
+</details>
+<details class="aside"><summary>Did the attention implementation change throughput?</summary>
+<p>In a separate baseline comparison at four sequences, the fastest of four attention implementations processed just under 5% more tokens per second than the slowest. We timed FlexAttention, scaled dot-product attention, variable-length attention and the Flash variant of FlexAttention twice each. Only FlexAttention had a matched loss check, so this sweep does not establish a preferred alternative.</p>
+</details>
+<p>The last optimization targeted the half of the step spent in matrix products. Using eight-bit floating point (FP8) with a separate scale for each row reduced matrix time substantially, yet throughput fell below the original baseline.</p>
+<p class="source"><a href="analysis/control_forecast.py">Floor model</a> · <a href="notes/PREDICTIONS.md">Original forecasts</a> · <a href="notes/RESULTS.md">Capacity and throughput measurements</a> · <a href="analysis/memory.py">Memory model</a> · <a href="notes/FP8.md">Matrix arithmetic</a></p>
